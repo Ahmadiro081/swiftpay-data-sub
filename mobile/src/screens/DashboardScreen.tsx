@@ -1,0 +1,2160 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Image,
+  Linking,
+  Modal,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
+import * as SecureStore from 'expo-secure-store';
+import { LARAVEL_API_ROUTES } from '../../../shared/constants/api';
+import { BUSINESS_IDENTITY, formatKobo } from '../../../shared/constants/vtu';
+import { mobileApiRequest } from '../services/mobileApiClient';
+import { getCachedDepositAccount, setCachedDepositAccount } from '../services/depositAccountCache';
+import { mobileNotify } from '../services/notify';
+import {
+  canAccessAdminPortal,
+  canAccessResellerPortal,
+  getTransactionTypeLabel,
+  useMobileAuth,
+} from '../contexts/AuthContext';
+import { useAppTheme } from '../contexts/ThemeContext';
+import type { MainStackParamList } from '../navigation/AppNavigator';
+import { FintechInput, LoadingSpinner, StatusBadge } from '../components/FintechUI';
+import { getProfileAvatarSource } from '../utils/avatar';
+import { THEME } from '../theme/tokens';
+import { AdminDashboardScreen } from './AdminDashboardScreen';
+
+function formatShortDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-NG', {
+    day: '2-digit',
+    month: 'short',
+  });
+}
+
+export function DashboardScreen() {
+  const {
+    user,
+    wallet,
+    transactions,
+    walletDataError,
+    notifications,
+    isDemoMode,
+    authSource,
+    localPreferences,
+    updateLocalPreference,
+    refreshLaravelWalletData,
+    markTransactionPinSet,
+    updateUserGender,
+  } = useMobileAuth();
+  const { colors, isDark } = useAppTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<MainStackParamList>>();
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState('');
+  const [depositAccount, setDepositAccount] = useState<{
+    account_number?: string;
+    bank_name?: string;
+    account_name?: string;
+  } | null>(null);
+  const [dvaConfigured, setDvaConfigured] = useState(false);
+  const [dvaRequiresIdentity, setDvaRequiresIdentity] = useState(false);
+  const [dvaAssignmentStatus, setDvaAssignmentStatus] = useState<string>('not_requested');
+  const [setupModalOpen, setSetupModalOpen] = useState(false);
+  const [setupDismissed, setSetupDismissed] = useState(false);
+  const [genderPromptDismissed, setGenderPromptDismissed] = useState(false);
+  const [selectedGender, setSelectedGender] = useState<'male' | 'female'>('male');
+  const [genderSaving, setGenderSaving] = useState(false);
+  const [popupNotice, setPopupNotice] = useState<{
+    id: string;
+    title: string;
+    message: string;
+  } | null>(null);
+  const [setupPin, setSetupPin] = useState('');
+  const [setupPinConfirm, setSetupPinConfirm] = useState('');
+  const [setupPinSaving, setSetupPinSaving] = useState(false);
+  const [setupPinError, setSetupPinError] = useState('');
+  const [dvaBvn, setDvaBvn] = useState('');
+  const [dvaBankCode, setDvaBankCode] = useState('');
+  const [dvaAccountNumber, setDvaAccountNumber] = useState('');
+  const [dvaAssigning, setDvaAssigning] = useState(false);
+  const [dvaError, setDvaError] = useState('');
+  const [savedBeneficiaries, setSavedBeneficiaries] = useState<
+    Array<{ id: string; label?: string; service_type?: string; recipient?: string; network?: string | null }>
+  >([]);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+  const isReseller = canAccessResellerPortal(user);
+  const isAdmin = canAccessAdminPortal(user);
+  const isLiveSession = !isDemoMode && authSource === 'laravel';
+  const hideBalance = localPreferences.hideBalanceOnHome;
+  const displayedWalletError = refreshError || walletDataError;
+
+  useEffect(() => {
+    if (!isLiveSession || isAdmin) return;
+    let active = true;
+    void (async () => {
+      const cachedAcct = await getCachedDepositAccount(user?.id);
+      if (active && cachedAcct) {
+        setDepositAccount(cachedAcct);
+        setDvaAssignmentStatus('active');
+      }
+
+      const [acctRes, benRes, statusRes] = await Promise.all([
+        mobileApiRequest<{
+          configured?: boolean;
+          requires_identity?: boolean;
+          assignment_status?: string;
+          virtual_account?: {
+            account_number?: string;
+            bank_name?: string;
+            account_name?: string;
+            status?: string;
+          } | null;
+          account?: { account_number?: string; bank_name?: string; account_name?: string } | null;
+        }>(LARAVEL_API_ROUTES.WALLET.DEPOSIT_ACCOUNT, { method: 'GET', cacheTtlMs: 45000 }),
+        mobileApiRequest<{
+          items?: Array<{
+            id: string;
+            label?: string;
+            service_type?: string;
+            recipient?: string;
+            network?: string | null;
+          }>;
+        }>(LARAVEL_API_ROUTES.BENEFICIARIES.LIST, { method: 'GET', cacheTtlMs: 45000 }),
+        mobileApiRequest<{
+          popup_notice?: { active?: boolean; id?: string; title?: string; message?: string };
+        }>('/api/v1/platform/status', { method: 'GET', cacheTtlMs: 30000 }),
+        refreshLaravelWalletData(),
+      ]);
+      if (!active) return;
+      const pn = statusRes.success ? statusRes.data?.popup_notice : undefined;
+      if (pn?.active && pn.id && pn.title && pn.message) {
+        let dismissedId: string | null = null;
+        try {
+          dismissedId = await SecureStore.getItemAsync('danmusa_popup_dismissed_id');
+        } catch {
+          dismissedId = null;
+        }
+        if (active && dismissedId !== pn.id) {
+          setPopupNotice({ id: pn.id, title: pn.title, message: pn.message });
+        }
+      }
+      const liveAcct = acctRes.data?.virtual_account ?? acctRes.data?.account ?? null;
+      const isActiveAcct =
+        acctRes.success &&
+        liveAcct !== null &&
+        Boolean(liveAcct.account_number) &&
+        (!('status' in liveAcct) || !liveAcct.status || liveAcct.status === 'active');
+      if (isActiveAcct && liveAcct) {
+        setDepositAccount(liveAcct);
+        setDvaAssignmentStatus('active');
+        void setCachedDepositAccount(user?.id, liveAcct);
+      } else if (acctRes.success) {
+        setDepositAccount(null);
+        setDvaAssignmentStatus(acctRes.data?.assignment_status || 'not_requested');
+        void setCachedDepositAccount(user?.id, null);
+      }
+      const canDva = acctRes.success && acctRes.data?.configured === true;
+      setDvaConfigured(canDva);
+      setDvaRequiresIdentity(acctRes.data?.requires_identity === true);
+
+      const needsPin = user ? !user.transactionPinSet : false;
+      const needsDva =
+        canDva &&
+        !isActiveAcct &&
+        acctRes.data?.assignment_status !== 'pending';
+      if (!setupDismissed && (needsPin || needsDva)) {
+        setSetupModalOpen(true);
+      }
+      if (benRes.success && Array.isArray(benRes.data?.items)) {
+        setSavedBeneficiaries(benRes.data.items.slice(0, 6));
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isLiveSession, isAdmin]);
+
+  const handleSetupSavePin = async () => {
+    if (setupPinSaving) return;
+    setSetupPinError('');
+    const cleanPin = setupPin.trim();
+    const cleanConfirm = setupPinConfirm.trim();
+    if (!/^\d{4}$/.test(cleanPin)) {
+      setSetupPinError('Enter a 4-digit numeric PIN.');
+      return;
+    }
+    if (cleanPin !== cleanConfirm) {
+      setSetupPinError('PIN confirmation does not match.');
+      return;
+    }
+    setSetupPinSaving(true);
+    try {
+      const res = await mobileApiRequest<{ message?: string }>(
+        LARAVEL_API_ROUTES.AUTH.TRANSACTION_PIN,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            pin: cleanPin,
+            pin_confirmation: cleanConfirm,
+          }),
+        }
+      );
+      if (!res.success) {
+        setSetupPinError(res.message || 'Unable to save Transaction PIN.');
+        return;
+      }
+      markTransactionPinSet();
+      setSetupPin('');
+      setSetupPinConfirm('');
+      mobileNotify.success('4-digit Transaction PIN saved.');
+    } finally {
+      setSetupPinSaving(false);
+    }
+  };
+
+  const handleSetupGenerateDva = async () => {
+    if (dvaAssigning) return;
+    setDvaError('');
+    if (dvaRequiresIdentity) {
+      if (!/^\d{11}$/.test(dvaBvn.trim())) {
+        setDvaError('Enter a valid 11-digit BVN.');
+        return;
+      }
+      if (!dvaBankCode.trim() || !/^\d{10}$/.test(dvaAccountNumber.trim())) {
+        setDvaError('Enter a valid bank code and 10-digit account number.');
+        return;
+      }
+    }
+    setDvaAssigning(true);
+    try {
+      const res = await mobileApiRequest<{
+        assignment_status?: string;
+        virtual_account?: {
+          account_number?: string;
+          bank_name?: string;
+          account_name?: string;
+          status?: string;
+        } | null;
+      }>(LARAVEL_API_ROUTES.WALLET.DEPOSIT_ACCOUNT, {
+        method: 'POST',
+        body: JSON.stringify(
+          dvaRequiresIdentity
+            ? {
+                bvn: dvaBvn.trim(),
+                bank_code: dvaBankCode.trim(),
+                account_number: dvaAccountNumber.trim(),
+              }
+            : {}
+        ),
+      });
+      if (!res.success) {
+        setDvaError(res.message || 'Unable to generate bank account.');
+        return;
+      }
+      const acct = res.data?.virtual_account ?? null;
+      if (acct?.account_number) {
+        setDepositAccount(acct);
+        setDvaAssignmentStatus('active');
+        void setCachedDepositAccount(user?.id, acct);
+        mobileNotify.success('Dedicated bank account generated!');
+      } else {
+        setDvaAssignmentStatus(res.data?.assignment_status || 'pending');
+        mobileNotify.info('Your dedicated bank account is being provisioned.');
+      }
+    } finally {
+      setDvaAssigning(false);
+    }
+  };
+
+  // Authenticated administrators receive the dedicated Admin Console landing experience
+  // without customer shortcuts (Buy Data, Buy Airtime, Fund Wallet) or duplicate buttons.
+  if (isAdmin) {
+    return <AdminDashboardScreen />;
+  }
+
+  const firstName =
+    user?.fullName?.trim().split(/\s+/)[0] ||
+    (isAdmin ? 'Admin' : isReseller ? 'Reseller' : 'Customer');
+  const initials = (user?.fullName || 'D').trim().charAt(0).toUpperCase();
+
+  const availableDisplay = hideBalance
+    ? '₦••••••'
+    : wallet
+    ? formatKobo(wallet.availableBalanceKobo)
+    : 'Unavailable';
+
+  const ledgerDisplay = hideBalance
+    ? '₦••••••'
+    : wallet
+    ? formatKobo(wallet.ledgerBalanceKobo)
+    : '—';
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshError('');
+    if (!isLiveSession) {
+      return;
+    }
+    setRefreshing(true);
+    try {
+      const res = await refreshLaravelWalletData();
+      if (!res.ok) {
+        setRefreshError(res.error || 'Could not refresh wallet and transactions.');
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isLiveSession, refreshLaravelWalletData]);
+
+  return (
+    <View style={{ flex: 1 }}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => void handleRefresh()}
+          tintColor={colors.primary}
+          colors={[colors.primary]}
+        />
+      }
+    >
+      <View style={styles.bodyPad}>
+        {/* Greeting + Verified Badge + Tier Pill (Template Style) */}
+        <View style={styles.welcomeHeaderRow}>
+          <View style={styles.welcomeNameRow}>
+            <Text style={[styles.greetingTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+              Welcome, {firstName.toUpperCase()}
+            </Text>
+            <Ionicons name="checkmark-circle" size={18} color={THEME.colors.primary} />
+          </View>
+          <View
+            style={[
+              styles.tierPill,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Ionicons name="shield-checkmark-outline" size={13} color="#3B82F6" />
+            <Text style={[styles.tierPillText, { color: colors.textSecondary }]}>
+              {isReseller ? 'Reseller' : user?.kycVerified ? 'Tier 2' : 'Verified'}
+            </Text>
+          </View>
+        </View>
+
+        {/* Deep-Blue Gradient Wallet Hero Card (Template Style) */}
+        <View style={styles.deepWalletCard}>
+          <View style={styles.deepWalletGlow} />
+          <View style={styles.deepWalletTopRow}>
+            <View style={styles.deepWalletLabelGroup}>
+              <View style={styles.deepWalletIconPill}>
+                <Ionicons name="wallet-outline" size={16} color="#CBD5E1" />
+              </View>
+              <Text style={styles.deepWalletLabel}>
+                {isLiveSession ? 'Total Balance' : 'Demo Balance'}
+              </Text>
+            </View>
+            <View style={styles.deepWalletRightGroup}>
+              <Pressable
+                onPress={() => updateLocalPreference('hideBalanceOnHome', !hideBalance)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={hideBalance ? 'Show wallet balance' : 'Hide wallet balance'}
+              >
+                <Ionicons
+                  name={hideBalance ? 'eye-outline' : 'eye-off-outline'}
+                  size={18}
+                  color="#94A3B8"
+                />
+              </Pressable>
+              <View style={styles.currencyPill}>
+                <Text style={styles.currencyPillText}>NGN</Text>
+              </View>
+            </View>
+          </View>
+
+          {refreshing ? (
+            <LoadingSpinner size="button" color="#FFFFFF" label="Refreshing" />
+          ) : (
+            <Text
+              style={styles.deepWalletAmount}
+              adjustsFontSizeToFit
+              numberOfLines={1}
+            >
+              {availableDisplay}
+            </Text>
+          )}
+
+          <View style={styles.heroBtnRow}>
+            <Pressable
+              style={({ pressed }) => [styles.deepPrimaryBtn, pressed && styles.pressed]}
+              onPress={() => navigation.navigate('MainTabs', { screen: 'Wallet' })}
+            >
+              <Ionicons name="add" size={17} color={THEME.colors.heroBg} />
+              <Text style={styles.deepPrimaryBtnText}>Top Up</Text>
+            </Pressable>
+
+            <Pressable
+              style={({ pressed }) => [styles.deepSecondaryBtn, pressed && styles.pressed]}
+              onPress={() => navigation.navigate(isReseller ? 'ResellerPortal' : 'BuyData')}
+            >
+              <Ionicons name="wifi" size={15} color="#FFFFFF" />
+              <Text style={styles.deepSecondaryBtnText}>
+                {isReseller ? 'Reseller Hub' : 'Buy Data'}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+        {!isLiveSession ? (
+          <View
+            style={[
+              styles.demoBanner,
+              { backgroundColor: colors.bannerBg, borderColor: colors.bannerBorder },
+            ]}
+          >
+            <View style={styles.demoAccentBar} />
+            <Text style={[styles.demoBannerText, { color: colors.bannerText }]}>
+              Demo Preview: Wallet balances &amp; transactions are local simulated kobo records.
+            </Text>
+          </View>
+        ) : null}
+
+        {isLiveSession && displayedWalletError ? (
+          <View style={styles.errorBanner} accessibilityRole="alert">
+            <Text style={styles.errorText}>{displayedWalletError}</Text>
+            <Pressable onPress={() => void handleRefresh()} hitSlop={8}>
+              <Text style={styles.retryLink}>Retry</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {/* Virtual Account Action Banner / Card (DANMUSA Colors) */}
+        {depositAccount?.account_number ? (
+          <Pressable
+            onPress={() =>
+              void Share.share({
+                message: `Fund my DANMUSA DATA SUB wallet:\nBank: ${depositAccount.bank_name || 'Bank'}\nAccount: ${depositAccount.account_number}\nName: ${depositAccount.account_name || user?.fullName || ''}`,
+              })
+            }
+            style={({ pressed }) => [styles.virtualAcctCard, pressed && styles.pressed]}
+          >
+            <Text style={styles.virtualAcctBank}>
+              {(depositAccount.bank_name || 'VIRTUAL DEPOSIT ACCOUNT').toUpperCase()}
+            </Text>
+            <View style={styles.virtualAcctBottom}>
+              <Text style={styles.virtualAcctOwner} numberOfLines={1}>
+                {depositAccount.account_name || user?.fullName || 'DANMUSA Wallet'}
+              </Text>
+              <View style={styles.virtualAcctNumRow}>
+                <Text style={styles.virtualAcctNum}>{depositAccount.account_number}</Text>
+                <Ionicons name="copy-outline" size={16} color={THEME.colors.white} />
+              </View>
+            </View>
+          </Pressable>
+        ) : (
+          <Pressable
+            onPress={() => {
+              if (isLiveSession && dvaConfigured) {
+                setSetupModalOpen(true);
+              } else {
+                navigation.navigate('MainTabs', { screen: 'Wallet' });
+              }
+            }}
+            style={({ pressed }) => [styles.ctaBanner, pressed && styles.pressed]}
+          >
+            <Text style={styles.ctaBannerText}>
+              Tap here to View / Create your virtual deposit account
+            </Text>
+          </Pressable>
+        )}
+
+        {/* 3-Column Tinted Service Icon Grid Card (Template Style) */}
+        <View
+          style={[
+            styles.servicesCard,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <View style={styles.threeColGrid}>
+            {(
+              [
+                { route: 'BuyAirtime' as const, icon: 'phone-portrait-outline' as const, label: 'Airtime', bg: isDark ? '#3B2814' : 'rgba(245, 158, 11, 0.14)', fg: '#D97706' },
+                { route: 'BuyData' as const, icon: 'wifi' as const, label: 'Data', bg: isDark ? '#162C4E' : 'rgba(37, 99, 235, 0.12)', fg: '#2563EB' },
+                { route: 'BuyElectricity' as const, icon: 'flash-outline' as const, label: 'Power', bg: isDark ? '#3B1810' : 'rgba(249, 115, 22, 0.12)', fg: '#EA580C' },
+                { route: 'BuyCableTv' as const, icon: 'tv-outline' as const, label: 'Cable', bg: isDark ? '#2E1647' : 'rgba(168, 85, 247, 0.12)', fg: '#9333EA' },
+                { route: 'BuyEducationPin' as const, icon: 'school-outline' as const, label: 'Exams', bg: isDark ? '#0D332B' : 'rgba(16, 185, 129, 0.12)', fg: '#059669' },
+                { route: 'Referrals' as const, icon: 'people-outline' as const, label: 'Referrals', bg: isDark ? '#162C4E' : 'rgba(14, 165, 233, 0.12)', fg: '#0284C7' },
+              ]
+            ).map((item) => (
+              <Pressable
+                key={item.label}
+                style={({ pressed }) => [styles.threeColItem, pressed && styles.pressed]}
+                onPress={() => navigation.navigate(item.route)}
+              >
+                <View style={[styles.threeColIconBox, { backgroundColor: item.bg }]}>
+                  <Ionicons name={item.icon} size={20} color={item.fg} />
+                </View>
+                <Text style={[styles.fourColLabel, { color: colors.textPrimary }]} numberOfLines={1}>
+                  {item.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        {savedBeneficiaries.length > 0 ? (
+          <>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Buy Again in 1 Tap</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.buyAgainRow}
+            >
+              {savedBeneficiaries.map((b) => {
+                const targetRoute: keyof MainStackParamList =
+                  b.service_type === 'airtime'
+                    ? 'BuyAirtime'
+                    : b.service_type === 'electricity'
+                      ? 'BuyElectricity'
+                      : b.service_type === 'cable'
+                        ? 'BuyCableTv'
+                        : 'BuyData';
+                return (
+                  <Pressable
+                    key={b.id}
+                    onPress={() => navigation.navigate(targetRoute)}
+                    style={({ pressed }) => [
+                      styles.buyAgainChip,
+                      { backgroundColor: colors.surface, borderColor: colors.border },
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={[styles.buyAgainLabel, { color: colors.textPrimary }]} numberOfLines={1}>
+                      {b.label || b.recipient || 'Saved'}
+                    </Text>
+                    <Text style={[styles.buyAgainSub, { color: colors.primary }]} numberOfLines={1}>
+                      {(b.network || b.service_type || 'VTU').toUpperCase()} · {b.recipient || ''}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </>
+        ) : null}
+
+        {user?.referralCode ? (
+          <Pressable
+            onPress={() =>
+              void Share.share({
+                message: `Buy cheap MTN, Airtel, Glo & 9mobile data on DANMUSA DATA SUB! Use my referral code ${user.referralCode} when signing up.`,
+              })
+            }
+            style={({ pressed }) => [
+              styles.referralBanner,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              pressed && styles.pressed,
+            ]}
+          >
+            <View style={styles.referralTextCol}>
+              <Text style={[styles.referralTitle, { color: colors.textPrimary }]}>
+                Invite Friends &amp; Earn Rewards
+              </Text>
+              <Text style={[styles.referralSub, { color: colors.textSecondary }]}>
+                Code: <Text style={{ fontFamily: THEME.fonts.mono, color: colors.primary }}>{user.referralCode}</Text> · Tap to share
+              </Text>
+            </View>
+            <View style={styles.referralShareBtn}>
+              <Text style={styles.referralShareText}>Share</Text>
+            </View>
+          </Pressable>
+        ) : null}
+
+      {transactions.length > 0 ? (
+        <View
+          style={[
+            styles.servicesCard,
+            { backgroundColor: colors.surface, borderColor: colors.border, marginTop: 14, padding: 14 },
+          ]}
+        >
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary, marginTop: 0, marginBottom: 10 }]}>
+            Spending Summary
+          </Text>
+          {(() => {
+            const totals = transactions.reduce(
+              (acc, tx) => {
+                const st = (tx.status || '').toLowerCase();
+                if (tx.direction !== 'debit' || (st !== 'successful' && st !== 'completed')) return acc;
+                const src = (tx.source || '').toLowerCase();
+                if (src.includes('data')) acc.data += tx.amountKobo;
+                else if (src.includes('airtime')) acc.airtime += tx.amountKobo;
+                else acc.bills += tx.amountKobo;
+                return acc;
+              },
+              { data: 0, airtime: 0, bills: 0 },
+            );
+            return (
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {[
+                  { label: 'Data', kobo: totals.data, color: '#2474E8' },
+                  { label: 'Airtime', kobo: totals.airtime, color: '#0891B2' },
+                  { label: 'Bills', kobo: totals.bills, color: '#D97706' },
+                ].map((item) => (
+                  <View
+                    key={item.label}
+                    style={{
+                      flex: 1,
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                      backgroundColor: colors.background,
+                      paddingVertical: 10,
+                      paddingHorizontal: 8,
+                    }}
+                  >
+                    <Text style={{ fontFamily: THEME.fonts.medium, fontSize: 11, color: colors.textSecondary }}>
+                      {item.label}
+                    </Text>
+                    <Text
+                      style={{
+                        fontFamily: THEME.fonts.bold,
+                        fontSize: 12,
+                        fontWeight: '700',
+                        color: item.color,
+                        marginTop: 2,
+                      }}
+                      numberOfLines={1}
+                    >
+                      {formatKobo(item.kobo)}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            );
+          })()}
+        </View>
+      ) : null}
+
+      <View style={styles.sectionHeaderRow}>
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Recent Activity</Text>
+        <Pressable
+          onPress={() => navigation.navigate('MainTabs', { screen: 'Transactions' })}
+          hitSlop={8}
+        >
+          <Text style={[styles.viewAllLink, { color: colors.primary }]}>View All ›</Text>
+        </Pressable>
+      </View>
+
+      {refreshing && transactions.length === 0 ? (
+        <View style={[styles.emptyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <LoadingSpinner size="inline" color={colors.primary} label="Loading..." />
+          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>Loading...</Text>
+        </View>
+      ) : isLiveSession && displayedWalletError && transactions.length === 0 ? (
+        <View style={[styles.emptyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>Wallet data unavailable</Text>
+          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+            Wallet data could not be loaded right now. Tap Retry to check again.
+          </Text>
+          <Pressable onPress={() => void handleRefresh()} hitSlop={8}>
+            <Text style={[styles.retryLink, { marginTop: 10 }]}>Retry</Text>
+          </Pressable>
+        </View>
+      ) : transactions.length === 0 ? (
+        <View style={[styles.emptyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No transactions yet</Text>
+          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+            {isLiveSession
+              ? 'Your real wallet funding and service orders will appear here once recorded.'
+              : 'Try a demo data, airtime, bill payment, or wallet funding action to see it here.'}
+          </Text>
+        </View>
+      ) : (
+        <View
+          style={[
+            styles.compactListCard,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          {transactions.slice(0, 5).map((tx, idx) => {
+            const statusColor =
+              tx.status === 'Successful'
+                ? '#16A34A'
+                : tx.status === 'Pending'
+                  ? '#EA580C'
+                  : '#DC2626';
+            return (
+              <Pressable
+                key={tx.id}
+                onPress={() => navigation.navigate('MainTabs', { screen: 'Transactions' })}
+                style={({ pressed }) => [
+                  styles.compactTxRow,
+                  idx < Math.min(transactions.length, 5) - 1 && {
+                    borderBottomWidth: StyleSheet.hairlineWidth,
+                    borderBottomColor: colors.border,
+                  },
+                  pressed && { opacity: 0.72 },
+                ]}
+              >
+                <View style={styles.compactTxLeft}>
+                  <Text style={[styles.compactTxTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+                    {getTransactionTypeLabel(tx.source)}
+                  </Text>
+                  <Text style={[styles.compactTxSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                    {formatShortDate(tx.createdAt) || tx.reference}
+                  </Text>
+                </View>
+                <View style={styles.compactTxRight}>
+                  <Text
+                    style={[
+                      styles.compactTxAmt,
+                      {
+                        color:
+                          tx.direction === 'credit'
+                            ? isDark
+                              ? '#2DD4BF'
+                              : THEME.colors.tealDark
+                            : colors.textPrimary,
+                      },
+                    ]}
+                  >
+                    {tx.direction === 'credit' ? '+' : '-'}
+                    {formatKobo(tx.amountKobo)}
+                  </Text>
+                  <View style={styles.compactStatusRow}>
+                    <View style={[styles.compactStatusDot, { backgroundColor: statusColor }]} />
+                    <Text style={[styles.compactStatusText, { color: statusColor }]}>
+                      {tx.status}
+                    </Text>
+                  </View>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+      </View>
+
+      <Modal
+        visible={Boolean(
+          popupNotice &&
+            !isAdmin &&
+            !setupModalOpen &&
+            !(isLiveSession && user && !user.gender && !genderPromptDismissed)
+        )}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (popupNotice) {
+            void SecureStore.setItemAsync('danmusa_popup_dismissed_id', popupNotice.id).catch(() => {});
+          }
+          setPopupNotice(null);
+        }}
+      >
+        {popupNotice ? (
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: 'rgba(15, 23, 42, 0.5)',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: 20,
+            }}
+          >
+            <View
+              style={{
+                width: '100%',
+                maxWidth: 360,
+                borderRadius: 20,
+                padding: 20,
+                backgroundColor: colors.surface,
+              }}
+            >
+              <Text style={[styles.setupTitle, { color: colors.textPrimary }]}>
+                {popupNotice.title}
+              </Text>
+              <Text
+                style={{
+                  fontFamily: THEME.fonts.regular,
+                  fontSize: 13.5,
+                  color: colors.textSecondary,
+                  lineHeight: 20,
+                  marginTop: 10,
+                }}
+              >
+                {popupNotice.message}
+              </Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 18 }}>
+                <Pressable
+                  onPress={() => {
+                    void SecureStore.setItemAsync('danmusa_popup_dismissed_id', popupNotice.id).catch(() => {});
+                    setPopupNotice(null);
+                  }}
+                  style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 }}
+                >
+                  <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 14, fontWeight: '700', color: '#2474E8' }}>
+                    OK
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        ) : null}
+      </Modal>
+
+      <Modal
+        visible={Boolean(
+          isLiveSession && !isAdmin && user && !user.gender && !genderPromptDismissed && !setupModalOpen
+        )}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setGenderPromptDismissed(true)}
+      >
+        <View style={styles.setupBackdrop}>
+          <View style={[styles.setupSheet, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.setupTitle, { color: colors.textPrimary }]}>
+              Choose Your Profile Avatar
+            </Text>
+            <Text style={{ fontFamily: THEME.fonts.regular, fontSize: 12.5, color: colors.textSecondary, marginTop: 4 }}>
+              Select Male or Female to personalise your account avatar.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 12, marginTop: 16 }}>
+              {(['male', 'female'] as const).map((g) => {
+                const active = selectedGender === g;
+                return (
+                  <Pressable
+                    key={g}
+                    onPress={() => setSelectedGender(g)}
+                    style={{
+                      flex: 1,
+                      alignItems: 'center',
+                      paddingVertical: 14,
+                      borderRadius: 16,
+                      borderWidth: 2,
+                      borderColor: active ? '#2474E8' : colors.border,
+                      backgroundColor: active ? (isDark ? '#162C4E' : '#EAF2FF') : colors.background,
+                      gap: 8,
+                    }}
+                  >
+                    <Image
+                      source={getProfileAvatarSource(g)}
+                      style={{ width: 64, height: 64, borderRadius: 32 }}
+                      resizeMode="cover"
+                    />
+                    <Text
+                      style={{
+                        fontFamily: THEME.fonts.bold,
+                        fontSize: 13,
+                        fontWeight: '700',
+                        color: active ? '#2474E8' : colors.textPrimary,
+                      }}
+                    >
+                      {g === 'female' ? 'Female' : 'Male'}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+              <Pressable
+                onPress={() => setGenderPromptDismissed(true)}
+                disabled={genderSaving}
+                style={{
+                  flex: 1,
+                  paddingVertical: 12,
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 13, color: colors.textSecondary }}>
+                  Later
+                </Text>
+              </Pressable>
+              <Pressable
+                disabled={genderSaving}
+                onPress={() => {
+                  void (async () => {
+                    setGenderSaving(true);
+                    try {
+                      const res = await updateUserGender(selectedGender);
+                      if (res.ok) {
+                        mobileNotify.success('Profile avatar saved!');
+                      } else if (res.error) {
+                        mobileNotify.error(res.error);
+                      }
+                    } finally {
+                      setGenderSaving(false);
+                    }
+                  })();
+                }}
+                style={{
+                  flex: 1.4,
+                  paddingVertical: 12,
+                  borderRadius: 12,
+                  backgroundColor: '#2474E8',
+                  alignItems: 'center',
+                  opacity: genderSaving ? 0.7 : 1,
+                }}
+              >
+                <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 13, fontWeight: '700', color: '#FFFFFF' }}>
+                  {genderSaving ? 'Saving...' : 'Save Avatar'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={setupModalOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => {
+          setSetupDismissed(true);
+          setSetupModalOpen(false);
+        }}
+      >
+        <View style={styles.setupBackdrop}>
+          <View style={styles.setupSheet}>
+            <View style={styles.setupHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.setupTitle}>Finish Setting Up Your Account</Text>
+                <Text style={styles.setupSub}>
+                  Set your 4-digit PIN and generate your dedicated bank account.
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => {
+                  setSetupDismissed(true);
+                  setSetupModalOpen(false);
+                }}
+                hitSlop={8}
+              >
+                <Ionicons name="close" size={22} color={THEME.colors.deepNavy} />
+              </Pressable>
+            </View>
+
+            {/* Step 1: Transaction PIN */}
+            <View style={styles.setupBox}>
+              <View style={styles.setupBoxHeader}>
+                <Text style={styles.setupBoxTitle}>1. 4-Digit Transaction PIN</Text>
+                {user?.transactionPinSet ? (
+                  <Text style={styles.setupReadyBadge}>Ready ✓</Text>
+                ) : null}
+              </View>
+              {!user?.transactionPinSet ? (
+                <>
+                  <View style={styles.setupPinRow}>
+                    <FintechInput
+                      style={{ flex: 1 }}
+                      value={setupPin}
+                      onChangeText={(t) => setSetupPin(t.replace(/\D/g, '').slice(0, 4))}
+                      keyboardType="number-pad"
+                      secureTextEntry
+                      maxLength={4}
+                      placeholder="New PIN"
+                      editable={!setupPinSaving}
+                    />
+                    <FintechInput
+                      style={{ flex: 1 }}
+                      value={setupPinConfirm}
+                      onChangeText={(t) => setSetupPinConfirm(t.replace(/\D/g, '').slice(0, 4))}
+                      keyboardType="number-pad"
+                      secureTextEntry
+                      maxLength={4}
+                      placeholder="Confirm PIN"
+                      editable={!setupPinSaving}
+                    />
+                  </View>
+                  {setupPinError ? (
+                    <Text style={styles.setupErrorText}>{setupPinError}</Text>
+                  ) : null}
+                  <Pressable
+                    disabled={setupPinSaving}
+                    onPress={() => void handleSetupSavePin()}
+                    style={[styles.setupPrimaryBtn, setupPinSaving && { opacity: 0.6 }]}
+                  >
+                    <Text style={styles.setupPrimaryBtnText}>
+                      {setupPinSaving ? 'Saving...' : 'Save 4-Digit PIN'}
+                    </Text>
+                  </Pressable>
+                </>
+              ) : null}
+            </View>
+
+            {/* Step 2: Dedicated Bank Account */}
+            <View style={styles.setupBox}>
+              <View style={styles.setupBoxHeader}>
+                <Text style={styles.setupBoxTitle}>2. Dedicated Bank Account (DVA)</Text>
+                {depositAccount?.account_number ? (
+                  <Text style={styles.setupReadyBadge}>Ready ✓</Text>
+                ) : null}
+              </View>
+              {depositAccount?.account_number ? (
+                <View style={styles.setupAcctCard}>
+                  <Text style={styles.setupAcctBank}>
+                    {depositAccount.bank_name || 'Bank Account'}
+                  </Text>
+                  <Text style={styles.setupAcctNum}>{depositAccount.account_number}</Text>
+                </View>
+              ) : dvaAssignmentStatus === 'pending' ? (
+                <Text style={styles.setupNote}>
+                  Your dedicated bank account is being provisioned. Check Wallet shortly.
+                </Text>
+              ) : dvaConfigured ? (
+                <>
+                  <Text style={styles.setupNote}>
+                    Generate your personal bank account number for instant bank-transfer funding.
+                  </Text>
+                  {dvaRequiresIdentity ? (
+                    <View style={{ gap: 8, marginTop: 6 }}>
+                      <FintechInput
+                        value={dvaBvn}
+                        onChangeText={(t) => setDvaBvn(t.replace(/\D/g, ''))}
+                        keyboardType="numeric"
+                        maxLength={11}
+                        secureTextEntry
+                        placeholder="11-digit BVN"
+                      />
+                      <View style={styles.setupPinRow}>
+                        <FintechInput
+                          style={{ flex: 1 }}
+                          value={dvaBankCode}
+                          onChangeText={setDvaBankCode}
+                          placeholder="Bank code (058)"
+                        />
+                        <FintechInput
+                          style={{ flex: 1 }}
+                          value={dvaAccountNumber}
+                          onChangeText={(t) => setDvaAccountNumber(t.replace(/\D/g, ''))}
+                          keyboardType="numeric"
+                          maxLength={10}
+                          placeholder="10-digit acct"
+                        />
+                      </View>
+                    </View>
+                  ) : null}
+                  {dvaError ? <Text style={styles.setupErrorText}>{dvaError}</Text> : null}
+                  <Pressable
+                    disabled={dvaAssigning}
+                    onPress={() => void handleSetupGenerateDva()}
+                    style={[styles.setupPrimaryBtn, dvaAssigning && { opacity: 0.6 }]}
+                  >
+                    <Text style={styles.setupPrimaryBtnText}>
+                      {dvaAssigning ? 'Generating...' : 'Generate My Bank Account'}
+                    </Text>
+                  </Pressable>
+                </>
+              ) : (
+                <Text style={styles.setupNote}>
+                  Bank transfer account generation is not enabled yet. You can fund via Paystack.
+                </Text>
+              )}
+            </View>
+
+            <Pressable
+              onPress={() => {
+                setSetupDismissed(true);
+                setSetupModalOpen(false);
+              }}
+              style={styles.setupLaterBtn}
+            >
+              <Text style={styles.setupLaterText}>
+                {user?.transactionPinSet && depositAccount?.account_number
+                  ? 'Done'
+                  : "I'll do this later"}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+    </ScrollView>
+    <Pressable
+      onPress={() => {
+        const url = `${BUSINESS_IDENTITY.whatsappUrl}?text=${encodeURIComponent(
+          'Hello DANMUSA Support, I need help with my account.'
+        )}`;
+        void Linking.openURL(url).catch(() => {
+          mobileNotify.error('Could not open WhatsApp on this device.');
+        });
+      }}
+      style={({ pressed }) => [styles.whatsappFab, pressed && { transform: [{ scale: 0.94 }] }]}
+      accessibilityRole="button"
+      accessibilityLabel="Chat with Support on WhatsApp"
+    >
+      <Ionicons name="logo-whatsapp" size={26} color="#FFFFFF" />
+    </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: THEME.colors.background },
+  compactListCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  compactTxRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    gap: 10,
+  },
+  compactTxLeft: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  compactTxTitle: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 13.5,
+    fontWeight: '600',
+  },
+  compactTxSub: {
+    fontFamily: THEME.fonts.regular,
+    fontSize: 11.5,
+  },
+  compactTxRight: {
+    alignItems: 'flex-end',
+    gap: 2,
+  },
+  compactTxAmt: {
+    fontFamily: THEME.fonts.extrabold,
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
+  compactStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  compactStatusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  compactStatusText: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 10.5,
+    fontWeight: '600',
+  },
+  whatsappFab: {
+    position: 'absolute',
+    right: 16,
+    bottom: 16,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#25D366',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#25D366',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 8,
+  },
+  content: { paddingBottom: 88 },
+  bodyPad: { paddingHorizontal: THEME.spacing.md },
+  topBandWrap: {
+    position: 'relative',
+    paddingHorizontal: THEME.spacing.md,
+    paddingTop: 12,
+    marginBottom: 14,
+  },
+  topBlueBand: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 118,
+    backgroundColor: THEME.colors.electricBlue,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  heroSummaryCard: {
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 16,
+    gap: 14,
+    ...THEME.shadows.card,
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  bellBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  bellBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 17,
+    height: 17,
+    borderRadius: 9,
+    backgroundColor: THEME.colors.electricBlue,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  bellBadgeText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 9,
+    fontWeight: '700',
+    color: THEME.colors.white,
+  },
+  splitBalanceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: 1,
+    paddingTop: 12,
+  },
+  balanceCol: {
+    flex: 1,
+    gap: 4,
+  },
+  balanceDivider: {
+    width: 1,
+    height: 38,
+    marginHorizontal: 14,
+  },
+  balanceColRight: {
+    flex: 1,
+    gap: 4,
+  },
+  balanceRightHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  balanceLabel: {
+    fontFamily: THEME.fonts.medium,
+    fontSize: 11,
+  },
+  balanceValue: {
+    fontFamily: THEME.fonts.extrabold,
+    fontSize: 20,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+  },
+  welcomeHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+    gap: 10,
+  },
+  welcomeNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flex: 1,
+  },
+  greetingTitle: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+  },
+  tierPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  tierPillText: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  deepWalletCard: {
+    position: 'relative',
+    overflow: 'hidden',
+    backgroundColor: THEME.colors.heroBg,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: THEME.colors.heroBorder,
+    padding: 18,
+    marginBottom: 16,
+    gap: 14,
+    ...THEME.shadows.hero,
+  },
+  deepWalletGlow: {
+    position: 'absolute',
+    top: -40,
+    right: -30,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: THEME.colors.primary,
+    opacity: 0.2,
+  },
+  deepWalletTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  deepWalletLabelGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  deepWalletIconPill: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deepWalletLabel: {
+    fontFamily: THEME.fonts.medium,
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#CBD5E1',
+  },
+  deepWalletRightGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  currencyPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    borderColor: 'rgba(255,255,255,0.14)',
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  currencyPillText: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 12,
+    fontWeight: '600',
+    color: THEME.colors.white,
+  },
+  deepWalletAmount: {
+    fontFamily: THEME.fonts.extrabold,
+    fontSize: 30,
+    fontWeight: '800',
+    color: THEME.colors.white,
+    letterSpacing: -0.5,
+  },
+  heroBtnRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  deepPrimaryBtn: {
+    flex: 1,
+    backgroundColor: THEME.colors.white,
+    borderRadius: 12,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  deepPrimaryBtnText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 14,
+    fontWeight: '700',
+    color: THEME.colors.heroBg,
+  },
+  deepSecondaryBtn: {
+    flex: 1,
+    backgroundColor: '#1E2C44',
+    borderRadius: 12,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  deepSecondaryBtnText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 14,
+    fontWeight: '700',
+    color: THEME.colors.white,
+  },
+  heroPrimaryBtn: {
+    flex: 1,
+    backgroundColor: THEME.colors.electricBlue,
+    borderRadius: 12,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  heroPrimaryBtnText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 13,
+    fontWeight: '700',
+    color: THEME.colors.white,
+  },
+  heroSecondaryBtn: {
+    flex: 1,
+    backgroundColor: THEME.colors.deepNavy,
+    borderRadius: 12,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  heroSecondaryBtnText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 13,
+    fontWeight: '700',
+    color: THEME.colors.white,
+  },
+  ctaBanner: {
+    backgroundColor: THEME.colors.electricBlue,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginBottom: 14,
+    alignItems: 'center',
+  },
+  ctaBannerText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 12,
+    fontWeight: '700',
+    color: THEME.colors.white,
+    textAlign: 'center',
+  },
+  virtualAcctCard: {
+    backgroundColor: THEME.colors.deepNavy,
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 14,
+    gap: 12,
+  },
+  virtualAcctBank: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 12,
+    fontWeight: '700',
+    color: THEME.colors.white,
+    letterSpacing: 0.5,
+  },
+  virtualAcctBottom: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  virtualAcctOwner: {
+    flex: 1,
+    fontFamily: THEME.fonts.regular,
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.82)',
+  },
+  virtualAcctNumRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  virtualAcctNum: {
+    fontFamily: THEME.fonts.mono,
+    fontSize: 14,
+    fontWeight: '700',
+    color: THEME.colors.white,
+  },
+  servicesCard: {
+    borderRadius: 20,
+    borderWidth: 1,
+    paddingVertical: 16,
+    paddingHorizontal: 10,
+    marginBottom: 16,
+    ...THEME.shadows.card,
+  },
+  threeColGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  threeColItem: {
+    width: '33.333%',
+    alignItems: 'center',
+    paddingVertical: 10,
+    gap: 8,
+  },
+  threeColIconBox: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fourColGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  fourColItem: {
+    width: '25%',
+    alignItems: 'center',
+    paddingVertical: 8,
+    gap: 6,
+  },
+  fourColIconBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: THEME.colors.electricBlue,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fourColLabel: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 11,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  pressed: { opacity: 0.88 },
+  demoBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: THEME.colors.softLavender,
+    borderColor: '#DDD6FE',
+    borderWidth: 1,
+    borderRadius: THEME.radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 14,
+  },
+  demoAccentBar: {
+    width: 4,
+    alignSelf: 'stretch',
+    borderRadius: 2,
+    backgroundColor: THEME.colors.violet,
+  },
+  demoBannerText: {
+    flex: 1,
+    fontFamily: THEME.fonts.medium,
+    fontSize: 12,
+    color: THEME.colors.deepNavy,
+    lineHeight: 17,
+  },
+  welcomeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 14,
+  },
+  welcomeIdentity: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  avatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: THEME.colors.electricBlue,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    fontFamily: THEME.fonts.extrabold,
+    fontSize: 17,
+    fontWeight: '800',
+    color: THEME.colors.white,
+  },
+  welcomeTextCol: {
+    flex: 1,
+  },
+  eyebrow: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 11,
+    fontWeight: '600',
+    color: THEME.colors.violet,
+  },
+  greeting: {
+    fontFamily: THEME.fonts.extrabold,
+    fontSize: 19,
+    fontWeight: '800',
+    color: THEME.colors.deepNavy,
+    letterSpacing: -0.3,
+  },
+  profileSub: {
+    fontFamily: THEME.fonts.regular,
+    fontSize: 11,
+    color: THEME.colors.secondaryText,
+    marginTop: 1,
+  },
+  notifPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: THEME.colors.white,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    borderRadius: THEME.radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  notifPillLabel: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 12,
+    fontWeight: '600',
+    color: THEME.colors.deepNavy,
+  },
+  notifCountBadge: {
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: THEME.colors.electricBlue,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+  },
+  notifCountText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 10,
+    fontWeight: '700',
+    color: THEME.colors.white,
+  },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    backgroundColor: THEME.colors.dangerSoft,
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderRadius: THEME.radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 14,
+  },
+  errorText: {
+    flex: 1,
+    fontFamily: THEME.fonts.medium,
+    fontSize: 12,
+    color: THEME.colors.danger,
+    lineHeight: 17,
+  },
+  retryLink: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 12,
+    fontWeight: '700',
+    color: THEME.colors.electricBlue,
+  },
+  walletCard: {
+    position: 'relative',
+    overflow: 'hidden',
+    backgroundColor: THEME.colors.deepNavy,
+    borderRadius: 22,
+    padding: 20,
+    marginBottom: 22,
+    ...THEME.shadows.hero,
+  },
+  heroGlowBlue: {
+    position: 'absolute',
+    top: -36,
+    right: -28,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: THEME.colors.brightBlue,
+    opacity: 0.34,
+  },
+  heroGlowViolet: {
+    position: 'absolute',
+    bottom: -48,
+    right: 36,
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    backgroundColor: THEME.colors.violet,
+    opacity: 0.42,
+  },
+  walletHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  walletLabel: {
+    fontFamily: THEME.fonts.medium,
+    fontSize: 12,
+    color: '#CBD5E1',
+  },
+  hideTogglePill: {
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: THEME.radius.pill,
+  },
+  hideToggleText: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 11,
+    fontWeight: '600',
+    color: THEME.colors.white,
+  },
+  balanceLoadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 10,
+    marginBottom: 4,
+  },
+  balanceLoadingText: {
+    fontFamily: THEME.fonts.medium,
+    fontSize: 14,
+    color: '#CBD5E1',
+  },
+  walletAmount: {
+    fontFamily: THEME.fonts.extrabold,
+    fontSize: 30,
+    fontWeight: '800',
+    color: THEME.colors.white,
+    marginTop: 6,
+    letterSpacing: -0.4,
+  },
+  walletSub: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 12,
+    color: THEME.colors.teal,
+    marginTop: 6,
+  },
+  heroActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 16,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.14)',
+  },
+  heroPrimaryPill: {
+    backgroundColor: THEME.colors.white,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: THEME.radius.sm,
+  },
+  heroPrimaryPillText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 12,
+    fontWeight: '700',
+    color: THEME.colors.deepNavy,
+  },
+  heroGhostPill: {
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: THEME.radius.sm,
+  },
+  heroGhostPillText: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 12,
+    fontWeight: '600',
+    color: THEME.colors.white,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  viewAllLink: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 12,
+    fontWeight: '600',
+    color: THEME.colors.electricBlue,
+    marginBottom: 10,
+  },
+  sectionTitle: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 15,
+    fontWeight: '700',
+    color: THEME.colors.deepNavy,
+    marginBottom: 10,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 22,
+  },
+  actionTile: {
+    width: '48.2%',
+    backgroundColor: THEME.colors.white,
+    borderRadius: THEME.radius.md,
+    padding: 11,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    ...THEME.shadows.card,
+  },
+  tileHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  tileBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tileTagPill: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  tileTagText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+  },
+  tileBadgeBlue: { backgroundColor: THEME.colors.electricBlue },
+  tileBadgeViolet: { backgroundColor: THEME.colors.violet },
+  tileBadgeSoftBlue: { backgroundColor: THEME.colors.softBlue },
+  tileBadgeTeal: { backgroundColor: THEME.colors.tealSoft },
+  tileBadgeGold: { backgroundColor: THEME.colors.warningSoft },
+  tileBadgeNavy: { backgroundColor: THEME.colors.deepNavy },
+  tileBadgeLetterGold: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 14,
+    fontWeight: '700',
+    color: THEME.colors.warning,
+  },
+  tileBadgeLetterWhite: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 14,
+    fontWeight: '700',
+    color: THEME.colors.white,
+  },
+  tileBadgeLetterBlue: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 13,
+    fontWeight: '700',
+    color: THEME.colors.electricBlue,
+  },
+  tileBadgeLetterTeal: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 16,
+    fontWeight: '700',
+    color: THEME.colors.tealDark,
+  },
+  actionTitle: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 13,
+    fontWeight: '700',
+    color: THEME.colors.deepNavy,
+  },
+  actionDesc: {
+    fontFamily: THEME.fonts.regular,
+    fontSize: 10.5,
+    color: THEME.colors.secondaryText,
+    marginTop: 2,
+  },
+  emptyCard: {
+    backgroundColor: THEME.colors.white,
+    borderRadius: THEME.radius.lg,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    padding: 20,
+    alignItems: 'center',
+    gap: 6,
+    ...THEME.shadows.card,
+  },
+  emptyTitle: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 14,
+    fontWeight: '700',
+    color: THEME.colors.deepNavy,
+  },
+  emptyText: {
+    fontFamily: THEME.fonts.regular,
+    fontSize: 12,
+    color: THEME.colors.secondaryText,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+  txRow: {
+    backgroundColor: THEME.colors.white,
+    borderRadius: THEME.radius.lg,
+    padding: 14,
+    marginBottom: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    ...THEME.shadows.card,
+  },
+  txLeft: { flex: 1, paddingRight: 10 },
+  txType: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 10,
+    fontWeight: '700',
+    color: THEME.colors.electricBlue,
+    textTransform: 'uppercase',
+    marginBottom: 2,
+  },
+  txDesc: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 13,
+    fontWeight: '600',
+    color: THEME.colors.deepNavy,
+  },
+  txMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 6,
+  },
+  txRef: {
+    fontFamily: THEME.fonts.mono,
+    fontSize: 11,
+    color: THEME.colors.secondaryText,
+  },
+  txAmt: {
+    fontFamily: THEME.fonts.mono,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  accountPill: {
+    marginTop: 10,
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  accountPillText: {
+    fontFamily: THEME.fonts.mono,
+    fontSize: 11,
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
+  buyAgainRow: {
+    gap: 10,
+    paddingBottom: 6,
+  },
+  buyAgainChip: {
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    minWidth: 145,
+    maxWidth: 190,
+    gap: 2,
+  },
+  buyAgainLabel: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  buyAgainSub: {
+    fontFamily: THEME.fonts.mono,
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  referralBanner: {
+    marginTop: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  referralTextCol: {
+    flex: 1,
+    gap: 2,
+  },
+  referralTitle: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  referralSub: {
+    fontFamily: THEME.fonts.regular,
+    fontSize: 12,
+  },
+  referralShareBtn: {
+    backgroundColor: THEME.colors.electricBlue,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  referralShareText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  txActionRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 16,
+    paddingTop: 8,
+    borderTopWidth: 1,
+  },
+  txActionBtn: {
+    paddingVertical: 2,
+    paddingHorizontal: 4,
+  },
+  txActionText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  setupBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  setupSheet: {
+    backgroundColor: THEME.colors.white,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    padding: 18,
+    gap: 12,
+  },
+  setupHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  setupTitle: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 16,
+    fontWeight: '700',
+    color: THEME.colors.deepNavy,
+  },
+  setupSub: {
+    fontFamily: THEME.fonts.regular,
+    fontSize: 12,
+    color: THEME.colors.secondaryText,
+    marginTop: 2,
+  },
+  setupBox: {
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    borderRadius: 14,
+    backgroundColor: '#F8FAFC',
+    padding: 12,
+    gap: 8,
+  },
+  setupBoxHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  setupBoxTitle: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 13,
+    fontWeight: '700',
+    color: THEME.colors.deepNavy,
+  },
+  setupReadyBadge: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 11,
+    fontWeight: '700',
+    color: THEME.colors.tealDark,
+    backgroundColor: '#F0FDFA',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  setupPinRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  setupNote: {
+    fontFamily: THEME.fonts.regular,
+    fontSize: 12,
+    color: THEME.colors.secondaryText,
+  },
+  setupErrorText: {
+    fontFamily: THEME.fonts.medium,
+    fontSize: 11.5,
+    color: THEME.colors.danger,
+  },
+  setupPrimaryBtn: {
+    backgroundColor: THEME.colors.electricBlue,
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  setupPrimaryBtnText: {
+    fontFamily: THEME.fonts.bold,
+    fontSize: 13,
+    fontWeight: '700',
+    color: THEME.colors.white,
+  },
+  setupAcctCard: {
+    backgroundColor: THEME.colors.white,
+    borderWidth: 1,
+    borderColor: '#D6E4FF',
+    borderRadius: 10,
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  setupAcctBank: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 12,
+    fontWeight: '600',
+    color: THEME.colors.deepNavy,
+  },
+  setupAcctNum: {
+    fontFamily: THEME.fonts.mono,
+    fontSize: 13,
+    fontWeight: '700',
+    color: THEME.colors.electricBlue,
+  },
+  setupLaterBtn: {
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  setupLaterText: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 13,
+    fontWeight: '600',
+    color: THEME.colors.secondaryText,
+  },
+});

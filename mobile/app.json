@@ -1,0 +1,72 @@
+{
+  "expo": {
+    "name": "DANMUSA DATA SUB",
+    "slug": "ahmadcybro",
+    "version": "1.0.15",
+    "orientation": "portrait",
+    "scheme": "danmusadatasub",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F8FF",
+    "primaryColor": "#2474E8",
+    "icon": "./assets/brand/icon.png",
+    "splash": {
+      "image": "./assets/brand/splash-icon.png",
+      "backgroundColor": "#F6F8FF",
+      "resizeMode": "contain"
+    },
+    "android": {
+      "package": "ng.danmusadatasub.app",
+      "versionCode": 17,
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/adaptive-icon.png",
+        "backgroundColor": "#101D35"
+      }
+    },
+    "plugins": [
+      "expo-asset",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow DANMUSA DATA SUB to use biometric authentication for secure sign-in."
+        }
+      ],
+      "expo-secure-store",
+      "expo-notifications",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/ionicons.ttf"
+          ]
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Allow DANMUSA DATA SUB to access your contacts so you can select phone numbers for data and airtime purchases."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "buildToolsVersion": "36.0.0"
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d00d065c-eb38-4fe8-802f-2c37167d3ccb"
+      }
+    },
+    "owner": "ahmadcybro01s-team"
+  }
+}

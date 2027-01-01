@@ -1,0 +1,1572 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  AlertCircle,
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  Clock,
+  Code2,
+  Copy,
+  Eye,
+  EyeOff,
+  Lock,
+  Plus,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  TrendingUp,
+  Users,
+  Wallet,
+  Wifi,
+} from 'lucide-react';
+import { toast } from '../../services/notify';
+import { useAppState } from '../../contexts/AppStateContext';
+import { apiRequest } from '../../services/apiClient';
+import { LARAVEL_API_ROUTES } from '../../../../shared/constants/api';
+import { detectNigerianNetwork } from '../../../../shared/constants/vtu';
+import type { DataPlan, NetworkId, ResellerLevel, Transaction } from '../../types';
+import { cn } from '../../utils/cn';
+import { formatDateTime, formatNaira, formatShortDate, isValidNigerianPhone, koboToNaira, normalizeNigerianPhone } from '../../utils/formatters';
+import { resellerCustomerSchema, type ResellerCustomerFormValues } from '../../utils/validation';
+import { DemoNotice, NetworkMark, ReceiptModal } from '../../components/common/BrandAndNetwork';
+import { PinAuthorizeModal } from '../../components/common/PinAuthorizeModal';
+import {
+  Badge,
+  Card,
+  DS_ICON_STROKE,
+  EmptyState,
+  MoneyText,
+  StatCard,
+} from '../../design-system';
+import {
+  Button,
+  FieldError,
+  FieldLabel,
+  Input,
+  Modal,
+  Select,
+} from '../../components/ui/primitives';
+
+const RESELLER_TIERS: { level: ResellerLevel; minMonthlyVol: string; apiAccess: string; support: string }[] = [
+  { level: 'Standard', minMonthlyVol: '₦0 – ₦250k', apiAccess: 'Web Portal Only', support: 'Standard Ticket Desk' },
+  { level: 'Agent', minMonthlyVol: '₦250k – ₦1M', apiAccess: 'Web Portal + Bulk CSV', support: 'Priority Ticket Desk' },
+  { level: 'Premium Agent', minMonthlyVol: '₦1M – ₦5M', apiAccess: 'REST API + Webhooks', support: 'Dedicated Account Desk' },
+  { level: 'Enterprise', minMonthlyVol: '₦5M+ Monthly', apiAccess: 'High-Throughput API + Custom Routing', support: 'Katsina HQ SLA Support' },
+];
+
+interface LiveResellerLedgerRow {
+  id: string;
+  reference: string;
+  direction: string;
+  source: string;
+  amount_kobo: number;
+  status: string;
+  description: string | null;
+  created_at: string | null;
+}
+
+interface LiveResellerReferralOverview {
+  commission_percent?: number;
+  total_commission_naira?: number;
+  total_commission_kobo?: number;
+  referrals?: Array<{
+    id: string;
+    full_name: string;
+    status: string;
+    created_at: string | null;
+  }>;
+}
+
+function mapLiveResellerTx(row: LiveResellerLedgerRow, userId: string, fullName: string, role: 'reseller' | 'customer'): Transaction {
+  const src = (row.source || '').toLowerCase();
+  const service: Transaction['service'] = src.includes('airtime')
+    ? 'Airtime'
+    : src.includes('bill')
+      ? 'Electricity'
+      : src.includes('deposit')
+        ? 'Wallet Funding'
+        : 'Data';
+  const st = (row.status || '').toLowerCase();
+  const status: Transaction['status'] =
+    st === 'successful' ? 'Successful' : st === 'failed' ? 'Failed' : st === 'reversed' ? 'Reversed' : 'Pending';
+  const amt = koboToNaira(Number(row.amount_kobo || 0));
+  return {
+    id: row.id,
+    reference: row.reference,
+    userId,
+    userName: fullName,
+    userRole: role,
+    service,
+    planName: row.description || row.source,
+    recipient: '—',
+    amount: amt,
+    fee: 0,
+    totalCost: amt,
+    status,
+    createdAt: row.created_at || new Date().toISOString(),
+    isDemo: false,
+  };
+}
+
+function mapLiveResellerPlans(payload: unknown): { plans: DataPlan[]; sandboxAvailable: boolean } {
+  const root = payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {};
+  const inner = root.data && typeof root.data === 'object' ? (root.data as Record<string, unknown>) : root;
+  const sandboxAvailable = inner.sandbox_purchases_available === undefined ? true : Boolean(inner.sandbox_purchases_available);
+  const list = Array.isArray(inner.plans)
+    ? inner.plans
+    : Array.isArray(inner.products)
+      ? inner.products
+      : Array.isArray(inner.data)
+        ? inner.data
+        : Array.isArray(inner)
+          ? inner
+          : [];
+  const plans: DataPlan[] = list
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item) => {
+      const customerPrice =
+        typeof item.customer_price_kobo === 'number'
+          ? koboToNaira(item.customer_price_kobo)
+          : typeof item.price_kobo === 'number'
+            ? koboToNaira(item.price_kobo)
+            : typeof item.total_price_kobo === 'number'
+              ? koboToNaira(item.total_price_kobo)
+              : Number(item.customer_price_ngn ?? 0);
+      const resellerPrice =
+        typeof item.reseller_price_kobo === 'number'
+          ? koboToNaira(item.reseller_price_kobo)
+          : typeof item.price_kobo === 'number'
+            ? koboToNaira(item.price_kobo)
+            : Number(item.reseller_price_ngn ?? customerPrice);
+      const validityDays = Number(item.validity_days ?? 30);
+      const validityLabel = String(
+        item.validity_label ??
+          item.validity ??
+          (validityDays > 0 ? `${validityDays} Days` : '30 Days')
+      );
+      return {
+        id: String(item.id ?? item.code ?? ''),
+        network: String(item.network ?? 'MTN') as NetworkId,
+        name: String(item.name ?? ''),
+        category: String(item.category ?? 'SME') as DataPlan['category'],
+        allowanceLabel: String(item.allowance_label ?? item.name ?? ''),
+        sizeGb: Number(item.size_gb ?? 0),
+        validityDays,
+        validityLabel,
+        description: String(item.description ?? ''),
+        customerPrice,
+        resellerPrices: {
+          Standard: resellerPrice,
+          Agent: resellerPrice,
+          'Premium Agent': resellerPrice,
+          Enterprise: resellerPrice,
+        },
+        active: item.is_active !== false && item.active !== false,
+      };
+    });
+  return { plans, sandboxAvailable };
+}
+
+export function ResellerOverviewPage() {
+  const { state, currentUser, isLiveSession, refreshLaravelWalletBalance } = useAppState();
+  const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
+  const [hideBalance, setHideBalance] = useState(false);
+  const [liveTx, setLiveTx] = useState<Transaction[]>([]);
+  const [liveCommissionNaira, setLiveCommissionNaira] = useState<number | null>(null);
+  const [liveReferralsCount, setLiveReferralsCount] = useState(0);
+  const [liveLoading, setLiveLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isLiveSession) return;
+    let active = true;
+    setLiveLoading(true);
+    void (async () => {
+      const [ordersRes, refRes] = await Promise.all([
+        apiRequest<Record<string, unknown>>(
+          `${LARAVEL_API_ROUTES.VTU.ORDERS}?per_page=50`,
+          { method: 'GET' }
+        ),
+        apiRequest<{ success?: boolean; data?: LiveResellerReferralOverview }>(
+          LARAVEL_API_ROUTES.REFERRALS.OVERVIEW,
+          { method: 'GET' }
+        ),
+        refreshLaravelWalletBalance(),
+      ]);
+      if (!active) return;
+      setLiveLoading(false);
+      if (ordersRes.ok && ordersRes.data) {
+        const outer = ordersRes.data.data as Record<string, unknown> | unknown[] | undefined;
+        const rawList = Array.isArray(outer)
+          ? outer
+          : outer && typeof outer === 'object' && Array.isArray((outer as Record<string, unknown>).data)
+            ? ((outer as Record<string, unknown>).data as unknown[])
+            : outer && typeof outer === 'object' && Array.isArray((outer as Record<string, unknown>).items)
+              ? ((outer as Record<string, unknown>).items as unknown[])
+              : [];
+        const mapped: Transaction[] = rawList
+          .filter((r): r is Record<string, unknown> => Boolean(r && typeof r === 'object'))
+          .map((r) => {
+            const ref = String(r.reference ?? r.id ?? '');
+            const statusRaw = String(r.status ?? 'pending').toLowerCase();
+            const status: Transaction['status'] =
+              statusRaw === 'successful'
+                ? 'Successful'
+                : statusRaw === 'reversed'
+                  ? 'Reversed'
+                  : statusRaw === 'failed'
+                    ? 'Failed'
+                    : 'Pending';
+            const totalKobo = Number(r.total_charged_kobo ?? r.amount_kobo ?? 0);
+            const marginKobo = Number(r.reseller_margin_kobo ?? 0);
+            const svcRaw = String(r.service ?? 'data').toLowerCase();
+            const service: Transaction['service'] = svcRaw === 'airtime' ? 'Airtime' : 'Data';
+            return {
+              id: `res-${ref}`,
+              reference: ref,
+              userId: currentUser?.id || '',
+              userName: currentUser?.fullName || 'Reseller',
+              userRole: 'reseller',
+              service,
+              network: (String(r.network || 'MTN') as NetworkId),
+              recipient: String(r.recipient ?? '—'),
+              planName: String(r.product_name || `${String(r.network || '')} ${service}`),
+              amount: koboToNaira(Number(r.amount_kobo ?? totalKobo)),
+              fee: koboToNaira(Number(r.fee_kobo ?? 0)),
+              totalCost: koboToNaira(totalKobo),
+              profit: marginKobo > 0 ? koboToNaira(marginKobo) : undefined,
+              status,
+              createdAt: String(r.created_at ?? new Date().toISOString()),
+              isDemo: false,
+            };
+          });
+        setLiveTx(mapped);
+      }
+      if (refRes.ok && refRes.data?.data) {
+        const refData = refRes.data.data;
+        const comm =
+          typeof refData.total_commission_naira === 'number'
+            ? refData.total_commission_naira
+            : koboToNaira(Number(refData.total_commission_kobo ?? 0));
+        setLiveCommissionNaira(comm);
+        setLiveReferralsCount(Array.isArray(refData.referrals) ? refData.referrals.length : 0);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isLiveSession, currentUser?.id, currentUser?.fullName, refreshLaravelWalletBalance]);
+
+  const myTx = isLiveSession
+    ? liveTx
+    : state.transactions.filter((t) => t.userId === currentUser?.id);
+  const myCustomers = isLiveSession
+    ? []
+    : state.resellerCustomers.filter((c) => c.resellerId === currentUser?.id);
+  const myCommissions = isLiveSession
+    ? []
+    : state.commissions.filter((c) => c.userId === currentUser?.id);
+
+  const isSeededReseller = !isLiveSession && currentUser?.id === 'usr-res-001';
+  const totalSales = isLiveSession
+    ? liveTx.reduce((sum, t) => sum + (t.service !== 'Wallet Funding' && t.status === 'Successful' ? t.totalCost : 0), 0)
+    : myTx.reduce((sum, t) => sum + (t.service !== 'Wallet Funding' ? t.totalCost : 0), 0) +
+      (isSeededReseller ? 665800 : 0);
+  const totalProfit = isLiveSession
+    ? liveCommissionNaira
+    : myTx.reduce((sum, t) => sum + (t.profit ?? 0), 0) + (isSeededReseller ? 53250 : 0);
+  const successfulCount = myTx.filter((t) => t.status === 'Successful').length;
+  const pendingCount = myTx.filter((t) => t.status === 'Pending').length;
+  const currentTier: ResellerLevel = currentUser?.resellerLevel || 'Standard';
+
+  const salesSummary = useMemo(() => {
+    const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    let sevenDaySales = 0;
+    let sevenDayOrders = 0;
+    const networkTotals = new Map<string, number>();
+
+    for (const tx of myTx) {
+      if (tx.status !== 'Successful' || tx.service === 'Wallet Funding') continue;
+      const ts = new Date(tx.createdAt).getTime();
+      if (!Number.isNaN(ts) && ts >= cutoff) {
+        sevenDaySales += tx.totalCost;
+        sevenDayOrders += 1;
+      }
+      if (tx.network) {
+        networkTotals.set(tx.network, (networkTotals.get(tx.network) ?? 0) + tx.totalCost);
+      }
+    }
+
+    let topNetwork = '—';
+    let topAmt = 0;
+    for (const [net, amt] of networkTotals.entries()) {
+      if (amt > topAmt) {
+        topAmt = amt;
+        topNetwork = net;
+      }
+    }
+
+    return { sevenDaySales, sevenDayOrders, topNetwork };
+  }, [myTx]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-[#6B7280]">
+          {currentTier} wholesale account
+        </p>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/reseller/buy-services"
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold px-3.5 py-2 transition-colors"
+          >
+            <Wifi className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+            <span>Buy Services</span>
+          </Link>
+          <Link
+            to="/reseller/wallet"
+            className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#D1D5DB] bg-white hover:bg-[#F8FAFC] text-[#111827] text-xs font-semibold px-3.5 py-2 transition-colors"
+          >
+            <Wallet className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+            <span>Fund Wallet</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Reseller KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="rounded-[16px] bg-[#0B1F4A] text-white p-4 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-slate-300 font-medium">Wallet Balance</p>
+              <button
+                type="button"
+                onClick={() => setHideBalance((v) => !v)}
+                className="h-7 w-7 rounded-[8px] bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
+                aria-label={hideBalance ? 'Show reseller wallet balance' : 'Hide reseller wallet balance'}
+              >
+                {hideBalance ? (
+                  <Eye className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+                ) : (
+                  <EyeOff className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+                )}
+              </button>
+            </div>
+            <p className="mt-2 font-sans text-2xl font-bold tabular-nums text-white">
+              {hideBalance ? '₦••••' : <MoneyText amountNaira={currentUser?.walletBalance ?? 0} />}
+            </p>
+          </div>
+          <p className="mt-3 text-xs font-medium text-slate-300">{currentTier} Tier</p>
+        </div>
+
+        <StatCard
+          label={isLiveSession ? 'Total Sales' : 'Total Sales (Demo)'}
+          value={isLiveSession && liveLoading && liveTx.length === 0 ? 'Loading...' : formatNaira(totalSales)}
+          sublabel="Wholesale volume"
+        />
+
+        <StatCard
+          label={isLiveSession ? 'Referral Commissions' : 'Estimated Profit'}
+          value={
+            isLiveSession
+              ? liveCommissionNaira !== null
+                ? formatNaira(liveCommissionNaira)
+                : liveLoading
+                  ? 'Loading...'
+                  : '₦0.00'
+              : formatNaira(totalProfit ?? 0)
+          }
+          sublabel={isLiveSession ? 'Verified earnings' : 'Margin + commissions'}
+        />
+
+        {successfulCount + pendingCount > 0 && (
+          <StatCard
+            label="Recent Orders"
+            value={successfulCount + pendingCount}
+            sublabel="Recent portal orders"
+          />
+        )}
+
+        {successfulCount > 0 && (
+          <StatCard
+            label="Successful"
+            value={<span className="text-[#16A34A]">{successfulCount}</span>}
+            sublabel="Completed orders"
+          />
+        )}
+
+        {pendingCount > 0 && (
+          <StatCard
+            label="Pending"
+            value={<span className="text-[#EA580C]">{pendingCount}</span>}
+            sublabel="Awaiting confirmation"
+          />
+        )}
+      </div>
+
+      {/* Quick Reseller Shortcuts */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Link
+          to="/reseller/buy-services"
+          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#2563EB] transition-colors flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+              <Wifi className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
+            </div>
+            <div>
+              <p className="font-sans font-semibold text-sm text-[#111827]">Buy Services</p>
+              <p className="text-xs text-[#6B7280]">Wholesale data &amp; airtime</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#6B7280] shrink-0" strokeWidth={DS_ICON_STROKE} />
+        </Link>
+
+        <Link
+          to="/reseller/commissions"
+          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#2563EB] transition-colors flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+              <Award className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
+            </div>
+            <div>
+              <p className="font-sans font-semibold text-sm text-[#111827]">Commissions</p>
+              <p className="text-xs text-[#6B7280]">Track earnings</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#6B7280] shrink-0" strokeWidth={DS_ICON_STROKE} />
+        </Link>
+
+        <Link
+          to="/reseller/wallet"
+          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#2563EB] transition-colors flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+              <Wallet className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="font-display font-bold text-sm text-[#111827]">Wallet &amp; Funding</p>
+              <p className="text-xs text-[#64748B]">Fund wallet &amp; view balance</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#64748B] shrink-0" />
+        </Link>
+      </div>
+
+      {/* Reseller 7-Day Summary + Tier Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <Card className="lg:col-span-8 p-6 flex flex-col justify-between">
+          <div className="mb-4">
+            <h3 className="font-display font-bold text-base text-[#111827]">
+              {isLiveSession ? '7-Day Sales Summary' : '7-Day Sales Summary (Demo)'}
+            </h3>
+            <p className="text-xs text-[#64748B]">
+              Simple overview of your recent wholesale orders and top network
+            </p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-4">
+              <p className="text-[11px] font-semibold text-[#64748B]">7-Day Sales</p>
+              <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#111827]">
+                {formatNaira(salesSummary.sevenDaySales)}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-4">
+              <p className="text-[11px] font-semibold text-[#64748B]">
+                {isLiveSession ? 'Commissions' : 'Est. Profit'}
+              </p>
+              <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#16A34A]">
+                {formatNaira(totalProfit ?? 0)}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-4">
+              <p className="text-[11px] font-semibold text-[#64748B]">Orders (7 Days)</p>
+              <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#2563EB]">
+                {salesSummary.sevenDayOrders}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-4">
+              <p className="text-[11px] font-semibold text-[#64748B]">Top Network</p>
+              <p className="mt-1 font-display text-base font-bold text-[#111827]">
+                {salesSummary.topNetwork}
+              </p>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-4 p-6 flex flex-col justify-between space-y-4">
+          <div>
+            <div className="flex items-center justify-between">
+              <h3 className="font-display font-bold text-base text-[#111827]">Account Level</h3>
+              <Lock className="h-4 w-4 text-[#64748B]" />
+            </div>
+            <p className="mt-2 font-display text-xl font-extrabold text-[#2563EB]">{currentTier}</p>
+            <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
+              Tier permissions are assigned by DANMUSA DATA SUB administrators based on verified
+              monthly volume.
+            </p>
+
+            <div className="mt-4 space-y-2.5 text-xs">
+              {RESELLER_TIERS.map((t) => (
+                <div
+                  key={t.level}
+                  className={cn(
+                    'p-2.5 rounded-xl border flex items-center justify-between',
+                    t.level === currentTier
+                      ? 'border-[#2563EB] bg-[#EFF6FF] font-semibold text-[#111827]'
+                      : 'border-[#E5EAF2] text-[#64748B]'
+                  )}
+                >
+                  <span>{t.level}</span>
+                  <span className="tabular-nums">{t.minMonthlyVol}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Link to="/reseller/pricing" className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1">
+            Compare full wholesale tariffs <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </Card>
+      </div>
+
+      {/* Recent Reseller Transactions & Commissions */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <Card className="lg:col-span-8 overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#E5EAF2] flex items-center justify-between">
+            <h3 className="font-display font-bold text-base text-[#111827]">Recent Reseller Orders</h3>
+            <Link to="/reseller/transactions" className="text-xs font-semibold text-[#2563EB] hover:underline">
+              View All
+            </Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                  <th className="py-2.5 px-3">Ref</th>
+                  <th className="py-2.5 px-3">Service</th>
+                  <th className="py-2.5 px-3">Recipient</th>
+                  <th className="py-2.5 px-3 text-right">Wholesale</th>
+                  <th className="py-2.5 px-3 text-right">Profit</th>
+                  <th className="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5EAF2]/80">
+                {myTx.slice(0, 6).map((tx) => (
+                  <tr
+                    key={tx.id}
+                    onClick={() => setSelectedTx(tx)}
+                    className="hover:bg-[#F6F8FF]/80 cursor-pointer transition-colors"
+                  >
+                    <td className="py-2.5 px-3 tabular-nums text-[11px] text-[#111827] whitespace-nowrap">{tx.reference}</td>
+                    <td className="py-2.5 px-3 text-[#172033] font-medium">{tx.planName}</td>
+                    <td className="py-2.5 px-3 tabular-nums text-[11px] text-[#64748B]">{tx.recipient}</td>
+                    <td className="py-2.5 px-3 text-right tabular-nums tabular-nums font-semibold text-[#111827]">
+                      {formatNaira(tx.totalCost)}
+                    </td>
+                    <td className="py-2.5 px-3 text-right tabular-nums tabular-nums text-[#16A34A] font-semibold">
+                      {tx.profit ? `+${formatNaira(tx.profit)}` : '—'}
+                    </td>
+                    <td className="py-2.5 px-3">
+                      <Badge status={tx.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-4 overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#E5EAF2] flex items-center justify-between">
+            <h3 className="font-display font-bold text-base text-[#111827]">Recent Commissions</h3>
+            <Link to="/reseller/commissions" className="text-xs font-semibold text-[#2563EB] hover:underline">
+              All
+            </Link>
+          </div>
+          {isLiveSession ? (
+            <div className="p-6 text-center space-y-2">
+              <p className="font-display font-bold text-xl text-[#16A34A] tabular-nums">
+                {liveCommissionNaira !== null ? formatNaira(liveCommissionNaira) : '—'}
+              </p>
+              <p className="text-xs text-[#64748B]">
+                Across {liveReferralsCount} referred {liveReferralsCount === 1 ? 'account' : 'accounts'}.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-[#E5EAF2]/80">
+              {myCommissions.map((c) => (
+                <div key={c.id} className="p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-[#111827]">{c.referredUser}</p>
+                    <p className="text-xs text-[#64748B]">{c.source}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="tabular-nums text-sm font-bold text-[#16A34A]">+{formatNaira(c.amount)}</p>
+                    <Badge status={c.status} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+
+      <ReceiptModal transaction={selectedTx} open={Boolean(selectedTx)} onClose={() => setSelectedTx(null)} />
+    </div>
+  );
+}
+
+export function ResellerBuyServicesPage() {
+  const {
+    state,
+    currentUser,
+    isLiveSession,
+    executeSimulatedPurchase,
+    refreshLaravelWalletBalance,
+    syncLaravelWalletBalanceKobo,
+  } = useAppState();
+  const tier: ResellerLevel = currentUser?.resellerLevel || 'Premium Agent';
+  const [network, setNetwork] = useState<NetworkId>('MTN');
+  const [phone, setPhone] = useState('');
+  const [planId, setPlanId] = useState('mtn-sme-2gb');
+  const [transactionPin, setTransactionPin] = useState('');
+  const [pinModalOpen, setPinModalOpen] = useState(false);
+  const [pinError, setPinError] = useState<string | null>(null);
+  const [livePlans, setLivePlans] = useState<DataPlan[]>([]);
+  const [sandboxAvailable, setSandboxAvailable] = useState(true);
+  const [catalogLoading, setCatalogLoading] = useState(false);
+  const [catalogError, setCatalogError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [receiptTx, setReceiptTx] = useState<Transaction | null>(null);
+
+  const loadLivePlans = useCallback(async () => {
+    if (!isLiveSession) return;
+    setCatalogLoading(true);
+    setCatalogError('');
+    try {
+      const res = await apiRequest<unknown>(LARAVEL_API_ROUTES.VTU.DATA_PLANS, { method: 'GET' });
+      if (!res.ok) {
+        setCatalogError(res.error || 'Unable to load wholesale data plans.');
+        return;
+      }
+      const parsed = mapLiveResellerPlans(res.data);
+      setLivePlans(parsed.plans);
+      setSandboxAvailable(parsed.sandboxAvailable);
+      if (!parsed.sandboxAvailable) {
+        setCatalogError('Data purchases are currently unavailable.');
+      }
+    } finally {
+      setCatalogLoading(false);
+    }
+  }, [isLiveSession]);
+
+  useEffect(() => {
+    if (isLiveSession) {
+      void loadLivePlans();
+      void refreshLaravelWalletBalance();
+    }
+  }, [isLiveSession, loadLivePlans, refreshLaravelWalletBalance]);
+
+  const catalogSource = isLiveSession ? livePlans : state.dataPlans;
+  const detectedNetwork = useMemo(() => detectNigerianNetwork(phone), [phone]);
+
+  useEffect(() => {
+    if (detectedNetwork) {
+      setNetwork(detectedNetwork);
+    }
+  }, [detectedNetwork]);
+
+  const networkPlans = useMemo(
+    () => catalogSource.filter((p) => p.active && p.network === network),
+    [catalogSource, network]
+  );
+
+  const selectedPlan = networkPlans.find((p) => p.id === planId) ?? networkPlans[0];
+  const myCustomers = isLiveSession ? [] : state.resellerCustomers.filter((c) => c.resellerId === currentUser?.id);
+
+  const wholesalePrice = selectedPlan ? selectedPlan.resellerPrices[tier] : 0;
+  const retailPrice = selectedPlan ? selectedPlan.customerPrice : 0;
+  const estMargin = Math.max(0, retailPrice - wholesalePrice);
+
+  const handleConfirmLiveVend = async () => {
+    if (loading || !selectedPlan) return;
+    const clean = normalizeNigerianPhone(phone);
+    const cleanPin = transactionPin.trim();
+    if (!/^\d{4}$/.test(cleanPin)) {
+      setPinError('Enter your 4-digit transaction PIN.');
+      return;
+    }
+    setPinError(null);
+    setLoading(true);
+    try {
+      const idempotencyKey = `web-reseller-data-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      const res = await apiRequest<{
+        success?: boolean;
+        message?: string;
+        data?: {
+          order?: {
+            id?: string;
+            reference: string;
+            recipient?: string;
+            total_charged_kobo?: number;
+            amount_kobo?: number;
+            fee_kobo?: number;
+            status?: string;
+            created_at?: string;
+          };
+          wallet?: { available_balance_kobo?: number };
+        };
+      }>(LARAVEL_API_ROUTES.VTU.BUY_DATA, {
+        method: 'POST',
+        idempotencyKey,
+        body: JSON.stringify({
+          plan_id: selectedPlan.id,
+          phone: clean,
+          transaction_pin: cleanPin,
+        }),
+      });
+
+      const walletKobo = res.data?.data?.wallet?.available_balance_kobo;
+      if (typeof walletKobo === 'number') {
+        syncLaravelWalletBalanceKobo(walletKobo);
+      } else {
+        void refreshLaravelWalletBalance();
+      }
+
+      const order = res.data?.data?.order;
+      if (!res.ok || !order) {
+        const msg = res.error || res.data?.message || 'Unable to complete wholesale order.';
+        setPinError(msg);
+        toast.error(msg);
+        return;
+      }
+
+      const statusRaw = String(order.status || 'pending').toLowerCase();
+      const mappedStatus: Transaction['status'] =
+        statusRaw === 'successful'
+          ? 'Successful'
+          : statusRaw === 'reversed'
+            ? 'Reversed'
+            : statusRaw === 'failed'
+              ? 'Failed'
+              : 'Pending';
+
+      setReceiptTx({
+        id: order.id || order.reference,
+        reference: order.reference,
+        userId: currentUser?.id || '',
+        userName: currentUser?.fullName || 'Reseller',
+        userRole: 'reseller',
+        service: 'Data',
+        network,
+        recipient: order.recipient || clean,
+        planName: `${selectedPlan.name} (${tier})`,
+        amount: koboToNaira(Number(order.amount_kobo ?? wholesalePrice * 100)),
+        fee: koboToNaira(Number(order.fee_kobo ?? 0)),
+        totalCost: koboToNaira(Number(order.total_charged_kobo ?? wholesalePrice * 100)),
+        status: mappedStatus,
+        createdAt: order.created_at || new Date().toISOString(),
+        isDemo: false,
+      });
+      toast.success(res.data?.message || 'Wholesale data order submitted.');
+      setPinModalOpen(false);
+      setPhone('');
+      setTransactionPin('');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = normalizeNigerianPhone(phone);
+    if (!isValidNigerianPhone(clean) || !selectedPlan) {
+      toast.error('Enter a valid 11-digit Nigerian customer number.');
+      return;
+    }
+
+    if (isLiveSession) {
+      if (!currentUser?.transactionPinSet) {
+        toast.error('Set your 4-digit transaction PIN in Settings before making a purchase.');
+        return;
+      }
+      setTransactionPin('');
+      setPinError(null);
+      setPinModalOpen(true);
+      return;
+    }
+
+    setLoading(true);
+    await new Promise((r) => setTimeout(r, 450));
+    const res = executeSimulatedPurchase({
+      service: 'Data',
+      network,
+      recipient: clean,
+      planName: `${selectedPlan.name} (${tier} Wholesale)`,
+      amount: wholesalePrice,
+      fee: 0,
+      profit: estMargin,
+    });
+    setLoading(false);
+    if (!res.ok || !res.transaction) {
+      toast.error(res.error || 'Unable to complete wholesale order.');
+      return;
+    }
+    setReceiptTx(res.transaction);
+    toast.success(`Simulated wholesale order completed! Estimated profit: ${formatNaira(estMargin)}.`);
+    setPhone('');
+  };
+
+  return (
+    <div className="w-full max-w-5xl mx-auto space-y-4">
+      <p className="text-xs text-[#6B7280]">
+        Dispatch customer data bundles at your {tier} wholesale rate.
+      </p>
+
+      {isLiveSession && catalogError && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{catalogError}</span>
+          </div>
+          <Button type="button" variant="secondary" size="sm" onClick={() => void loadLivePlans()}>
+            <RefreshCw className="h-3.5 w-3.5" /> Retry
+          </Button>
+        </div>
+      )}
+
+      <Card className="p-6">
+        {isLiveSession && catalogLoading && livePlans.length === 0 ? (
+          <div className="py-8 text-center text-sm text-[#64748B]">Loading wholesale data plans...</div>
+        ) : (
+        <form onSubmit={handleVend} className="space-y-5">
+          <div>
+            <FieldLabel required>Select Network</FieldLabel>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {(['MTN', 'Airtel', 'Glo', '9mobile'] as NetworkId[]).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    setNetwork(n);
+                    const first = catalogSource.find((p) => p.network === n && p.active);
+                    if (first) setPlanId(first.id);
+                  }}
+                  className={cn(
+                    'p-3.5 rounded-xl border flex items-center gap-2.5 cursor-pointer transition-all disabled:opacity-50',
+                    network === n
+                      ? 'border-[#2563EB] bg-[#EFF6FF]'
+                      : 'border-[#E5EAF2] hover:bg-[#F6F8FF] hover:border-slate-300'
+                  )}
+                >
+                  <NetworkMark network={n} size="sm" />
+                  <span className="font-display font-bold text-sm text-[#111827]">{n}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={cn('grid grid-cols-1 gap-4', !isLiveSession && 'sm:grid-cols-2')}>
+            {!isLiveSession && (
+              <div>
+                <FieldLabel htmlFor="res-cust">Pick Saved Sub-Customer (Optional)</FieldLabel>
+                <Select
+                  id="res-cust"
+                  value=""
+                  disabled={loading}
+                  onChange={(e) => {
+                    const chosen = myCustomers.find((c) => c.id === e.target.value);
+                    if (chosen) {
+                      setPhone(chosen.phone);
+                      setNetwork(chosen.preferredNetwork);
+                    }
+                  }}
+                >
+                  <option value="">Select from customer directory...</option>
+                  {myCustomers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.fullName} — {c.phone} ({c.preferredNetwork})
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
+            <div>
+              <FieldLabel htmlFor="res-phone" required>Customer Phone Number</FieldLabel>
+              <Input
+                id="res-phone"
+                value={phone}
+                disabled={loading}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="0803 456 7890"
+                className="tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div>
+            <FieldLabel htmlFor="res-plan" required>Select Wholesale Plan</FieldLabel>
+            <Select
+              id="res-plan"
+              disabled={loading}
+              value={selectedPlan?.id || ''}
+              onChange={(e) => setPlanId(e.target.value)}
+            >
+              {networkPlans.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.validityLabel}) — Wholesale {formatNaira(p.resellerPrices[tier])} · Retail {formatNaira(p.customerPrice)}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          {isLiveSession && !currentUser?.transactionPinSet ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-medium text-amber-900 flex flex-wrap items-center justify-between gap-3">
+              <span>You must set a 4-digit Transaction PIN in Settings before dispatching orders.</span>
+              <Link to="/reseller/settings" className="font-bold underline whitespace-nowrap">
+                Set 4-Digit PIN
+              </Link>
+            </div>
+          ) : null}
+
+          {selectedPlan && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-[16px] bg-[#F6F8FF]  border border-[#E5EAF2] text-sm">
+              <div>
+                <p className="text-xs text-[#64748B]">Your Wholesale Cost</p>
+                <p className="tabular-nums font-bold text-[#111827] mt-1">{formatNaira(wholesalePrice)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-[#64748B]">Suggested Retail</p>
+                <p className="tabular-nums font-semibold text-[#172033] mt-1">{formatNaira(retailPrice)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-[#64748B]">Estimated Margin</p>
+                <p className="tabular-nums font-bold text-[#16A34A] mt-1">+{formatNaira(estMargin)}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-end">
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              isLoading={loading}
+              disabled={isLiveSession && (!sandboxAvailable || !selectedPlan)}
+            >
+              {isLiveSession ? 'Dispatch Wholesale Order' : 'Dispatch Wholesale Order (Demo)'}
+            </Button>
+          </div>
+        </form>
+        )}
+      </Card>
+
+      <PinAuthorizeModal
+        open={pinModalOpen}
+        onClose={() => {
+          setPinModalOpen(false);
+          setPinError(null);
+          setTransactionPin('');
+        }}
+        title="Confirm Wholesale Order"
+        amountLabel={formatNaira(wholesalePrice)}
+        summaryText={`${network} · ${selectedPlan?.name || 'Data'} · ${normalizeNigerianPhone(phone)}`}
+        pin={transactionPin}
+        onChangePin={(next) => {
+          setTransactionPin(next);
+          if (pinError) setPinError(null);
+        }}
+        onConfirm={() => void handleConfirmLiveVend()}
+        loading={loading}
+        error={pinError}
+        warning={
+          detectedNetwork && detectedNetwork !== network
+            ? `⚠️ ${normalizeNigerianPhone(phone)} looks like ${detectedNetwork}, but ${network} is selected. Continue only if ported.`
+            : null
+        }
+      />
+
+      <ReceiptModal transaction={receiptTx} open={Boolean(receiptTx)} onClose={() => setReceiptTx(null)} />
+    </div>
+  );
+}
+
+export function ResellerCustomersPage() {
+  const { state, currentUser, isLiveSession, addResellerCustomer } = useAppState();
+  const [search, setSearch] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ResellerCustomerFormValues>({
+    resolver: zodResolver(resellerCustomerSchema),
+    defaultValues: { preferredNetwork: 'MTN' },
+  });
+
+  if (isLiveSession) {
+    return (
+      <div className="space-y-4">
+        <Card className="p-6">
+          <EmptyState
+            icon={<Users className="h-5 w-5" />}
+            title="No 7-Day Activity Yet"
+            description="Sub-customer directory management is not yet available on the live Laravel API."
+          />
+        </Card>
+      </div>
+    );
+  }
+
+  const customers = state.resellerCustomers.filter((c) => {
+    if (c.resellerId !== currentUser?.id) return false;
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return c.fullName.toLowerCase().includes(q) || c.phone.includes(q);
+  });
+
+  const onAdd = (values: ResellerCustomerFormValues) => {
+    addResellerCustomer({
+      fullName: values.fullName,
+      phone: values.phone,
+      email: values.email || undefined,
+      preferredNetwork: values.preferredNetwork,
+    });
+    toast.success(`${values.fullName} added to your sub-customer directory.`);
+    setModalOpen(false);
+    reset();
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-[#6B7280]">
+          Store repeat buyers and speed up daily vending.
+        </p>
+        <Button variant="primary" onClick={() => setModalOpen(true)}>
+          <Plus className="h-4 w-4" />
+          Add Customer
+        </Button>
+      </div>
+
+      <Card className="p-4">
+        <div className="relative max-w-md">
+          <Search className="h-4 w-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by customer name or phone..."
+            className="pl-10"
+          />
+        </div>
+      </Card>
+
+      <Card className="overflow-hidden">
+        {customers.length === 0 ? (
+          <EmptyState
+            icon={<Users className="h-5 w-5" />}
+            title="No matching customers"
+            description="Add frequent customers to save their numbers and preferred network."
+            action={<Button onClick={() => setModalOpen(true)}>Add First Customer</Button>}
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-xs font-semibold text-[#64748B]">
+                  <th className="py-3 px-4">Customer</th>
+                  <th className="py-3 px-4">Phone Number</th>
+                  <th className="py-3 px-4">Preferred Network</th>
+                  <th className="py-3 px-4 text-right">Orders</th>
+                  <th className="py-3 px-4 text-right">Cumulative Spend</th>
+                  <th className="py-3 px-4">Last Activity</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5EAF2]/80">
+                {customers.map((c) => (
+                  <tr key={c.id} className="hover:bg-[#F6F8FF]/70 transition-colors">
+                    <td className="py-3 px-4">
+                      <p className="font-semibold text-[#111827]">{c.fullName}</p>
+                      {c.email && <p className="text-xs text-[#64748B]">{c.email}</p>}
+                    </td>
+                    <td className="py-3 px-4 tabular-nums text-xs text-[#111827]">{c.phone}</td>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-2">
+                        <NetworkMark network={c.preferredNetwork} size="sm" />
+                        <span className="text-[#172033]">{c.preferredNetwork}</span>
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 text-right tabular-nums tabular-nums text-[#172033]">{c.totalOrders}</td>
+                    <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#111827]">
+                      {formatNaira(c.totalSpent)}
+                    </td>
+                    <td className="py-3 px-4 tabular-nums text-xs text-[#64748B]">
+                      {formatShortDate(c.lastOrderAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Add Sub-Customer">
+        <form onSubmit={handleSubmit(onAdd)} className="space-y-4" noValidate>
+          <div>
+            <FieldLabel htmlFor="rc-name" required>Full Name</FieldLabel>
+            <Input id="rc-name" placeholder="e.g. Bala Abdullahi" error={errors.fullName?.message} {...register('fullName')} />
+            <FieldError message={errors.fullName?.message} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="rc-phone" required>Phone Number</FieldLabel>
+            <Input id="rc-phone" placeholder="0803 111 2222" className="tabular-nums" error={errors.phone?.message} {...register('phone')} />
+            <FieldError message={errors.phone?.message} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="rc-email">Email (Optional)</FieldLabel>
+            <Input id="rc-email" type="email" placeholder="customer@example.com" error={errors.email?.message} {...register('email')} />
+            <FieldError message={errors.email?.message} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="rc-net" required>Preferred Network</FieldLabel>
+            <Select id="rc-net" {...register('preferredNetwork')}>
+              <option value="MTN">MTN</option>
+              <option value="Airtel">Airtel</option>
+              <option value="Glo">Glo</option>
+              <option value="9mobile">9mobile</option>
+            </Select>
+          </div>
+          <div className="flex justify-end gap-2.5 pt-2">
+            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} disabled={isSubmitting}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+              Save Customer
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+export function ResellerCommissionsPage() {
+  const { state, currentUser, isLiveSession, claimPendingCommissions } = useAppState();
+  const [liveOverview, setLiveOverview] = useState<LiveResellerReferralOverview | null>(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isLiveSession) return;
+    let active = true;
+    setLiveLoading(true);
+    void (async () => {
+      const res = await apiRequest<{ success?: boolean; data?: LiveResellerReferralOverview }>(
+        LARAVEL_API_ROUTES.REFERRALS.OVERVIEW,
+        { method: 'GET' }
+      );
+      if (!active) return;
+      setLiveLoading(false);
+      if (res.ok && res.data?.data) {
+        setLiveOverview(res.data.data);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isLiveSession]);
+
+  if (isLiveSession) {
+    const liveCommission =
+      liveOverview !== null
+        ? typeof liveOverview.total_commission_naira === 'number'
+          ? liveOverview.total_commission_naira
+          : koboToNaira(Number(liveOverview.total_commission_kobo ?? 0))
+        : 0;
+    const liveReferrals = liveOverview?.referrals ?? [];
+
+    return (
+      <div className="space-y-4">
+        <p className="text-xs text-[#6B7280]">
+          Track your referral commission earnings and payouts.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <StatCard
+            label="Total Commissions Earned"
+            value={liveLoading && !liveOverview ? 'Loading...' : formatNaira(liveCommission)}
+          />
+          <StatCard
+            label="Self-Service Commission Payout"
+            value={<span className="text-[#16A34A]">₦0.00</span>}
+          />
+          <StatCard
+            label="Commission Rate"
+            value={
+              <span className="text-[#2563EB]">
+                {liveOverview && typeof liveOverview.commission_percent === 'number'
+                  ? `${liveOverview.commission_percent}%`
+                  : '—'}
+              </span>
+            }
+          />
+        </div>
+
+        <Card className="overflow-hidden">
+          {liveLoading && !liveOverview ? (
+            <div className="p-8 text-center text-sm text-[#64748B]">Loading commissions...</div>
+          ) : liveReferrals.length === 0 ? (
+            <EmptyState
+              icon={<Award className="h-5 w-5" />}
+              title="No Commission Records Yet"
+              description="Referral commissions will appear here once referred accounts transact."
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-xs font-semibold text-[#64748B]">
+                    <th className="py-3 px-4">Referred Account</th>
+                    <th className="py-3 px-4">Joined</th>
+                    <th className="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5EAF2]/80">
+                  {liveReferrals.map((r) => (
+                    <tr key={r.id} className="hover:bg-[#F6F8FF]/70 transition-colors">
+                      <td className="py-3 px-4 font-semibold text-[#111827]">{r.full_name}</td>
+                      <td className="py-3 px-4 tabular-nums text-xs text-[#64748B]">
+                        {r.created_at ? formatDateTime(r.created_at) : '—'}
+                      </td>
+                      <td className="py-3 px-4">
+                        <Badge status={r.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </div>
+    );
+  }
+
+  const list = state.commissions.filter((c) => c.userId === currentUser?.id);
+  const totalEarned = list.reduce((s, c) => s + c.amount, 0);
+  const pending = list.filter((c) => c.status === 'Pending').reduce((s, c) => s + c.amount, 0);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-[#6B7280]">
+          Track sub-agent overrides and pending commissions.
+        </p>
+        <Button
+          variant="primary"
+          disabled={pending <= 0}
+          onClick={() => {
+            const res = claimPendingCommissions();
+            if (res.ok) toast.success(`Credited ${formatNaira(res.amount)} to demo wallet.`);
+            else toast.info(res.error || 'Nothing pending.');
+          }}
+        >
+          <Award className="h-4 w-4" />
+          Payout {formatNaira(pending)} to Wallet
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <StatCard label="Total Earned (Demo)" value={formatNaira(totalEarned)} />
+        <StatCard
+          label="Available for Payout"
+          value={<span className="text-[#16A34A]">{formatNaira(pending)}</span>}
+        />
+        <StatCard
+          label="Commission Rate"
+          value={<span className="text-[#2563EB]">{state.settings.referralCommissionPercent}%</span>}
+        />
+      </div>
+
+      <Card className="overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-xs font-semibold text-[#64748B]">
+                <th className="py-3 px-4">Commission Source</th>
+                <th className="py-3 px-4">Referred Agent</th>
+                <th className="py-3 px-4 text-right">Amount</th>
+                <th className="py-3 px-4">Date</th>
+                <th className="py-3 px-4">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5EAF2]/80">
+              {list.map((c) => (
+                <tr key={c.id} className="hover:bg-[#F6F8FF]/70 transition-colors">
+                  <td className="py-3 px-4 font-semibold text-[#111827]">{c.source}</td>
+                  <td className="py-3 px-4 text-[#64748B]">{c.referredUser}</td>
+                  <td className="py-3 px-4 text-right tabular-nums font-semibold text-[#16A34A]">
+                    +{formatNaira(c.amount)}
+                  </td>
+                  <td className="py-3 px-4 tabular-nums text-xs text-[#64748B]">{formatDateTime(c.createdAt)}</td>
+                  <td className="py-3 px-4">
+                    <Badge status={c.status} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+export function ResellerPricingPage() {
+  const { state, currentUser, isLiveSession } = useAppState();
+  const [netFilter, setNetFilter] = useState<'ALL' | NetworkId>('ALL');
+  const [livePlans, setLivePlans] = useState<DataPlan[]>([]);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const activeTier: ResellerLevel = currentUser?.resellerLevel || 'Premium Agent';
+
+  useEffect(() => {
+    if (!isLiveSession) return;
+    let active = true;
+    setLiveLoading(true);
+    void (async () => {
+      const res = await apiRequest<unknown>(LARAVEL_API_ROUTES.VTU.DATA_PLANS, { method: 'GET' });
+      if (!active) return;
+      setLiveLoading(false);
+      if (res.ok) {
+        setLivePlans(mapLiveResellerPlans(res.data).plans);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isLiveSession]);
+
+  const sourcePlans = isLiveSession ? livePlans : state.dataPlans;
+  const plans = sourcePlans.filter(
+    (p) => p.active && (netFilter === 'ALL' || p.network === netFilter)
+  );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-[#6B7280]">
+          {isLiveSession
+            ? `Active tier: ${activeTier}. Compare retail, wholesale, and margin.`
+            : `Active tier: ${activeTier}. Compare margins across reseller levels.`}
+        </p>
+        <div className="inline-flex flex-wrap max-w-full p-1 bg-white border border-[#E5E7EB] rounded-[12px] gap-0.5">
+          {(['ALL', 'MTN', 'Airtel', 'Glo', '9mobile'] as const).map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => setNetFilter(n)}
+              className={cn(
+                'px-3 py-1.5 text-xs font-semibold rounded-[8px] cursor-pointer transition-colors',
+                netFilter === n
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F8FAFC]'
+              )}
+            >
+              {n === 'ALL' ? 'All' : n}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <Card className="overflow-hidden">
+        {isLiveSession && liveLoading && plans.length === 0 ? (
+          <div className="p-8 text-center text-sm text-[#64748B]">Loading wholesale tariffs...</div>
+        ) : plans.length === 0 ? (
+          <EmptyState title="No Plans Available" description="No active data plans match this network filter." />
+        ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                <th className="py-2.5 px-3">Plan</th>
+                <th className="py-2.5 px-3 text-right">Retail</th>
+                {isLiveSession ? (
+                  <th className="py-2.5 px-3 text-right">Your Wholesale ({activeTier})</th>
+                ) : (
+                  <>
+                    <th className="py-2.5 px-3 text-right">Standard</th>
+                    <th className="py-2.5 px-3 text-right">Agent</th>
+                    <th className="py-2.5 px-3 text-right">Premium Agent</th>
+                    <th className="py-2.5 px-3 text-right">Enterprise</th>
+                  </>
+                )}
+                <th className="py-2.5 px-3 text-right">Your Margin</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5EAF2]/80">
+              {plans.map((p) => {
+                const margin = p.customerPrice - p.resellerPrices[activeTier];
+                return (
+                  <tr key={p.id} className="hover:bg-[#F6F8FF]/70 transition-colors">
+                    <td className="py-3 px-4">
+                      <p className="font-semibold text-[#111827]">{p.name}</p>
+                      <p className="text-xs text-[#64748B]">{p.category} · {p.validityLabel}</p>
+                    </td>
+                    <td className="py-3 px-4 text-right tabular-nums tabular-nums text-[#64748B]">
+                      {formatNaira(p.customerPrice)}
+                    </td>
+                    {isLiveSession ? (
+                      <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#2563EB]">
+                        {formatNaira(p.resellerPrices[activeTier])}
+                      </td>
+                    ) : (
+                      <>
+                        <td className="py-3 px-4 text-right tabular-nums tabular-nums text-[#172033]">
+                          {formatNaira(p.resellerPrices.Standard)}
+                        </td>
+                        <td className="py-3 px-4 text-right tabular-nums tabular-nums text-[#172033]">
+                          {formatNaira(p.resellerPrices.Agent)}
+                        </td>
+                        <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#2563EB]">
+                          {formatNaira(p.resellerPrices['Premium Agent'])}
+                        </td>
+                        <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#111827]">
+                          {formatNaira(p.resellerPrices.Enterprise)}
+                        </td>
+                      </>
+                    )}
+                    <td className="py-3 px-4 text-right tabular-nums tabular-nums font-bold text-[#16A34A]">
+                      +{formatNaira(margin)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+export function ResellerApiDocsPage() {
+  const samplePayload = JSON.stringify(
+    {
+      network: 'MTN',
+      plan_code: 'mtn-sme-1gb',
+      recipient_phone: '08034567891',
+      idempotency_key: 'dds_ord_90418274',
+      webhook_url: 'https://partner.example.ng/webhooks/vtu',
+    },
+    null,
+    2
+  );
+
+  const sampleResponse = JSON.stringify(
+    {
+      status: 'pending_provider_confirmation',
+      reference: 'DDS-9K2L1M-4410',
+      charged_amount_ngn: 275,
+      currency: 'NGN',
+      environment: 'sandbox',
+    },
+    null,
+    2
+  );
+
+  const copySnippet = (text: string, label: string) => {
+    navigator.clipboard?.writeText(text);
+    toast.success(`${label} copied.`);
+  };
+
+  return (
+    <div className="max-w-4xl space-y-4">
+      <p className="text-xs text-[#6B7280]">
+        Reference specification for Premium Agent and Enterprise partners preparing server-to-server VTU integrations.
+      </p>
+
+      <DemoNotice
+        title="API Key Issuance — Coming Soon"
+        message="Partner REST API keys are not yet issued from this portal. Endpoints shown below are planned v1 specifications."
+      />
+
+      <Card className="p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <Code2 className="h-5 w-5 text-[#2563EB]" />
+          <h3 className="font-display text-base font-bold text-[#111827]">Core Endpoints (Planned v1)</h3>
+        </div>
+        <div className="divide-y divide-[#E5EAF2] text-sm tabular-nums">
+          {[
+            ['GET', '/v1/wallet/balance', 'Fetch server-authoritative wallet balance'],
+            ['GET', '/v1/catalog/data-plans', 'List active MTN, Airtel, Glo, and 9mobile bundles & tier tariffs'],
+            ['POST', '/v1/orders/data', 'Submit idempotent data bundle purchase'],
+            ['POST', '/v1/orders/airtime', 'Submit VTU airtime recharge order'],
+            ['GET', '/v1/orders/:reference', 'Query verified provider fulfillment status'],
+          ].map(([method, path, desc]) => (
+            <div key={path} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <span className={cn('text-xs font-bold', method === 'POST' ? 'text-[#2563EB]' : 'text-[#16A34A]')}>
+                  {method}
+                </span>
+                <span className="text-[#111827]">{path}</span>
+              </div>
+              <span className="font-sans text-xs text-[#64748B]">{desc}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h4 className="font-display font-bold text-sm text-[#111827]">Sample Request Payload</h4>
+            <button
+              type="button"
+              onClick={() => copySnippet(samplePayload, 'Request JSON')}
+              className="text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1 cursor-pointer hover:underline"
+            >
+              <Copy className="h-3.5 w-3.5" /> Copy
+            </button>
+          </div>
+          <pre className="p-4 rounded-xl bg-[#111827] text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
+            {samplePayload}
+          </pre>
+        </Card>
+
+        <Card className="p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h4 className="font-display font-bold text-sm text-[#111827]">Sample Response</h4>
+            <button
+              type="button"
+              onClick={() => copySnippet(sampleResponse, 'Response JSON')}
+              className="text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1 cursor-pointer hover:underline"
+            >
+              <Copy className="h-3.5 w-3.5" /> Copy
+            </button>
+          </div>
+          <pre className="p-4 rounded-[12px] bg-[#0B1F4A] text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
+            {sampleResponse}
+          </pre>
+        </Card>
+      </div>
+
+      <Card className="p-5 flex items-start gap-3 text-xs text-[#64748B]">
+        <ShieldCheck className="h-5 w-5 text-[#16A34A] shrink-0 mt-0.5" />
+        <p className="leading-relaxed">
+          <strong className="text-[#111827]">Production Verification Standard:</strong> Orders are never reported as permanently
+          successful until the upstream Nigerian VTU provider returns a verified delivery receipt or
+          webhook callback. Failed orders automatically trigger atomic ledger reversals.
+        </p>
+      </Card>
+    </div>
+  );
+}

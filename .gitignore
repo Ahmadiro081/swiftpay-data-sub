@@ -1,0 +1,66 @@
+# Environment files and local overrides (keep templates)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Dependencies
+node_modules/
+vendor/
+
+# Build outputs and temporary caches
+dist/
+build/
+coverage/
+.expo/
+.gradle/
+.cache/
+.vite/
+.turbo/
+.phpunit.cache/
+.phpunit.result.cache
+*.tsbuildinfo
+*.apk
+*.aab
+*.ipa
+*.zip
+mobile/ios/Pods/
+mobile/ios/DerivedData/
+
+# Logs, temporary files and database dumps
+*.log
+tmp/
+temp/
+*.sql
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+
+# Android signing keys, keystores and private certificates
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.crt
+*.cer
+key.properties
+local.properties
+google-services.json
+GoogleService-Info.plist
+
+# Disabled inherited deployment workflow backups (keep local only)
+.github/workflows-disabled/
+
+# Local IDE and operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo

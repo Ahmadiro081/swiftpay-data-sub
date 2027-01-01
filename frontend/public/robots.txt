@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /verify-email
+Disallow: /account-verification
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /reseller
+Disallow: /reseller/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://danmusadatasub.com.ng/sitemap.xml

@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy: #101D35;
+  --color-navy-light: #131C31;
+  --color-royal: #2474E8;
+  --color-royal-dark: #1B5FD1;
+  --color-bright-blue: #2474E8;
+  --color-cyan-brand: #0891B2;
+  --color-cyan-bright: #22D3EE;
+  --color-cyan-soft: #ECFEFF;
+  --color-sky-soft: #EAF2FF;
+  --color-teal-brand: #0891B2;
+  --color-teal-text: #0E7490;
+  --color-gold-brand: #D97706;
+  --color-canvas: #F8FAFC;
+  --color-ink: #101D35;
+  --color-muted: #64748B;
+  --color-border-soft: #E2E8F0;
+  --color-danger: #EF4444;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: #101D35;
+    background-color: #F8FAFC;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    color: #101D35;
+    letter-spacing: -0.015em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Balanced display headings */
+.text-balance-heading {
+  text-wrap: balance;
+}
+
+/* Restrained architectural dot/grid texture */
+.fintech-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(16, 29, 53, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 29, 53, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Clean fintech surface elevation */
+.fintech-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(16, 29, 53, 0.04), 0 8px 24px rgba(16, 29, 53, 0.04);
+}
+
+/* Scoped Dashboard Dark Mode (Customer, Reseller & Admin Portals) */
+.portal-dark {
+  color-scheme: dark;
+  background-color: #0B1120;
+  color: #F8FAFC;
+}
+
+.portal-dark header {
+  background-color: rgba(15, 23, 42, 0.94) !important;
+  border-color: #1E2B45 !important;
+}
+
+.portal-dark nav.fixed,
+.portal-dark .bg-white,
+.portal-dark .fintech-card {
+  background-color: #131C31 !important;
+  border-color: #1E2B45 !important;
+  color: #F8FAFC;
+}
+
+.portal-dark .bg-\[\#F6F8FF\],
+.portal-dark .bg-\[\#F8FAFC\],
+.portal-dark .bg-\[\#F8FBFF\],
+.portal-dark .bg-\[\#F4F6FA\],
+.portal-dark .bg-\[\#F1F5F9\],
+.portal-dark .bg-slate-50 {
+  background-color: #0B1120 !important;
+}
+
+@keyframes danmusa-logo-pop {
+  0%, 100% {
+    transform: scale(0.94);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.danmusa-logo-pop {
+  animation: danmusa-logo-pop 1.35s ease-in-out infinite;
+}
+
+.portal-dark .border-\[\#E5EAF2\],
+.portal-dark .border-\[\#E2E8F0\],
+.portal-dark .border-slate-200 {
+  border-color: #1E2B45 !important;
+}
+
+.portal-dark h1,
+.portal-dark h2,
+.portal-dark h3,
+.portal-dark h4,
+.portal-dark .text-\[\#101D35\],
+.portal-dark .text-\[\#0F172A\],
+.portal-dark .text-\[\#172033\] {
+  color: #F8FAFC !important;
+}
+
+.portal-dark .text-\[\#64748B\],
+.portal-dark .text-\[\#475569\] {
+  color: #94A3B8 !important;
+}
+
+.portal-dark input,
+.portal-dark select,
+.portal-dark textarea {
+  background-color: #0B1120 !important;
+  border-color: #1E2B45 !important;
+  color: #F8FAFC !important;
+}
+
+.portal-dark table thead tr {
+  background-color: #0F172A !important;
+}
+
+.portal-dark table tbody tr:hover {
+  background-color: rgba(22, 119, 255, 0.08) !important;
+}
+
+/* Smooth reduced-motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print optimization for demo receipts */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printable-receipt,
+  .printable-receipt * {
+    visibility: visible;
+  }
+  .printable-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 24px;
+    background: #ffffff;
+  }
+}
