@@ -2,16 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
-  CheckCircle2,
   ChevronDown,
-  Code2,
-  GraduationCap,
-  Headphones,
-  ShieldCheck,
-  Smartphone,
-  Wallet,
-  Wifi,
-  Zap,
 } from 'lucide-react';
 import { useAppState } from '../../contexts/AppStateContext';
 import { apiRequest, integrationConfig, LARAVEL_API_ROUTES } from '../../services/apiClient';
@@ -68,71 +59,29 @@ function mapLivePublicPlans(payload: unknown): DataPlan[] {
     });
 }
 
-const SERVICES = [
-  {
-    icon: Wifi,
-    title: 'Mobile Data',
-    description: 'SME, Corporate Gifting, and Direct data bundles across MTN, Airtel, Glo, and 9mobile.',
-    to: '/services',
-  },
-  {
-    icon: Smartphone,
-    title: 'Airtime Top-Up',
-    description: 'Instant VTU airtime recharge for all Nigerian mobile networks.',
-    to: '/services',
-  },
-  {
-    icon: Zap,
-    title: 'Bill Payments & Exam PINs',
-    description: 'Electricity tokens, cable TV renewals (DStv, GOtv, Startimes), and WAEC/NECO PINs.',
-    to: '/services',
-  },
-  {
-    icon: Code2,
-    title: 'Reseller & API',
-    description: 'Wholesale pricing tiers and REST API access for agents and partner platforms.',
-    to: '/register',
-  },
-] as const;
+function extractShortSize(name: string, allowanceLabel?: string): string {
+  const source = allowanceLabel && /\d/.test(allowanceLabel) ? allowanceLabel : name;
+  const match = source.match(/(\d+(?:\.\d+)?\s*(?:MB|GB|TB))/i);
+  return match ? match[1].replace(/\s+/g, '').toUpperCase() : name;
+}
+
+const NETWORKS: NetworkId[] = ['MTN', 'Airtel', 'Glo', '9mobile'];
 
 const HOW_IT_WORKS = [
   {
     step: '1',
-    title: 'Create account',
-    description: 'Register with your name, email, and Nigerian phone number in under two minutes.',
+    title: 'Fund wallet',
+    description: 'Transfer to your dedicated virtual bank account to credit your wallet automatically.',
   },
   {
     step: '2',
-    title: 'Fund wallet',
-    description: 'Transfer to your dedicated virtual bank account to credit your wallet.',
+    title: 'Choose plan',
+    description: 'Pick your network and data bundle, airtime amount, or utility bill from live pricing.',
   },
   {
     step: '3',
-    title: 'Buy data or airtime',
-    description: 'Select a network and plan, confirm with your 4-digit PIN, and receive instant delivery.',
-  },
-] as const;
-
-const WHY_CHOOSE = [
-  {
-    icon: Zap,
     title: 'Instant delivery',
-    description: 'Automated VTU fulfillment sends data, airtime, and utility tokens directly after confirmation.',
-  },
-  {
-    icon: Wallet,
-    title: 'Wallet funding',
-    description: 'Dedicated virtual bank account deposits credit your wallet automatically with clear ledger tracking.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Reseller pricing',
-    description: 'Approved reseller accounts access wholesale data tariffs and transaction margin visibility.',
-  },
-  {
-    icon: Headphones,
-    title: 'Dedicated support',
-    description: 'In-app support tickets and direct support channels to resolve transaction queries.',
+    description: 'Confirm with your 4-digit PIN and receive automated fulfillment with a receipt.',
   },
 ] as const;
 
@@ -165,6 +114,7 @@ export function HomePage() {
   const isLiveConfigured = integrationConfig.laravelApiConfigured;
 
   const [selectedPricingNet, setSelectedPricingNet] = useState<NetworkId>('MTN');
+  const [checkerPlanId, setCheckerPlanId] = useState<string>('');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [liveDataPlans, setLiveDataPlans] = useState<DataPlan[]>([]);
   const [loadingLivePlans, setLoadingLivePlans] = useState(isLiveConfigured);
@@ -198,163 +148,184 @@ export function HomePage() {
   }, [location.hash]);
 
   const catalogPlans = isLiveConfigured ? liveDataPlans : state.dataPlans;
-  const previewPlans = catalogPlans
-    .filter((p) => p.active && p.network === selectedPricingNet)
-    .slice(0, 6);
+  const networkPlans = catalogPlans.filter((p) => p.active && p.network === selectedPricingNet);
+  const popularPlans = networkPlans.slice(0, 6);
+  const selectedCheckerPlan =
+    networkPlans.find((p) => p.id === checkerPlanId) ?? networkPlans[0] ?? null;
 
   return (
-    <div className="bg-white text-[#111827] font-sans">
-      {/* HERO */}
-      <section className="bg-white border-b border-[#E5E7EB]">
+    <div className="bg-[#F6F8FF] text-[#111827] font-sans">
+      {/* 1. HERO + PRICE CHECKER */}
+      <section className="bg-[#F6F8FF] border-b border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <h1 className="text-3xl sm:text-5xl font-bold text-[#0C1F1A] tracking-tight leading-[1.15]">
-                Fast, reliable data bundles, airtime, and bill payments in Nigeria.
+            <div className="lg:col-span-7 space-y-5">
+              <h1 className="text-[34px] sm:text-[48px] font-bold text-[#071633] tracking-tight leading-[1.15]">
+                Fast, Secure &amp; Reliable Digital Services in Nigeria.
               </h1>
-              <p className="text-base sm:text-lg text-[#6B7280] leading-relaxed max-w-2xl">
-                SWIFTPAY DATA SUB lets individuals and resellers buy MTN, Airtel, Glo, and 9mobile
-                data, recharge airtime, pay electricity and cable bills, and purchase exam PINs from
-                one wallet.
+              <p className="text-[15px] text-[#6B7280] leading-[1.5] max-w-2xl">
+                Buy MTN, Airtel, Glo, and 9mobile data bundles, recharge airtime, pay electricity
+                and cable TV bills, and purchase exam PINs from one SwiftPay wallet.
               </p>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                 <Link
                   to={currentUser ? '/dashboard' : '/register'}
-                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[14px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white text-[15px] font-semibold transition-colors"
                 >
                   <span>{currentUser ? 'Open Dashboard' : 'Create Account'}</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
                 </Link>
                 <Link
                   to="/pricing"
-                  className="inline-flex items-center justify-center h-12 px-6 rounded-[12px] border border-[#D1D5DB] bg-white hover:bg-[#F7F8F7] text-[#111827] text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center h-12 px-6 rounded-[14px] border border-[#D1D5DB] bg-white hover:bg-[#EAF0FF] text-[#071633] text-[15px] font-semibold transition-colors"
                 >
-                  View Pricing
+                  View Plans
                 </Link>
               </div>
-              <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#6B7280]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Wifi className="h-4 w-4 text-[#059669]" strokeWidth={DS_ICON_STROKE} />
-                  Data Bundles
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Smartphone className="h-4 w-4 text-[#059669]" strokeWidth={DS_ICON_STROKE} />
-                  Airtime Top-Up
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Zap className="h-4 w-4 text-[#059669]" strokeWidth={DS_ICON_STROKE} />
-                  Utility Bills
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <GraduationCap className="h-4 w-4 text-[#059669]" strokeWidth={DS_ICON_STROKE} />
-                  Exam PINs
-                </span>
-              </div>
             </div>
 
+            {/* Price Checker Card (uses live public API or existing demo catalog) */}
             <div className="lg:col-span-5">
-              <div className="rounded-[16px] border border-[#E5E7EB] overflow-hidden bg-[#F7F8F7] aspect-[4/3]">
-                <img
-                  src="/images/hero-hausa-woman.jpg"
-                  alt="SWIFTPAY DATA SUB customer using mobile data services"
-                  className="w-full h-full object-cover"
-                />
+              <div className="rounded-[20px] border border-[#E5E7EB] bg-white p-5 space-y-4">
+                <div>
+                  <h2 className="text-[16px] font-semibold text-[#071633]">Quick Price Checker</h2>
+                  <p className="text-[12px] text-[#6B7280] mt-0.5">
+                    Check current data rates by network.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2">
+                  {NETWORKS.map((net) => {
+                    const active = selectedPricingNet === net;
+                    return (
+                      <button
+                        key={net}
+                        type="button"
+                        onClick={() => {
+                          setSelectedPricingNet(net);
+                          setCheckerPlanId('');
+                        }}
+                        className={cn(
+                          'relative flex flex-col items-center justify-center gap-1 rounded-[14px] border py-2 px-1 transition-colors cursor-pointer',
+                          active
+                            ? 'border-[#0B3CFF] bg-[#EAF0FF]'
+                            : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                        )}
+                      >
+                        {active && (
+                          <span
+                            className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#00C2FF]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <NetworkMark network={net} size="sm" />
+                        <span className="text-[12px] font-medium text-[#111827]">{net}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {loadingLivePlans ? (
+                  <p className="text-[13px] text-[#6B7280] py-4 text-center">Loading plans...</p>
+                ) : networkPlans.length === 0 ? (
+                  <p className="text-[13px] text-[#6B7280] py-4 text-center">
+                    No active {selectedPricingNet} plans available.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    <div>
+                      <label
+                        htmlFor="hero-price-plan"
+                        className="block text-[13px] font-medium text-[#111827] mb-1.5"
+                      >
+                        Data Plan
+                      </label>
+                      <select
+                        id="hero-price-plan"
+                        value={selectedCheckerPlan?.id ?? ''}
+                        onChange={(e) => setCheckerPlanId(e.target.value)}
+                        className="w-full h-12 rounded-[14px] border border-[#D1D5DB] bg-white px-3.5 text-[16px] text-[#111827] focus:outline-none focus:border-[#0B3CFF] focus:ring-2 focus:ring-[#0B3CFF]/15"
+                      >
+                        {networkPlans.slice(0, 12).map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} ({p.validityLabel})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {selectedCheckerPlan && (
+                      <div className="rounded-[14px] bg-[#F6F8FF] border border-[#E5E7EB] p-3.5 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-[12px] text-[#6B7280]">
+                            {selectedCheckerPlan.network} · {selectedCheckerPlan.validityLabel}
+                          </p>
+                          <p className="text-[18px] font-bold text-[#071633]">
+                            {extractShortSize(selectedCheckerPlan.name, selectedCheckerPlan.allowanceLabel)}
+                          </p>
+                        </div>
+                        <p className="text-[22px] font-bold tabular-nums text-[#0B3CFF]">
+                          {formatNaira(selectedCheckerPlan.customerPrice)}
+                        </p>
+                      </div>
+                    )}
+
+                    <Link
+                      to={currentUser ? '/dashboard/buy-data' : '/register'}
+                      className="w-full inline-flex items-center justify-center h-12 rounded-[14px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white text-[15px] font-semibold transition-colors"
+                    >
+                      {currentUser ? 'Buy Now' : 'Get Started'}
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SERVICES */}
-      <section id="services" className="bg-[#F7F8F7] py-14 sm:py-16 border-b border-[#E5E7EB]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0C1F1A] tracking-tight">
-              Services
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-[#6B7280]">
-              Everything you need for daily connectivity and utility payments.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {SERVICES.map((service) => {
-              const Icon = service.icon;
-              return (
-                <div
-                  key={service.title}
-                  className="bg-white border border-[#E5E7EB] rounded-[16px] p-5 flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-3">
-                    <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
-                      <Icon className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
-                    </div>
-                    <h3 className="text-base font-semibold text-[#111827]">{service.title}</h3>
-                    <p className="text-sm text-[#6B7280] leading-relaxed">{service.description}</p>
-                  </div>
-                  <Link
-                    to={service.to}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#059669] hover:text-[#047857]"
-                  >
-                    <span>Learn more</span>
-                    <ArrowRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
-                  </Link>
+      {/* 2. NETWORK STRIP */}
+      <section className="bg-white border-b border-[#E5E7EB]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="text-[13px] font-medium text-[#6B7280]">Supported Nigerian Networks</p>
+            <div className="flex flex-wrap items-center gap-6">
+              {NETWORKS.map((net) => (
+                <div key={net} className="inline-flex items-center gap-2">
+                  <NetworkMark network={net} size="md" />
+                  <span className="text-[14px] font-semibold text-[#071633]">{net}</span>
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section className="bg-white py-14 sm:py-16 border-b border-[#E5E7EB]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0C1F1A] tracking-tight">
-              How it works
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-[#6B7280]">
-              Start buying data and airtime in three simple steps.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {HOW_IT_WORKS.map((item) => (
-              <div
-                key={item.step}
-                className="bg-[#F7F8F7] border border-[#E5E7EB] rounded-[16px] p-5 space-y-2.5"
-              >
-                <div className="inline-flex items-center justify-center h-8 w-8 rounded-[8px] bg-[#0C1F1A] text-white text-sm font-semibold tabular-nums">
-                  {item.step}
-                </div>
-                <h3 className="text-base font-semibold text-[#111827]">{item.title}</h3>
-                <p className="text-sm text-[#6B7280] leading-relaxed">{item.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* PRICING PREVIEW */}
-      <section className="bg-[#F7F8F7] py-14 sm:py-16 border-b border-[#E5E7EB]">
+      {/* 3. POPULAR PLANS */}
+      <section className="bg-[#F6F8FF] py-14 sm:py-16 border-b border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#0C1F1A] tracking-tight">
-                Data Pricing Preview
+              <h2 className="text-[22px] leading-[1.2] font-semibold text-[#071633]">
+                Popular Data Plans
               </h2>
-              <p className="mt-1.5 text-sm text-[#6B7280]">
-                Transparent retail rates across supported Nigerian networks.
+              <p className="mt-1.5 text-[15px] text-[#6B7280]">
+                Transparent retail rates across MTN, Airtel, Glo, and 9mobile.
               </p>
             </div>
-            <div className="inline-flex flex-wrap items-center p-1 rounded-[12px] bg-white border border-[#E5E7EB] gap-1 self-start">
-              {(['MTN', 'Airtel', 'Glo', '9mobile'] as NetworkId[]).map((net) => (
+            <div className="inline-flex flex-wrap items-center p-1 rounded-[14px] bg-white border border-[#E5E7EB] gap-1 self-start">
+              {NETWORKS.map((net) => (
                 <button
                   key={net}
                   type="button"
-                  onClick={() => setSelectedPricingNet(net)}
+                  onClick={() => {
+                    setSelectedPricingNet(net);
+                    setCheckerPlanId('');
+                  }}
                   className={cn(
-                    'px-3.5 py-2 text-xs font-semibold rounded-[8px] transition-colors cursor-pointer',
+                    'px-3.5 py-2 text-[13px] font-semibold rounded-[10px] transition-colors cursor-pointer',
                     selectedPricingNet === net
-                      ? 'bg-[#0C1F1A] text-white'
+                      ? 'bg-[#0B3CFF] text-white'
                       : 'text-[#6B7280] hover:text-[#111827]'
                   )}
                 >
@@ -364,151 +335,108 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="bg-white border border-[#E5E7EB] rounded-[16px] overflow-hidden">
-            {loadingLivePlans ? (
-              <div className="p-8 text-center text-sm text-[#6B7280]">Loading data plans...</div>
-            ) : previewPlans.length === 0 ? (
-              <div className="p-8 text-center text-sm text-[#6B7280]">
-                No active {selectedPricingNet} plans available right now.
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-[#E5E7EB] bg-[#F7F8F7] text-xs font-semibold text-[#6B7280]">
-                      <th className="py-3.5 px-4">Network</th>
-                      <th className="py-3.5 px-4">Plan</th>
-                      <th className="py-3.5 px-4">Category</th>
-                      <th className="py-3.5 px-4">Validity</th>
-                      <th className="py-3.5 px-4 text-right">Price</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E5E7EB]">
-                    {previewPlans.map((plan) => (
-                      <tr key={plan.id} className="hover:bg-[#F7F8F7]">
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-2">
-                            <NetworkMark network={plan.network} size="sm" />
-                            <span className="font-medium text-[#111827]">{plan.network}</span>
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 font-semibold text-[#111827]">{plan.name}</td>
-                        <td className="py-3 px-4 text-[#6B7280]">{plan.category}</td>
-                        <td className="py-3 px-4 text-[#6B7280]">{plan.validityLabel}</td>
-                        <td className="py-3 px-4 text-right font-semibold text-[#0C1F1A] tabular-nums">
-                          {formatNaira(plan.customerPrice)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+          {loadingLivePlans ? (
+            <div className="rounded-[20px] bg-white border border-[#E5E7EB] p-8 text-center text-[15px] text-[#6B7280]">
+              Loading data plans...
+            </div>
+          ) : popularPlans.length === 0 ? (
+            <div className="rounded-[20px] bg-white border border-[#E5E7EB] p-8 text-center text-[15px] text-[#6B7280]">
+              No active {selectedPricingNet} plans available right now.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+              {popularPlans.map((plan) => (
+                <div
+                  key={plan.id}
+                  className="rounded-[20px] bg-white border border-[#E5E7EB] p-4 flex flex-col justify-between gap-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] font-medium text-[#0B3CFF]">{plan.network}</span>
+                    <span className="text-[12px] text-[#6B7280]">{plan.validityLabel}</span>
+                  </div>
+                  <p className="text-[18px] font-bold text-[#071633]">
+                    {extractShortSize(plan.name, plan.allowanceLabel)}
+                  </p>
+                  <p className="text-[15px] font-semibold tabular-nums text-[#111827]">
+                    {formatNaira(plan.customerPrice)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
 
-          <div className="mt-4 flex justify-end">
+          <div className="mt-5 flex justify-end">
             <Link
               to="/pricing"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#059669] hover:text-[#047857]"
+              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0B3CFF] hover:text-[#0930CC]"
             >
-              <span>View full pricing table</span>
+              <span>View all plans</span>
               <ArrowRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* WHY CHOOSE US */}
+      {/* 4. HOW IT WORKS (3 STEPS ONLY) */}
       <section className="bg-white py-14 sm:py-16 border-b border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0C1F1A] tracking-tight">
-              Why SWIFTPAY DATA SUB
+            <h2 className="text-[22px] leading-[1.2] font-semibold text-[#071633]">
+              How it works
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-[#6B7280]">
-              Built for fast everyday purchases and reliable wallet tracking.
+            <p className="mt-2 text-[15px] text-[#6B7280]">
+              Three steps from funding to instant delivery.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {WHY_CHOOSE.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="bg-white border border-[#E5E7EB] rounded-[16px] p-5 space-y-2.5"
-                >
-                  <div className="h-9 w-9 rounded-[8px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
-                    <Icon className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
-                  </div>
-                  <h3 className="text-base font-semibold text-[#111827]">{item.title}</h3>
-                  <p className="text-sm text-[#6B7280] leading-relaxed">{item.description}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {HOW_IT_WORKS.map((item) => (
+              <div
+                key={item.step}
+                className="bg-[#F6F8FF] border border-[#E5E7EB] rounded-[20px] p-5 space-y-2.5"
+              >
+                <div className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-[#071633] text-white text-[13px] font-semibold tabular-nums">
+                  {item.step}
                 </div>
-              );
-            })}
+                <h3 className="text-[16px] font-semibold text-[#071633]">{item.title}</h3>
+                <p className="text-[15px] text-[#6B7280] leading-[1.5]">{item.description}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* RESELLER & API */}
-      <section className="bg-[#F7F8F7] py-14 sm:py-16 border-b border-[#E5E7EB]">
+      {/* 5. RESELLER SECTION (ONE CTA, NO STOCK IMAGE) */}
+      <section className="bg-[#F6F8FF] py-14 sm:py-16 border-b border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#0C1F1A] text-white rounded-[16px] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-4">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+          <div className="bg-[#071633] text-white rounded-[20px] p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="max-w-2xl space-y-2.5">
+              <h2 className="text-[22px] leading-[1.2] font-semibold text-white">
                 Reseller &amp; API Access
               </h2>
-              <p className="text-sm sm:text-base text-[#CBD5E1] leading-relaxed">
-                Sell data and airtime to your customers with wholesale pricing, margin tracking, and
-                REST API integration for automated fulfillment.
+              <p className="text-[15px] text-[#CBD5E1] leading-[1.5]">
+                Sell data and airtime to your customers with wholesale pricing tiers, margin
+                tracking, and REST API integration for automated fulfillment.
               </p>
-              <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#E2E8F0]">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-[#16A34A]" strokeWidth={DS_ICON_STROKE} />
-                  Wholesale reseller tariffs
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-[#16A34A]" strokeWidth={DS_ICON_STROKE} />
-                  API key &amp; webhook support
-                </span>
-              </div>
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-                <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center gap-2 h-12 px-5 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold transition-colors"
-                >
-                  <span>Create Account</span>
-                  <ArrowRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
-                </Link>
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center justify-center h-12 px-5 rounded-[12px] border border-white/25 text-white hover:bg-white/10 text-sm font-semibold transition-colors"
-                >
-                  Contact Support
-                </Link>
-              </div>
             </div>
-            <div className="lg:col-span-5">
-              <div className="rounded-[16px] overflow-hidden border border-white/15 aspect-[4/3] bg-[#162D5E]">
-                <img
-                  src="/images/reseller-hausa-partner.jpg"
-                  alt="SWIFTPAY DATA SUB reseller partner"
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
+            <Link
+              to="/register"
+              className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[14px] bg-[#00C2FF] hover:bg-[#00A8E0] text-[#071633] text-[15px] font-semibold transition-colors shrink-0"
+            >
+              <span>Become a Reseller</span>
+              <ArrowRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
+      {/* 6. FAQ (EXISTING QUESTIONS, ACCORDION) */}
       <section id="faq" className="bg-white py-14 sm:py-16">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0C1F1A] tracking-tight">
+            <h2 className="text-[22px] leading-[1.2] font-semibold text-[#071633]">
               Frequently Asked Questions
             </h2>
-            <p className="mt-2 text-sm text-[#6B7280]">
+            <p className="mt-2 text-[15px] text-[#6B7280]">
               Answers to common questions about funding, delivery, and reseller access.
             </p>
           </div>
@@ -520,20 +448,22 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : index)}
-                    className="w-full py-4 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] rounded-[8px]"
+                    className="w-full py-4 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3CFF] rounded-[8px]"
                     aria-expanded={isOpen}
                   >
-                    <span className="text-base font-semibold text-[#111827]">{faq.question}</span>
+                    <span className="text-[16px] font-semibold text-[#111827]">{faq.question}</span>
                     <ChevronDown
                       className={cn(
                         'h-5 w-5 text-[#6B7280] shrink-0 transition-transform duration-150',
-                        isOpen && 'rotate-180 text-[#059669]'
+                        isOpen && 'rotate-180 text-[#0B3CFF]'
                       )}
                       strokeWidth={DS_ICON_STROKE}
                     />
                   </button>
                   {isOpen && (
-                    <p className="pb-4 text-sm text-[#6B7280] leading-relaxed pr-8">{faq.answer}</p>
+                    <p className="pb-4 text-[15px] text-[#6B7280] leading-[1.5] pr-8">
+                      {faq.answer}
+                    </p>
                   )}
                 </div>
               );

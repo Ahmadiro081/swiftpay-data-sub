@@ -248,14 +248,11 @@ export function AdminDashboardScreen() {
         </View>
       ) : null}
 
-      <View style={styles.heroCard}>
-        <View style={styles.heroGlowBlue} />
-        <View style={styles.heroGlowViolet} />
-
+      <View style={[styles.heroCard, { backgroundColor: '#071633', borderRadius: 20 }]}>
         <View style={styles.heroTopRow}>
-          <View style={styles.rolePill}>
-            <Text style={styles.rolePillText}>ADMIN CONSOLE</Text>
-          </View>
+          <Text style={[styles.heroWelcome, { fontSize: 12, color: '#CBD5E1' }]}>
+            {canAccessSuperAdminPortal(user) ? 'Super Admin' : 'Admin'}
+          </Text>
           <View style={styles.heroRightControls}>
             <Pressable
               style={styles.hideTogglePill}
@@ -266,17 +263,11 @@ export function AdminDashboardScreen() {
             >
               <Text style={styles.hideToggleText}>{hideBalance ? 'Show' : 'Hide'}</Text>
             </Pressable>
-            <StatusBadge status={user.status} />
           </View>
         </View>
 
-        <Text style={styles.heroWelcome}>Welcome back,</Text>
-        <Text style={styles.heroName}>{adminDisplayName}</Text>
+        <Text style={styles.heroName}>Hi, {adminDisplayName}</Text>
         <Text style={styles.heroMeta}>{user.email}</Text>
-        <Text style={styles.heroSub}>
-          {canAccessSuperAdminPortal(user) ? 'Super Admin' : 'Admin'} ·{' '}
-          {user.state || 'Katsina'}, Nigeria
-        </Text>
 
         <View style={styles.metricsRow}>
           <View style={styles.metricBox}>
@@ -306,299 +297,272 @@ export function AdminDashboardScreen() {
         </View>
       </View>
 
-      <View style={styles.sectionHeaderRow}>
-        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-          Needs Attention Now
-        </Text>
-      </View>
+      {(() => {
+        const openTicketsCount = ticketSummary
+          ? (ticketSummary.open ?? 0) + (ticketSummary.in_progress ?? 0)
+          : overview?.support_tickets
+            ? (overview.support_tickets.open ?? 0) + (overview.support_tickets.in_progress ?? 0)
+            : 0;
+        const pendingDepositsCount = overview?.deposits.pending ?? 0;
+        const failedOrdersCount = overview?.transactions.failed ?? 0;
+        const hasAttention = openTicketsCount > 0 || pendingDepositsCount > 0 || failedOrdersCount > 0;
 
-      <View style={styles.attentionRow}>
-        <Pressable
-          onPress={() => navigation.navigate('AdminSupportTickets')}
-          style={({ pressed }) => [
-            styles.attentionCard,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.attentionCount, { color: THEME.colors.warning }]}>
-            {ticketSummary
-              ? String((ticketSummary.open ?? 0) + (ticketSummary.in_progress ?? 0))
-              : overview?.support_tickets
-                ? String((overview.support_tickets.open ?? 0) + (overview.support_tickets.in_progress ?? 0))
-                : '—'}
-          </Text>
-          <Text style={[styles.attentionLabel, { color: colors.textSecondary }]} numberOfLines={1}>
-            Open Tickets
-          </Text>
-        </Pressable>
+        return (
+          <>
+            {/* 2. Platform Operations KPI Grid (max 4 core KPIs + float; pending queues hidden when 0) */}
+            <View style={styles.sectionHeaderRow}>
+              <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                Platform Operations Overview
+              </Text>
+              {isLiveSession ? (
+                <Pressable
+                  onPress={() => void handleRefresh()}
+                  disabled={refreshing || overviewLoading}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Refresh platform metrics"
+                >
+                  <Text style={styles.viewAllLink}>{refreshing ? 'Refreshing...' : 'Refresh'}</Text>
+                </Pressable>
+              ) : null}
+            </View>
 
-        <Pressable
-          onPress={() => navigation.navigate('AdminDeposits')}
-          style={({ pressed }) => [
-            styles.attentionCard,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.attentionCount, { color: THEME.colors.electricBlue }]}>
-            {overview ? String(overview.deposits.pending) : '—'}
-          </Text>
-          <Text style={[styles.attentionLabel, { color: colors.textSecondary }]} numberOfLines={1} adjustsFontSizeToFit>
-            Deposits
-          </Text>
-        </Pressable>
+            {overviewLoading && !overview && isLiveSession ? (
+              <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <InlineLoading size="inline" label="Loading platform metrics..." />
+              </View>
+            ) : null}
 
-        <Pressable
-          onPress={() => navigation.navigate('AdminTransactions')}
-          style={({ pressed }) => [
-            styles.attentionCard,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.attentionCount, { color: THEME.colors.danger }]}>
-            {overview ? String(overview.transactions.failed) : '—'}
-          </Text>
-          <Text style={[styles.attentionLabel, { color: colors.textSecondary }]} numberOfLines={1}>
-            Failed Orders
-          </Text>
-        </Pressable>
-      </View>
+            <View style={styles.kpiGrid}>
+              <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Total Users</Text>
+                <Text
+                  style={[
+                    styles.kpiValue,
+                    { color: platformUnavailable && overviewError ? THEME.colors.danger : THEME.colors.electricBlue },
+                  ]}
+                  adjustsFontSizeToFit
+                  numberOfLines={1}
+                >
+                  {renderPlatformValue((d) => d.users.total.toLocaleString())}
+                </Text>
+                <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
+                  {overview
+                    ? `Active: ${overview.users.active} · Pending: ${overview.users.pending_verification}`
+                    : overviewError
+                    ? 'API request failed'
+                    : 'Verified users table'}
+                </Text>
+              </View>
 
-      <View style={styles.sectionHeaderRow}>
-        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-          Pinned Daily Shortcuts
-        </Text>
-      </View>
+              <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Transaction Volume</Text>
+                <Text
+                  style={[
+                    styles.kpiValue,
+                    { color: platformUnavailable && overviewError ? THEME.colors.danger : THEME.colors.electricBlue },
+                  ]}
+                  adjustsFontSizeToFit
+                  numberOfLines={1}
+                >
+                  {renderPlatformValue((d) => formatKobo(d.transactions.total_volume_kobo))}
+                </Text>
+                <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
+                  {overview
+                    ? `${overview.transactions.total.toLocaleString()} platform ledger rows`
+                    : 'Platform wallet ledger'}
+                </Text>
+              </View>
 
-      <View style={styles.shortcutRow}>
-        {(
-          [
-            { label: 'Customers', route: 'AdminCustomers' },
-            { label: 'Transactions', route: 'AdminTransactions' },
-            { label: 'Data Plans', route: 'AdminDataPlans' },
-            { label: 'Send Notice', route: 'AdminNotificationCentre' },
-          ] as const
-        ).map((item) => (
-          <Pressable
-            key={item.route}
-            onPress={() => navigation.navigate(item.route)}
-            style={({ pressed }) => [
-              styles.shortcutPill,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={[styles.shortcutText, { color: colors.primary }]}>{item.label}</Text>
-          </Pressable>
-        ))}
-      </View>
+              <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Total Wallet Float</Text>
+                <Text
+                  style={[
+                    styles.kpiValue,
+                    {
+                      color:
+                        typeof overview?.wallets?.total_float_kobo === 'number'
+                          ? THEME.colors.tealDark
+                          : THEME.colors.warning,
+                    },
+                  ]}
+                  adjustsFontSizeToFit
+                  numberOfLines={1}
+                >
+                  {overviewLoading
+                    ? 'Loading...'
+                    : typeof overview?.wallets?.total_float_kobo === 'number'
+                      ? formatKobo(overview.wallets.total_float_kobo)
+                      : isLiveSession
+                        ? 'Unavailable'
+                        : 'Demo'}
+                </Text>
+                <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
+                  {overview?.wallets?.active_wallets !== undefined
+                    ? `${overview.wallets.active_wallets} active wallets`
+                    : 'Platform-wide wallet float'}
+                </Text>
+              </View>
 
-      <View style={styles.sectionHeaderRow}>
-        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-          Platform Operations Overview
-        </Text>
-        {isLiveSession ? (
-          <Pressable
-            onPress={() => void handleRefresh()}
-            disabled={refreshing || overviewLoading}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Refresh platform metrics"
-          >
-            <Text style={styles.viewAllLink}>{refreshing ? 'Refreshing...' : 'Refresh'}</Text>
-          </Pressable>
-        ) : null}
-      </View>
+              <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Customers / Resellers</Text>
+                <Text
+                  style={[
+                    styles.kpiValue,
+                    { color: platformUnavailable && overviewError ? THEME.colors.danger : colors.textPrimary },
+                  ]}
+                  adjustsFontSizeToFit
+                  numberOfLines={1}
+                >
+                  {renderPlatformValue(
+                    (d) => `${d.users.customers.toLocaleString()} / ${d.users.resellers.toLocaleString()}`
+                  )}
+                </Text>
+                <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
+                  {overview
+                    ? `Staff: ${overview.users.staff} · Suspended: ${overview.users.suspended}`
+                    : 'Retail & partner accounts'}
+                </Text>
+              </View>
 
-      {overviewLoading && !overview && isLiveSession ? (
-        <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <InlineLoading size="inline" label="Loading platform metrics..." />
-        </View>
-      ) : null}
+              {(overview?.deposits.pending ?? 0) > 0 ? (
+                <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Pending Deposits</Text>
+                  <Text
+                    style={[
+                      styles.kpiValue,
+                      { color: THEME.colors.warning },
+                    ]}
+                    adjustsFontSizeToFit
+                    numberOfLines={1}
+                  >
+                    {renderPlatformValue((d) => formatKobo(d.deposits.pending_volume_kobo))}
+                  </Text>
+                  <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
+                    {`${overview?.deposits.pending ?? 0} queued · ${overview?.deposits.reconciliation_required ?? 0} review`}
+                  </Text>
+                </View>
+              ) : null}
 
-      <View style={styles.kpiGrid}>
-        <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Total Users</Text>
-          <Text
-            style={[
-              styles.kpiValue,
-              { color: platformUnavailable && overviewError ? THEME.colors.danger : THEME.colors.electricBlue },
-            ]}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-          >
-            {renderPlatformValue((d) => d.users.total.toLocaleString())}
-          </Text>
-          <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-            {overview
-              ? `Active: ${overview.users.active} · Pending: ${overview.users.pending_verification}`
-              : overviewError
-              ? 'API request failed'
-              : 'Verified users table'}
-          </Text>
-        </View>
+              {(overview?.withdrawals.pending ?? 0) > 0 ? (
+                <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Pending Withdrawals</Text>
+                  <Text
+                    style={[
+                      styles.kpiValue,
+                      { color: THEME.colors.electricBlue },
+                    ]}
+                    adjustsFontSizeToFit
+                    numberOfLines={1}
+                  >
+                    {renderPlatformValue((d) => formatKobo(d.withdrawals.pending_volume_kobo))}
+                  </Text>
+                  <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
+                    {`${overview?.withdrawals.pending ?? 0} pending review`}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
 
-        <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Customers / Resellers</Text>
-          <Text
-            style={[
-              styles.kpiValue,
-              { color: platformUnavailable && overviewError ? THEME.colors.danger : colors.textPrimary },
-            ]}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-          >
-            {renderPlatformValue(
-              (d) => `${d.users.customers.toLocaleString()} / ${d.users.resellers.toLocaleString()}`
-            )}
-          </Text>
-          <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-            {overview
-              ? `Staff: ${overview.users.staff} · Suspended: ${overview.users.suspended}`
-              : 'Retail & partner accounts'}
-          </Text>
-        </View>
+            {/* 3. Pending Attention Section (hidden when all counts are 0) */}
+            {hasAttention ? (
+              <>
+                <View style={styles.sectionHeaderRow}>
+                  <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                    Needs Attention Now
+                  </Text>
+                </View>
 
-        <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Transaction Volume</Text>
-          <Text
-            style={[
-              styles.kpiValue,
-              { color: platformUnavailable && overviewError ? THEME.colors.danger : THEME.colors.electricBlue },
-            ]}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-          >
-            {renderPlatformValue((d) => formatKobo(d.transactions.total_volume_kobo))}
-          </Text>
-          <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-            {overview
-              ? `${overview.transactions.total.toLocaleString()} platform ledger rows`
-              : 'Platform wallet ledger'}
-          </Text>
-        </View>
+                <View style={styles.attentionRow}>
+                  {openTicketsCount > 0 ? (
+                    <Pressable
+                      onPress={() => navigation.navigate('AdminSupportTickets')}
+                      style={({ pressed }) => [
+                        styles.attentionCard,
+                        { backgroundColor: colors.surface, borderColor: colors.border },
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text style={[styles.attentionCount, { color: THEME.colors.warning }]}>
+                        {String(openTicketsCount)}
+                      </Text>
+                      <Text style={[styles.attentionLabel, { color: colors.textSecondary }]} numberOfLines={1}>
+                        Open Tickets
+                      </Text>
+                    </Pressable>
+                  ) : null}
 
-        <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Tx (Success / Pend / Fail)</Text>
-          <Text
-            style={[
-              styles.kpiValue,
-              { color: platformUnavailable && overviewError ? THEME.colors.danger : THEME.colors.tealDark },
-            ]}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-          >
-            {renderPlatformValue(
-              (d) =>
-                `${d.transactions.successful} / ${d.transactions.pending} / ${d.transactions.failed}`
-            )}
-          </Text>
-          <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-            {overview ? `Reversed: ${overview.transactions.reversed}` : 'Platform status breakdown'}
-          </Text>
-        </View>
+                  {pendingDepositsCount > 0 ? (
+                    <Pressable
+                      onPress={() => navigation.navigate('AdminDeposits')}
+                      style={({ pressed }) => [
+                        styles.attentionCard,
+                        { backgroundColor: colors.surface, borderColor: colors.border },
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text style={[styles.attentionCount, { color: THEME.colors.electricBlue }]}>
+                        {String(pendingDepositsCount)}
+                      </Text>
+                      <Text style={[styles.attentionLabel, { color: colors.textSecondary }]} numberOfLines={1} adjustsFontSizeToFit>
+                        Deposits
+                      </Text>
+                    </Pressable>
+                  ) : null}
 
-        <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Pending Deposits</Text>
-          <Text
-            style={[
-              styles.kpiValue,
-              { color: platformUnavailable && overviewError ? THEME.colors.danger : THEME.colors.warning },
-            ]}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-          >
-            {renderPlatformValue((d) => formatKobo(d.deposits.pending_volume_kobo))}
-          </Text>
-          <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-            {overview
-              ? `${overview.deposits.pending} queued · ${overview.deposits.reconciliation_required} review`
-              : 'Awaiting funding queue'}
-          </Text>
-        </View>
+                  {failedOrdersCount > 0 ? (
+                    <Pressable
+                      onPress={() => navigation.navigate('AdminTransactions')}
+                      style={({ pressed }) => [
+                        styles.attentionCard,
+                        { backgroundColor: colors.surface, borderColor: colors.border },
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text style={[styles.attentionCount, { color: THEME.colors.danger }]}>
+                        {String(failedOrdersCount)}
+                      </Text>
+                      <Text style={[styles.attentionLabel, { color: colors.textSecondary }]} numberOfLines={1}>
+                        Failed Orders
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              </>
+            ) : null}
 
-        <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Pending Withdrawals</Text>
-          <Text
-            style={[
-              styles.kpiValue,
-              { color: platformUnavailable && overviewError ? THEME.colors.danger : '#7027D9' },
-            ]}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-          >
-            {renderPlatformValue((d) => formatKobo(d.withdrawals.pending_volume_kobo))}
-          </Text>
-          <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-            {overview ? `${overview.withdrawals.pending} pending review` : 'Payout monitoring queue'}
-          </Text>
-        </View>
+            {/* 4. Quick Links */}
+            <View style={styles.sectionHeaderRow}>
+              <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                Pinned Daily Shortcuts
+              </Text>
+            </View>
 
-        <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Total Wallet Float</Text>
-          <Text
-            style={[
-              styles.kpiValue,
-              {
-                color:
-                  typeof overview?.wallets?.total_float_kobo === 'number'
-                    ? THEME.colors.tealDark
-                    : THEME.colors.warning,
-              },
-            ]}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-          >
-            {overviewLoading
-              ? 'Loading...'
-              : typeof overview?.wallets?.total_float_kobo === 'number'
-                ? formatKobo(overview.wallets.total_float_kobo)
-                : isLiveSession
-                  ? 'Unavailable'
-                  : 'Demo'}
-          </Text>
-          <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-            {overview?.wallets?.active_wallets !== undefined
-              ? `${overview.wallets.active_wallets} active wallets`
-              : 'Platform-wide wallet float'}
-          </Text>
-        </View>
-
-        <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Open Support Tickets</Text>
-          <Text
-            style={[
-              styles.kpiValue,
-              {
-                color: ticketSummary || overview?.support_tickets
-                  ? THEME.colors.electricBlue
-                  : THEME.colors.warning,
-              },
-            ]}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-          >
-            {overviewLoading
-              ? 'Loading...'
-              : ticketSummary
-                ? String((ticketSummary.open ?? 0) + (ticketSummary.in_progress ?? 0))
-                : overview?.support_tickets
-                  ? String((overview.support_tickets.open ?? 0) + (overview.support_tickets.in_progress ?? 0))
-                  : isLiveSession
-                    ? 'Unavailable'
-                    : 'Demo'}
-          </Text>
-          <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-            {ticketSummary?.total !== undefined
-              ? `${ticketSummary.total} total · Audit logs: ${overview?.audit_logs.total.toLocaleString() ?? '0'}`
-              : overview
-                ? `Audit logs: ${overview.audit_logs.total.toLocaleString()}`
-                : 'Support ticket queue'}
-          </Text>
-        </View>
-      </View>
+            <View style={styles.shortcutRow}>
+              {(
+                [
+                  { label: 'Customers', route: 'AdminCustomers' },
+                  { label: 'Transactions', route: 'AdminTransactions' },
+                  { label: 'Data Plans', route: 'AdminDataPlans' },
+                  { label: 'Send Notice', route: 'AdminNotificationCentre' },
+                ] as const
+              ).map((item) => (
+                <Pressable
+                  key={item.route}
+                  onPress={() => navigation.navigate(item.route)}
+                  style={({ pressed }) => [
+                    styles.shortcutPill,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={[styles.shortcutText, { color: colors.primary }]}>{item.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </>
+        );
+      })()}
 
       <Pressable
         onPress={() => navigation.navigate('MainTabs', { screen: 'AdminConsole' })}

@@ -83,16 +83,16 @@ function getTxVisual(tx: WalletTransaction, isDark: boolean): {
 } {
   const src = (tx.source || '').toLowerCase();
   if (tx.direction === 'credit' && !src.includes('commission')) {
-    return { icon: 'arrow-down-outline', bg: isDark ? '#0D332B' : '#ECFDF5', fg: '#16A34A' };
+    return { icon: 'arrow-down-outline', bg: isDark ? '#0D332B' : '#EAF0FF', fg: '#16A34A' };
   }
   if (src.includes('data')) {
-    return { icon: 'wifi', bg: isDark ? '#162C4E' : '#EAF2FF', fg: '#2474E8' };
+    return { icon: 'wifi', bg: isDark ? '#12295E' : '#EAF0FF', fg: '#0B3CFF' };
   }
   if (src.includes('airtime')) {
     return { icon: 'phone-portrait-outline', bg: isDark ? '#0E3342' : '#ECFEFF', fg: '#0891B2' };
   }
   if (src.includes('commission')) {
-    return { icon: 'gift-outline', bg: isDark ? '#0D332B' : '#ECFDF5', fg: '#0F766E' };
+    return { icon: 'gift-outline', bg: isDark ? '#0D332B' : '#EAF0FF', fg: '#0F766E' };
   }
   return { icon: 'flash-outline', bg: isDark ? '#3B2814' : '#FEF3C7', fg: '#D97706' };
 }

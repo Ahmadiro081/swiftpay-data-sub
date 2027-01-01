@@ -230,9 +230,9 @@ export function AdminOverviewPage() {
     if (!isLiveAdmin) return [];
     const colors: Record<string, string> = {
       MTN: '#F4B942',
-      Airtel: '#059669',
+      Airtel: '#0B3CFF',
       Glo: '#16A34A',
-      '9mobile': '#059669',
+      '9mobile': '#0B3CFF',
     };
     const totals: Record<string, number> = { MTN: 0, Airtel: 0, Glo: 0, '9mobile': 0 };
     for (const tx of liveTransactions) {
@@ -258,7 +258,7 @@ export function AdminOverviewPage() {
         name,
         volume,
         share: Math.max(1, Math.round((volume / grandTotal) * 100)),
-        color: colors[name] || '#059669',
+        color: colors[name] || '#0B3CFF',
       }));
   }, [isLiveAdmin, liveTransactions]);
 
@@ -408,7 +408,7 @@ export function AdminOverviewPage() {
                 : state.tickets.filter((t) => t.status === 'Open').length}
             </p>
           </div>
-          <span className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1">
+          <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
             Review <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </Link>
@@ -427,7 +427,7 @@ export function AdminOverviewPage() {
                 : '0'}
             </p>
           </div>
-          <span className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1">
+          <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
             Inspect <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </Link>
@@ -446,7 +446,7 @@ export function AdminOverviewPage() {
                 : state.transactions.filter((t) => t.status === 'Failed').length}
             </p>
           </div>
-          <span className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1">
+          <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
             View <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </Link>
@@ -465,7 +465,7 @@ export function AdminOverviewPage() {
             <Link
               key={item.to}
               to={item.to}
-              className="text-xs font-semibold text-[#059669] bg-white border border-[#E5EAF2] hover:border-[#059669]/50 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 transition-colors"
+              className="text-xs font-semibold text-[#0B3CFF] bg-white border border-[#E5EAF2] hover:border-[#0B3CFF]/50 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 transition-colors"
             >
               <Icon className="h-3.5 w-3.5" />
               <span>{item.label}</span>
@@ -522,23 +522,23 @@ export function AdminOverviewPage() {
           sublabel="Agents & Enterprise partners"
           icon={<Building2 className="h-4 w-4" />}
           iconTone="blue"
-          valueClassName="text-[#059669]"
+          valueClassName="text-[#0B3CFF]"
         />
-        <div className="rounded-[16px] bg-[#0C1F1A] text-white p-5">
+        <div className="rounded-[20px] bg-[#071633] text-white p-5">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-xs text-white/80 font-medium">
+            <p className="text-[12px] text-slate-300 font-medium">
               {isLiveAdmin ? 'Total Wallet Credits' : 'Total Revenue (Demo)'}
             </p>
-            <span className="h-8 w-8 rounded-[8px] bg-white/15 flex items-center justify-center text-white shrink-0">
+            <span className="h-8 w-8 rounded-full bg-white/10 flex items-center justify-center text-[#00C2FF] shrink-0">
               <TrendingUp className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-2 font-sans text-2xl font-bold text-[#4ADE80] tabular-nums">
+          <p className="mt-2 font-sans text-[28px] leading-tight font-bold text-white tabular-nums">
             {isLiveAdmin
               ? liveMetricValue((d) => formatKobo(d.transactions.credit_volume_kobo))
               : formatCompactNaira(totalRevenue)}
           </p>
-          <p className="mt-1 text-xs text-white/75">
+          <p className="mt-1 text-[12px] text-slate-300">
             {isLiveAdmin
               ? 'Cumulative user wallet funding'
               : '6-month simulated gross margin'}
@@ -580,18 +580,20 @@ export function AdminOverviewPage() {
           iconTone="green"
           valueClassName="text-[#16A34A]"
         />
-        <StatCard
-          label="Pending Transactions"
-          value={
-            isLiveAdmin
-              ? liveMetricValue((d) => d.transactions.pending.toLocaleString())
-              : pendingTx.length
-          }
-          sublabel="Requires operator review"
-          icon={<Clock className="h-4 w-4" />}
-          iconTone="orange"
-          valueClassName="text-[#EA580C]"
-        />
+        {((isLiveAdmin ? (overview?.transactions.pending ?? 0) : pendingTx.length) > 0) && (
+          <StatCard
+            label="Pending Transactions"
+            value={
+              isLiveAdmin
+                ? liveMetricValue((d) => d.transactions.pending.toLocaleString())
+                : pendingTx.length
+            }
+            sublabel="Requires operator review"
+            icon={<Clock className="h-4 w-4" />}
+            iconTone="orange"
+            valueClassName="text-[#EA580C]"
+          />
+        )}
         <StatCard
           label="Failed Transactions"
           value={
@@ -627,16 +629,17 @@ export function AdminOverviewPage() {
           </div>
           <Link
             to="/admin/reports"
-            className="text-xs font-semibold text-[#059669] hover:text-[#059669] inline-flex items-center gap-1 bg-white px-3 py-1.5 rounded-full border border-[#E5EAF2] transition-colors"
+            className="text-xs font-semibold text-[#0B3CFF] hover:text-[#0B3CFF] inline-flex items-center gap-1 bg-white px-3 py-1.5 rounded-full border border-[#E5EAF2] transition-colors"
           >
             View Financial Reports <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {((isLiveAdmin ? (overview?.deposits.pending ?? 0) : pendingDeposits.length) > 0) && (
           <Link
             to="/admin/deposits"
-            className="p-4 rounded-[16px] bg-white border border-[#E5EAF2] hover:border-[#059669]/50 hover:shadow-[0_10px_24px_rgba(37,99,235,0.08)] transition-all flex flex-col justify-between gap-2.5"
+            className="p-4 rounded-[20px] bg-white border border-[#E5E7EB] hover:border-[#0B3CFF]/50 transition-colors flex flex-col justify-between gap-2.5"
           >
             <div className="flex items-center justify-between">
               <span className="h-8 w-8 rounded-xl bg-[#FFF9EB] text-[#B45309] flex items-center justify-center">
@@ -652,29 +655,31 @@ export function AdminOverviewPage() {
             </div>
             <div>
               <p className="text-xs font-semibold text-[#64748B]">Pending Deposits</p>
-              <p className="font-mono text-lg font-extrabold text-[#111827] tabular-nums mt-0.5">
+              <p className="font-sans text-[22px] font-bold text-[#071633] tabular-nums mt-0.5">
                 {isLiveAdmin
                   ? liveMetricValue((d) => formatKobo(d.deposits.pending_volume_kobo))
                   : formatNaira(pendingDepositsAmt)}
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1">
+            <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
               {isLiveAdmin && overview && overview.deposits.reconciliation_required > 0
                 ? `${overview.deposits.reconciliation_required} need review`
                 : 'Reconcile deposits'}{' '}
               <ArrowRight className="h-3 w-3" />
             </span>
           </Link>
+          )}
 
+          {((isLiveAdmin ? (overview?.withdrawals.pending ?? 0) : pendingWithdrawals.length) > 0) && (
           <Link
             to="/admin/withdrawals"
-            className="p-4 rounded-[16px] bg-white border border-[#E5EAF2] hover:border-[#059669]/50 hover:shadow-[0_10px_24px_rgba(37,99,235,0.08)] transition-all flex flex-col justify-between gap-2.5"
+            className="p-4 rounded-[20px] bg-white border border-[#E5E7EB] hover:border-[#0B3CFF]/50 transition-colors flex flex-col justify-between gap-2.5"
           >
             <div className="flex items-center justify-between">
-              <span className="h-8 w-8 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
+              <span className="h-8 w-8 rounded-xl bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center">
                 <TrendingUp className="h-4 w-4" />
               </span>
-              <span className="font-mono text-xs font-bold text-[#059669]">
+              <span className="font-mono text-xs font-bold text-[#0B3CFF]">
                 {isLiveAdmin
                   ? overview
                     ? `${overview.withdrawals.pending} pending`
@@ -684,20 +689,21 @@ export function AdminOverviewPage() {
             </div>
             <div>
               <p className="text-xs font-semibold text-[#64748B]">Pending Withdrawals</p>
-              <p className="font-mono text-lg font-extrabold text-[#111827] tabular-nums mt-0.5">
+              <p className="font-sans text-[22px] font-bold text-[#071633] tabular-nums mt-0.5">
                 {isLiveAdmin
                   ? liveMetricValue((d) => formatKobo(d.withdrawals.pending_volume_kobo))
                   : formatNaira(pendingWithdrawalsAmt)}
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1">
+            <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
               Review payouts <ArrowRight className="h-3 w-3" />
             </span>
           </Link>
+          )}
 
           <Link
             to="/admin/wallet-management"
-            className="p-4 rounded-[16px] bg-white border border-[#E5EAF2] hover:border-[#059669]/50 hover:shadow-[0_10px_24px_rgba(37,99,235,0.08)] transition-all flex flex-col justify-between gap-2.5"
+            className="p-4 rounded-[20px] bg-white border border-[#E5E7EB] hover:border-[#0B3CFF]/50 transition-colors flex flex-col justify-between gap-2.5"
           >
             <div className="flex items-center justify-between">
               <span className="h-8 w-8 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
@@ -713,7 +719,7 @@ export function AdminOverviewPage() {
             </div>
             <div>
               <p className="text-xs font-semibold text-[#64748B]">Total Wallet Float</p>
-              <p className="font-mono text-lg font-extrabold text-[#111827] tabular-nums mt-0.5">
+              <p className="font-sans text-[22px] font-bold text-[#071633] tabular-nums mt-0.5">
                 {isLiveAdmin
                   ? loading && !overview
                     ? 'Loading...'
@@ -723,20 +729,21 @@ export function AdminOverviewPage() {
                   : formatNaira(totalWalletFloat)}
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1">
+            <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
               Manage wallets <ArrowRight className="h-3 w-3" />
             </span>
           </Link>
 
+          {((isLiveAdmin ? ((ticketSummary?.open ?? 0) + (ticketSummary?.in_progress ?? 0)) : openTicketsCount) > 0) && (
           <Link
             to="/admin/support-tickets"
-            className="p-4 rounded-[16px] bg-white border border-[#E5EAF2] hover:border-[#059669]/50 hover:shadow-[0_10px_24px_rgba(37,99,235,0.08)] transition-all flex flex-col justify-between gap-2.5"
+            className="p-4 rounded-[20px] bg-white border border-[#E5E7EB] hover:border-[#0B3CFF]/50 transition-colors flex flex-col justify-between gap-2.5"
           >
             <div className="flex items-center justify-between">
-              <span className="h-8 w-8 rounded-xl bg-[#EAF2FF] text-[#059669] flex items-center justify-center">
+              <span className="h-8 w-8 rounded-xl bg-[#EAF2FF] text-[#0B3CFF] flex items-center justify-center">
                 <HelpCircle className="h-4 w-4" />
               </span>
-              <span className="font-mono text-xs font-bold text-[#059669]">
+              <span className="font-mono text-xs font-bold text-[#0B3CFF]">
                 {isLiveAdmin
                   ? ticketSummary
                     ? `${ticketSummary.total.toLocaleString()} total`
@@ -748,7 +755,7 @@ export function AdminOverviewPage() {
             </div>
             <div>
               <p className="text-xs font-semibold text-[#64748B]">Open Support Tickets</p>
-              <p className="font-mono text-lg font-extrabold text-[#111827] tabular-nums mt-0.5">
+              <p className="font-sans text-[22px] font-bold text-[#071633] tabular-nums mt-0.5">
                 {isLiveAdmin
                   ? loading && !ticketSummary
                     ? 'Loading...'
@@ -758,10 +765,11 @@ export function AdminOverviewPage() {
                   : `${openTicketsCount} active`}
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1">
+            <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
               Open ticket desk <ArrowRight className="h-3 w-3" />
             </span>
           </Link>
+          )}
         </div>
       </Card>
 
@@ -781,7 +789,7 @@ export function AdminOverviewPage() {
             </div>
             <div className="flex items-center gap-4 text-xs font-semibold text-[#111827]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#059669]" /> Volume
+                <span className="h-2.5 w-2.5 rounded-full bg-[#0B3CFF]" /> Volume
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" /> Margin
@@ -801,8 +809,8 @@ export function AdminOverviewPage() {
                   : 'Cumulative registered accounts (Demo dataset)'}
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#059669]" /> Accounts
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3CFF]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#0B3CFF]" /> Accounts
             </span>
           </div>
           <CustomerGrowthChart data={isLiveAdmin ? liveMonthlyTrends : ADMIN_MONTHLY_TRENDS} />
@@ -1366,7 +1374,7 @@ export function AdminUsersPage({ roleFilter }: { roleFilter: 'customer' | 'resel
         ) : items.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
+              <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
                 <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
                   <th className="py-2.5 px-3">Account</th>
                   <th className="py-2.5 px-3">Contact</th>
@@ -1402,11 +1410,11 @@ export function AdminUsersPage({ roleFilter }: { roleFilter: 'customer' | 'resel
                       </td>
                       {roleFilter === 'reseller' && (
                         <td className="py-2.5 px-3 whitespace-nowrap">
-                          <span className="font-semibold text-[#059669]">
+                          <span className="font-semibold text-[#0B3CFF]">
                             {resellerLevel || '—'}
                           </span>
                           {u.reseller_profile?.api_access_enabled ? (
-                            <span className="ml-1.5 inline-flex rounded-full bg-[#EAF2FF] px-1.5 py-0.5 text-[10px] font-semibold text-[#059669]">
+                            <span className="ml-1.5 inline-flex rounded-full bg-[#EAF2FF] px-1.5 py-0.5 text-[10px] font-semibold text-[#0B3CFF]">
                               API
                             </span>
                           ) : null}
@@ -1429,7 +1437,7 @@ export function AdminUsersPage({ roleFilter }: { roleFilter: 'customer' | 'resel
                               setTierReason('');
                               setTierError('');
                             }}
-                            className="text-xs font-semibold text-[#059669] hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="text-xs font-semibold text-[#0B3CFF] hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             Set Tier
                           </button>
@@ -1823,7 +1831,7 @@ export function AdminTransactionsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
+              <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
                 <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
                   <th className="py-2.5 px-3">Reference</th>
                   <th className="py-2.5 px-3">Account</th>
@@ -1866,7 +1874,7 @@ export function AdminTransactionsPage() {
                       <button
                         type="button"
                         onClick={() => setReceiptTx(tx)}
-                        className="text-xs font-semibold text-[#059669] hover:underline cursor-pointer"
+                        className="text-xs font-semibold text-[#0B3CFF] hover:underline cursor-pointer"
                       >
                         View
                       </button>
@@ -2233,7 +2241,7 @@ export function AdminWalletManagementPage() {
         ) : null}
 
         {/* Flat Deep Navy Platform Float Card */}
-        <div className="rounded-[16px] bg-[#0C1F1A] text-white p-4 space-y-3">
+        <div className="rounded-[16px] bg-[#071633] text-white p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#16A34A] shrink-0" aria-hidden="true" />
@@ -2309,7 +2317,7 @@ export function AdminWalletManagementPage() {
                     }}
                     placeholder="Search by name, phone, or email"
                     disabled={liveAdjusting || liveAccounts.length === 0}
-                    className="w-full h-12 rounded-[12px] border border-[#D1D5DB] bg-white pl-10 pr-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/15 focus:outline-none"
+                    className="w-full h-12 rounded-[12px] border border-[#D1D5DB] bg-white pl-10 pr-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] focus:border-[#0B3CFF] focus:ring-2 focus:ring-[#0B3CFF]/15 focus:outline-none"
                   />
                 </div>
 
@@ -2336,7 +2344,7 @@ export function AdminWalletManagementPage() {
                               setLiveSearchOpen(false);
                             }}
                             className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
-                              isSelected ? 'bg-[#ECFDF5]' : 'hover:bg-[#F7F8F7]'
+                              isSelected ? 'bg-[#EAF0FF]' : 'hover:bg-[#F6F8FF]'
                             }`}
                           >
                             <div className="min-w-0">
@@ -2352,7 +2360,7 @@ export function AdminWalletManagementPage() {
                               <p className="text-xs font-bold tabular-nums text-[#0F172A]">
                                 {formatKobo(acc.wallet?.available_balance_kobo ?? 0)}
                               </p>
-                              <p className="text-[11px] font-medium capitalize text-[#059669]">
+                              <p className="text-[11px] font-medium capitalize text-[#0B3CFF]">
                                 {acc.role}
                               </p>
                             </div>
@@ -2364,7 +2372,7 @@ export function AdminWalletManagementPage() {
                 )}
 
                 {selectedLiveAccount && (
-                  <div className="rounded-[12px] border border-[#E5EAF2] bg-[#F7F8F7] p-3.5 space-y-1.5">
+                  <div className="rounded-[12px] border border-[#E5EAF2] bg-[#F6F8FF] p-3.5 space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-[#0F172A] break-words">
@@ -2379,7 +2387,7 @@ export function AdminWalletManagementPage() {
                       <button
                         type="button"
                         onClick={() => setLiveSearchOpen((v) => !v)}
-                        className="shrink-0 text-xs font-semibold text-[#059669] hover:underline cursor-pointer"
+                        className="shrink-0 text-xs font-semibold text-[#0B3CFF] hover:underline cursor-pointer"
                       >
                         {liveSearchOpen ? 'Done' : 'Change'}
                       </button>
@@ -2450,7 +2458,7 @@ export function AdminWalletManagementPage() {
                     value={liveAmountNaira}
                     onChange={(e) => setLiveAmountNaira(e.target.value)}
                     disabled={liveAdjusting}
-                    className="w-full h-12 rounded-[12px] border border-[#D1D5DB] bg-white pl-9 pr-4 text-[15px] font-semibold tabular-nums text-[#0F172A] placeholder:text-[#9CA3AF] focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/15 focus:outline-none"
+                    className="w-full h-12 rounded-[12px] border border-[#D1D5DB] bg-white pl-9 pr-4 text-[15px] font-semibold tabular-nums text-[#0F172A] placeholder:text-[#9CA3AF] focus:border-[#0B3CFF] focus:ring-2 focus:ring-[#0B3CFF]/15 focus:outline-none"
                   />
                 </div>
               </div>
@@ -2470,7 +2478,7 @@ export function AdminWalletManagementPage() {
                   value={liveReason}
                   onChange={(e) => setLiveReason(e.target.value)}
                   disabled={liveAdjusting}
-                  className="w-full rounded-[12px] border border-[#D1D5DB] bg-white px-4 py-3 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/15 focus:outline-none resize-none"
+                  className="w-full rounded-[12px] border border-[#D1D5DB] bg-white px-4 py-3 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] focus:border-[#0B3CFF] focus:ring-2 focus:ring-[#0B3CFF]/15 focus:outline-none resize-none"
                 />
               </div>
 
@@ -2480,7 +2488,7 @@ export function AdminWalletManagementPage() {
                   className={`rounded-[12px] border px-3.5 py-2.5 text-xs tabular-nums ${
                     debitExceedsBalance
                       ? 'border-[#FECACA] bg-[#FEF2F2] text-[#DC2626]'
-                      : 'border-[#E5EAF2] bg-[#F7F8F7] text-[#0F172A]'
+                      : 'border-[#E5EAF2] bg-[#F6F8FF] text-[#0F172A]'
                   }`}
                 >
                   <span className="font-medium">
@@ -2505,7 +2513,7 @@ export function AdminWalletManagementPage() {
                 className={`w-full h-12 rounded-[12px] text-white text-[15px] font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   liveDirection === 'debit'
                     ? 'bg-[#DC2626] hover:bg-[#B91C1C]'
-                    : 'bg-[#059669] hover:bg-[#047857]'
+                    : 'bg-[#0B3CFF] hover:bg-[#0930CC]'
                 }`}
               >
                 {liveDirection === 'debit' ? 'Debit Wallet' : 'Credit Wallet'}
@@ -2529,7 +2537,7 @@ export function AdminWalletManagementPage() {
         >
           {selectedLiveAccount && (
             <div className="space-y-4 font-sans">
-              <div className="rounded-[12px] border border-[#E5EAF2] bg-[#F7F8F7] p-3.5 space-y-2 text-xs">
+              <div className="rounded-[12px] border border-[#E5EAF2] bg-[#F6F8FF] p-3.5 space-y-2 text-xs">
                 <div className="flex justify-between gap-2">
                   <span className="text-[#64748B]">User</span>
                   <span className="font-semibold text-[#0F172A] text-right">
@@ -2577,7 +2585,7 @@ export function AdminWalletManagementPage() {
                   type="button"
                   disabled={liveAdjusting}
                   onClick={() => setLiveConfirmOpen(false)}
-                  className="h-11 rounded-[12px] border border-[#D1D5DB] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F7F8F7] cursor-pointer disabled:opacity-50"
+                  className="h-11 rounded-[12px] border border-[#D1D5DB] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F6F8FF] cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -2588,7 +2596,7 @@ export function AdminWalletManagementPage() {
                   className={`h-11 rounded-[12px] text-sm font-semibold text-white cursor-pointer disabled:opacity-50 ${
                     liveDirection === 'debit'
                       ? 'bg-[#DC2626] hover:bg-[#B91C1C]'
-                      : 'bg-[#059669] hover:bg-[#047857]'
+                      : 'bg-[#0B3CFF] hover:bg-[#0930CC]'
                   }`}
                 >
                   {liveAdjusting ? 'Applying...' : 'Confirm'}
@@ -2605,7 +2613,7 @@ export function AdminWalletManagementPage() {
     <div className="space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-[16px] bg-[#0C1F1A] text-white p-5">
+          <div className="rounded-[16px] bg-[#071633] text-white p-5">
             <p className="text-xs text-white/80 font-medium">Total Platform Float (Demo)</p>
             <p className="mt-2 font-sans text-3xl font-bold tabular-nums text-white">
               {formatNaira(totalWalletFloat)}
@@ -2617,7 +2625,7 @@ export function AdminWalletManagementPage() {
 
           <Card className="p-5">
             <div className="flex items-center gap-2.5 mb-4">
-              <span className="h-9 w-9 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
+              <span className="h-9 w-9 rounded-[12px] bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center">
                 <Wallet className="h-4 w-4" />
               </span>
               <h3 className="font-sans text-base font-bold text-[#111827]">
@@ -2679,7 +2687,7 @@ export function AdminWalletManagementPage() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
+              <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
                 <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
                   <th className="py-2.5 px-3">Account</th>
                   <th className="py-2.5 px-3">Role</th>
@@ -2694,7 +2702,7 @@ export function AdminWalletManagementPage() {
                       <p className="font-semibold text-[#111827]">{u.fullName}</p>
                       <p className="text-[11px] text-[#64748B]">{u.email}</p>
                     </td>
-                    <td className="py-2.5 px-3 capitalize text-[11px] font-semibold text-[#059669]">{u.role}</td>
+                    <td className="py-2.5 px-3 capitalize text-[11px] font-semibold text-[#0B3CFF]">{u.role}</td>
                     <td className="py-2.5 px-3 text-right tabular-nums tabular-nums font-bold text-[#111827]">
                       {formatNaira(u.walletBalance)}
                     </td>
@@ -3156,7 +3164,7 @@ export function AdminDepositsWithdrawalsPage({ mode }: { mode: 'deposits' | 'wit
 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
               <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
                 <th className="px-3 py-2.5">Reference</th>
                 <th className="px-3 py-2.5">Account</th>

@@ -68,7 +68,7 @@ async function ensureAndroidChannel(): Promise<void> {
     name: 'SwiftPay Alerts & Announcements',
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 150, 250],
-    lightColor: '#2474E8',
+    lightColor: '#0B3CFF',
     sound: 'default',
     showBadge: true,
     enableVibrate: true,

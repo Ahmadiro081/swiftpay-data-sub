@@ -48,7 +48,7 @@ import {
 import { BrandLogo } from '../../components/common/BrandAndNetwork';
 import { Button, FieldError, FieldLabel, Input, Spinner } from '../../components/ui/primitives';
 
-const DEMO_LOGIN_PLACEHOLDER = 'you@example.com or 0803 456 7890';
+const DEMO_LOGIN_PLACEHOLDER = 'Enter your email or phone';
 
 function getWebPasswordStrength(pw: string): {
   label: string;
@@ -296,7 +296,7 @@ function StateOfOriginSelect({
           setOpen((prev) => !prev);
         }}
         className={cn(
-          'w-full h-11 rounded-[14px] border bg-[#F7F8F7] pl-9 pr-3.5 text-left text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2474E8] disabled:opacity-50 relative',
+          'w-full h-11 rounded-[14px] border bg-[#F6F8FF] pl-9 pr-3.5 text-left text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2474E8] disabled:opacity-50 relative',
           error ? 'border-[#DC2626]' : 'border-[#E5EAF2] hover:border-[#2474E8]'
         )}
       >
@@ -309,7 +309,7 @@ function StateOfOriginSelect({
 
       {open && (
         <div className="absolute z-40 mt-1.5 w-full rounded-xl border border-[#CBD5E1] bg-white shadow-[0_12px_32px_rgba(16,29,53,0.14)] overflow-hidden">
-          <div className="p-2 border-b border-[#E2E8F0] bg-[#F7F8F7]">
+          <div className="p-2 border-b border-[#E2E8F0] bg-[#F6F8FF]">
             <div className="relative">
               <Search className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -347,7 +347,7 @@ function StateOfOriginSelect({
                         'w-full px-3.5 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer',
                         selected
                           ? 'bg-[#EAF2FF] text-[#2474E8] font-bold'
-                          : 'text-[#101D35] hover:bg-[#F7F8F7]'
+                          : 'text-[#101D35] hover:bg-[#F6F8FF]'
                       )}
                     >
                       <span>{stateItem}</span>
@@ -376,33 +376,33 @@ function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-[100dvh] w-full bg-[#F7F8F7] sm:flex sm:items-center sm:justify-center sm:py-8 sm:px-4 font-sans">
+    <div className="min-h-[100dvh] w-full bg-[#F6F8FF] sm:flex sm:items-center sm:justify-center sm:py-8 sm:px-4 font-sans">
       <div
-        className="w-full max-w-[480px] min-h-[100dvh] sm:min-h-0 bg-white sm:rounded-[16px] sm:border sm:border-[#E5EAF2] p-5 sm:p-6 flex flex-col justify-center"
+        className="w-full max-w-[480px] min-h-[100dvh] sm:min-h-0 bg-white sm:rounded-[20px] sm:border sm:border-[#E5E7EB] p-5 sm:p-6 flex flex-col justify-center"
         style={{ transform: 'translateZ(0)', willChange: 'auto' }}
       >
         <div className="mb-6">
           <div className="flex items-center justify-between gap-3">
             <Link
               to="/"
-              className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
+              className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3CFF]"
             >
               <BrandLogo compact />
             </Link>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#0C1F1A] transition-colors rounded-[8px] px-2.5 py-1.5 border border-[#E5E7EB] hover:bg-[#F7F8F7]"
+              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6B7280] hover:text-[#071633] transition-colors rounded-[10px] px-2.5 py-1.5 border border-[#E5E7EB] hover:bg-[#F6F8FF]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Website</span>
             </Link>
           </div>
 
-          <h1 className="mt-5 text-[24px] leading-tight font-semibold tracking-tight text-[#0C1F1A]">
+          <h1 className="mt-5 text-[22px] leading-[1.2] font-semibold tracking-tight text-[#071633]">
             {title}
           </h1>
           {subtitle ? (
-            <p className="mt-1.5 text-[14px] text-[#64748B] leading-snug">{subtitle}</p>
+            <p className="mt-1.5 text-[15px] text-[#6B7280] leading-[1.5]">{subtitle}</p>
           ) : null}
         </div>
 
@@ -584,7 +584,7 @@ export function LoginPage() {
     <AuthShell title="Welcome back" subtitle="Sign in to your wallet">
       {isIdleLogout && (
         <div
-          className="mb-4 rounded-[12px] border border-[#BFDBFE] bg-[#ECFDF5] px-3.5 py-2.5 text-xs font-medium text-[#0C1F1A]"
+          className="mb-4 rounded-[12px] border border-[#BFDBFE] bg-[#EAF0FF] px-3.5 py-2.5 text-xs font-medium text-[#071633]"
           role="status"
         >
           You were signed out after 15 minutes of inactivity. Sign in to resume where you left off.
@@ -615,7 +615,7 @@ export function LoginPage() {
 
       {googleNotice && (
         <div
-          className="mb-4 rounded-[12px] border border-[#BFDBFE] bg-[#ECFDF5] px-3.5 py-2.5 text-xs font-medium text-[#0C1F1A]"
+          className="mb-4 rounded-[12px] border border-[#BFDBFE] bg-[#EAF0FF] px-3.5 py-2.5 text-xs font-medium text-[#071633]"
           role="status"
         >
           {googleNotice}
@@ -640,7 +640,7 @@ export function LoginPage() {
               'w-full h-12 rounded-[12px] border bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
               errors.identifier
                 ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                : 'border-[#D1D5DB] focus:border-[#059669] focus:ring-[#059669]/15'
+                : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
             )}
             {...register('identifier')}
           />
@@ -667,14 +667,14 @@ export function LoginPage() {
                 'w-full h-12 rounded-[12px] border bg-white pl-4 pr-12 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
                 errors.password
                   ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                  : 'border-[#D1D5DB] focus:border-[#059669] focus:ring-[#059669]/15'
+                  : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
               )}
               {...register('password')}
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] flex items-center justify-center text-[#64748B] hover:text-[#0F172A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] flex items-center justify-center text-[#64748B] hover:text-[#0F172A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3CFF]"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -686,7 +686,7 @@ export function LoginPage() {
           <div className="mt-1.5 flex justify-end">
             <Link
               to="/forgot-password"
-              className="text-[13px] font-medium text-[#059669] hover:text-[#047857] hover:underline"
+              className="text-[13px] font-medium text-[#0B3CFF] hover:text-[#0930CC] hover:underline"
             >
               Forgot Password?
             </Link>
@@ -697,7 +697,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={busy || loginIncomplete}
-            className="w-full h-12 rounded-[12px] bg-[#059669] hover:bg-[#047857] active:bg-[#1E40AF] text-white text-[15px] font-semibold transition-colors cursor-pointer disabled:bg-[#93C5FD] disabled:cursor-not-allowed"
+            className="w-full h-12 rounded-[12px] bg-[#0B3CFF] hover:bg-[#0930CC] active:bg-[#1E40AF] text-white text-[15px] font-semibold transition-colors cursor-pointer disabled:bg-[#93C5FD] disabled:cursor-not-allowed"
           >
             {activeAction === 'login' ? 'Signing in...' : 'Sign In'}
           </button>
@@ -707,7 +707,7 @@ export function LoginPage() {
           New here?{' '}
           <Link
             to="/register"
-            className="font-semibold text-[#059669] hover:text-[#047857] hover:underline"
+            className="font-semibold text-[#0B3CFF] hover:text-[#0930CC] hover:underline"
           >
             Create account
           </Link>
@@ -728,7 +728,7 @@ export function LoginPage() {
             type="button"
             disabled={busy}
             onClick={handleQuickDemo}
-            className="w-full h-10 rounded-[12px] bg-[#ECFDF5] hover:bg-[#DBEAFE] text-[#059669] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+            className="w-full h-10 rounded-[12px] bg-[#EAF0FF] hover:bg-[#DBEAFE] text-[#0B3CFF] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
           >
             Instant Demo Sign In
           </button>
@@ -925,7 +925,7 @@ export function RegisterPage() {
               'w-full h-12 rounded-[12px] border bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
               errors.fullName
                 ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                : 'border-[#D1D5DB] focus:border-[#059669] focus:ring-[#059669]/15'
+                : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
             )}
             {...register('fullName')}
           />
@@ -951,7 +951,7 @@ export function RegisterPage() {
               'w-full h-12 rounded-[12px] border bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
               errors.email
                 ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                : 'border-[#D1D5DB] focus:border-[#059669] focus:ring-[#059669]/15'
+                : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
             )}
             {...register('email')}
           />
@@ -977,7 +977,7 @@ export function RegisterPage() {
               'w-full h-12 rounded-[12px] border bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
               errors.phone
                 ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                : 'border-[#D1D5DB] focus:border-[#059669] focus:ring-[#059669]/15'
+                : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
             )}
             {...register('phone')}
           />
@@ -1004,14 +1004,14 @@ export function RegisterPage() {
                 'w-full h-12 rounded-[12px] border bg-white pl-4 pr-12 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
                 errors.password
                   ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                  : 'border-[#D1D5DB] focus:border-[#059669] focus:ring-[#059669]/15'
+                  : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
               )}
               {...register('password')}
             />
             <button
               type="button"
               onClick={() => setShowPw((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] flex items-center justify-center text-[#64748B] hover:text-[#0F172A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] flex items-center justify-center text-[#64748B] hover:text-[#0F172A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3CFF]"
               aria-label={showPw ? 'Hide password' : 'Show password'}
             >
               {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -1039,7 +1039,7 @@ export function RegisterPage() {
               'w-full h-12 rounded-[12px] border bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
               errors.confirmPassword
                 ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                : 'border-[#D1D5DB] focus:border-[#059669] focus:ring-[#059669]/15'
+                : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
             )}
             {...register('confirmPassword')}
           />
@@ -1071,7 +1071,7 @@ export function RegisterPage() {
                 type="text"
                 placeholder="Enter referral code"
                 disabled={busy}
-                className="w-full h-12 rounded-[12px] border border-[#D1D5DB] bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/15 focus:outline-none"
+                className="w-full h-12 rounded-[12px] border border-[#D1D5DB] bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:border-[#0B3CFF] focus:ring-2 focus:ring-[#0B3CFF]/15 focus:outline-none"
                 {...register('referralCode')}
               />
             </>
@@ -1079,7 +1079,7 @@ export function RegisterPage() {
             <button
               type="button"
               onClick={() => setShowReferralInput(true)}
-              className="text-[13px] font-medium text-[#059669] hover:text-[#047857] hover:underline cursor-pointer"
+              className="text-[13px] font-medium text-[#0B3CFF] hover:text-[#0930CC] hover:underline cursor-pointer"
             >
               Referral Code (Optional)
             </button>
@@ -1090,16 +1090,16 @@ export function RegisterPage() {
           <label className="flex items-start gap-2.5 text-[13px] text-[#64748B] cursor-pointer leading-snug">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded border-[#D1D5DB] text-[#059669] focus:ring-[#059669] cursor-pointer shrink-0"
+              className="mt-0.5 h-4 w-4 rounded border-[#D1D5DB] text-[#0B3CFF] focus:ring-[#0B3CFF] cursor-pointer shrink-0"
               {...register('acceptTerms')}
             />
             <span>
               I agree to the{' '}
-              <Link to="/terms" className="font-medium text-[#059669] hover:underline">
+              <Link to="/terms" className="font-medium text-[#0B3CFF] hover:underline">
                 Terms of Service
               </Link>{' '}
               and{' '}
-              <Link to="/privacy-policy" className="font-medium text-[#059669] hover:underline">
+              <Link to="/privacy-policy" className="font-medium text-[#0B3CFF] hover:underline">
                 Privacy Policy
               </Link>
               .
@@ -1114,7 +1114,7 @@ export function RegisterPage() {
           <button
             type="submit"
             disabled={busy || registerIncomplete}
-            className="w-full h-12 rounded-[12px] bg-[#059669] hover:bg-[#047857] active:bg-[#1E40AF] text-white text-[15px] font-semibold transition-colors cursor-pointer disabled:bg-[#93C5FD] disabled:cursor-not-allowed"
+            className="w-full h-12 rounded-[12px] bg-[#0B3CFF] hover:bg-[#0930CC] active:bg-[#1E40AF] text-white text-[15px] font-semibold transition-colors cursor-pointer disabled:bg-[#93C5FD] disabled:cursor-not-allowed"
           >
             {activeAction === 'register' ? 'Creating account...' : 'Create Account'}
           </button>
@@ -1122,7 +1122,7 @@ export function RegisterPage() {
 
         <p className="text-center text-[13px] text-[#64748B] pt-2">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-[#059669] hover:text-[#047857] hover:underline">
+          <Link to="/login" className="font-semibold text-[#0B3CFF] hover:text-[#0930CC] hover:underline">
             Sign In
           </Link>
         </p>
@@ -1304,7 +1304,7 @@ export function ForgotPasswordPage() {
 
       {statusMessage && step !== 'done' && (
         <div
-          className="mb-4 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-2.5 text-xs font-medium text-[#065F46]"
+          className="mb-4 rounded-xl border border-[#A7F3D0] bg-[#EAF0FF] px-3.5 py-2.5 text-xs font-medium text-[#065F46]"
           role="status"
         >
           {statusMessage}
@@ -1320,7 +1320,7 @@ export function ForgotPasswordPage() {
             <Input
               id="fp-email"
               type="email"
-              placeholder="you@example.com"
+              placeholder="Enter your email address"
               disabled={globalLoading}
               error={reqForm.formState.errors.email?.message}
               {...reqForm.register('email')}
@@ -1375,7 +1375,7 @@ export function ForgotPasswordPage() {
                   value={emailTarget}
                   disabled={globalLoading}
                   onChange={(e) => setEmailTarget(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder="Enter your email address"
                 />
               </div>
               <div>
@@ -1389,7 +1389,7 @@ export function ForgotPasswordPage() {
                   value={tokenInput}
                   disabled={globalLoading}
                   onChange={(e) => setTokenInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  placeholder="123456"
+                  placeholder="Enter 6-digit code"
                 />
               </div>
             </>
@@ -1681,8 +1681,8 @@ export function VerifyEmailPage() {
               value={code}
               disabled={globalLoading || resending}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className="h-12 rounded-[14px] border border-[#E5EAF2] bg-[#F7F8F7] font-mono tracking-widest text-center text-base"
-              placeholder="000000"
+              className="h-12 rounded-[14px] border border-[#E5EAF2] bg-[#F6F8FF] font-mono tracking-widest text-center text-base"
+              placeholder="Enter 6-digit OTP"
             />
           </div>
 

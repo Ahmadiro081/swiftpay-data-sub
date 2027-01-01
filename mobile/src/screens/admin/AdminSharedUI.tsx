@@ -336,9 +336,9 @@ export function BackendStatusBanner({
   const isLive = state === 'live-read';
   const isPartial = state === 'partial';
 
-  const bg = isLive ? '#F0FDFA' : isPartial ? '#EFF6FF' : '#FFFBEB';
+  const bg = isLive ? '#F0FDFA' : isPartial ? '#EAF0FF' : '#FFFBEB';
   const border = isLive ? '#99F6E4' : isPartial ? '#BFDBFE' : '#FDE68A';
-  const badgeBg = isLive ? '#0F766E' : isPartial ? '#1D4ED8' : '#B45309';
+  const badgeBg = isLive ? '#0F766E' : isPartial ? '#0930CC' : '#B45309';
   const label = isLive
     ? 'LIVE'
     : isPartial

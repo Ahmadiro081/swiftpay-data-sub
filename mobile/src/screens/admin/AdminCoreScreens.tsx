@@ -1463,7 +1463,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   noticeBox: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#EAF0FF',
     borderColor: '#BFDBFE',
     borderWidth: 1,
     borderRadius: 12,

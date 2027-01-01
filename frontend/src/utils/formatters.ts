@@ -245,7 +245,7 @@ export async function shareBrandedReceiptImage(tx: Transaction): Promise<'shared
     Successful: { bg: '#DCFCE7', text: '#15803D' },
     Pending: { bg: '#FFEDD5', text: '#C2410C' },
     Failed: { bg: '#FEE2E2', text: '#B91C1C' },
-    Reversed: { bg: '#EDE9FE', text: '#6D28D9' },
+    Reversed: { bg: '#DCE6FF', text: '#0930CC' },
   };
   const sc = statusColors[tx.status] ?? { bg: '#E2E8F0', text: '#334155' };
   const pillW = 190;

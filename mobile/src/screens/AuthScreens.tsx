@@ -47,12 +47,7 @@ function getPasswordStrength(pw: string): {
 }
 
 function AuthBackdrop() {
-  return (
-    <View style={styles.backdrop} pointerEvents="none">
-      <View style={styles.heroGlowNavy} />
-      <View style={styles.heroGlowBright} />
-    </View>
-  );
+  return null;
 }
 
 function GoogleBrandMark() {
@@ -539,7 +534,7 @@ function PublicSupportModal({
                   <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 15, color: '#111827' }}>
                     Enquiry Submitted
                   </Text>
-                  <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: '#0B1F4A' }}>
+                  <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: '#071633' }}>
                     Reference: {sentReference}
                   </Text>
                   <Text
@@ -559,7 +554,7 @@ function PublicSupportModal({
                       paddingHorizontal: 16,
                       paddingVertical: 10,
                       borderRadius: 10,
-                      backgroundColor: '#2563EB',
+                      backgroundColor: '#0B3CFF',
                     }}
                   >
                     <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: '#FFFFFF' }}>
@@ -596,7 +591,7 @@ function PublicSupportModal({
                   <View>
                     <Text style={[styles.label, { color: colors.textSecondary }]}>Email Address</Text>
                     <FintechInput
-                      placeholder="you@example.com"
+                      placeholder="Enter your email address"
                       keyboardType="email-address"
                       autoCapitalize="none"
                       value={email}
@@ -606,7 +601,7 @@ function PublicSupportModal({
                   <View>
                     <Text style={[styles.label, { color: colors.textSecondary }]}>Phone Number</Text>
                     <FintechInput
-                      placeholder="0803 123 4567"
+                      placeholder="Enter your phone number"
                       keyboardType="phone-pad"
                       value={phone}
                       onChangeText={setPhone}
@@ -643,15 +638,15 @@ function PublicSupportModal({
                               paddingVertical: 6,
                               borderRadius: 8,
                               borderWidth: 1,
-                              borderColor: active ? '#2563EB' : colors.border,
-                              backgroundColor: active ? '#EFF6FF' : colors.background,
+                              borderColor: active ? '#0B3CFF' : colors.border,
+                              backgroundColor: active ? '#EAF0FF' : colors.background,
                             }}
                           >
                             <Text
                               style={{
                                 fontFamily: THEME.fonts.semibold,
                                 fontSize: 11,
-                                color: active ? '#2563EB' : colors.textSecondary,
+                                color: active ? '#0B3CFF' : colors.textSecondary,
                               }}
                             >
                               {t}
@@ -681,7 +676,7 @@ function PublicSupportModal({
                       marginTop: 4,
                       height: 48,
                       borderRadius: 12,
-                      backgroundColor: '#2563EB',
+                      backgroundColor: '#0B3CFF',
                       alignItems: 'center',
                       justifyContent: 'center',
                       opacity: submitting ? 0.65 : 1,
@@ -1236,7 +1231,7 @@ export function RegisterScreen({
             setFullName(value);
             if (error) setError('');
           }}
-          placeholder="e.g. Ibrahim Musa Danjuma"
+          placeholder="Enter your full name"
           autoCapitalize="words"
           textContentType="name"
           returnKeyType="next"
@@ -1255,7 +1250,7 @@ export function RegisterScreen({
             setEmail(value);
             if (error) setError('');
           }}
-          placeholder="you@example.com"
+          placeholder="Enter your email address"
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
@@ -1276,7 +1271,7 @@ export function RegisterScreen({
             setPhone(value);
             if (error) setError('');
           }}
-          placeholder="0803 123 4567"
+          placeholder="Enter your phone number"
           keyboardType="phone-pad"
           textContentType="telephoneNumber"
           returnKeyType="next"
@@ -1317,7 +1312,7 @@ export function RegisterScreen({
                   paddingVertical: 8,
                   borderRadius: 12,
                   borderWidth: 1.5,
-                  borderColor: active ? '#2474E8' : '#E2E8F0',
+                  borderColor: active ? '#0B3CFF' : '#E2E8F0',
                   backgroundColor: active ? '#EAF2FF' : '#FFFFFF',
                 }}
               >
@@ -1553,7 +1548,7 @@ export function ForgotPasswordScreen({
                   setEmail(value);
                   if (error) setError('');
                 }}
-                placeholder="you@example.com"
+                placeholder="Enter your email address"
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="email-address"
@@ -1606,7 +1601,7 @@ export function ForgotPasswordScreen({
               <FintechInput
                 value={email}
                 onChangeText={setEmail}
-                placeholder="you@example.com"
+                placeholder="Enter your email address"
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="email-address"
@@ -2322,7 +2317,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#BFDBFE',
     borderLeftWidth: 3,
-    borderLeftColor: '#2474E8',
+    borderLeftColor: '#0B3CFF',
     borderRadius: THEME.radius.md,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -2336,11 +2331,11 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   successBanner: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#EAF0FF',
     borderWidth: 1,
     borderColor: '#A7F3D0',
     borderLeftWidth: 3,
-    borderLeftColor: '#059669',
+    borderLeftColor: '#0B3CFF',
     borderRadius: THEME.radius.md,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -2525,7 +2520,7 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.softLavender,
     borderRadius: THEME.radius.md,
     borderWidth: 1,
-    borderColor: '#DDD6FE',
+    borderColor: '#BFDBFE',
     paddingVertical: 10,
     paddingHorizontal: 8,
     alignItems: 'center',

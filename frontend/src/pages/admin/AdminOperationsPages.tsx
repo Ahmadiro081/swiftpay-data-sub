@@ -749,7 +749,7 @@ export function AdminDataPlansPricingPage({ title }: { title: string }) {
             {/* Compact Modern Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <thead>
+                <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
                   <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-xs font-bold uppercase tracking-wider text-[#64748B]">
                     <th className="py-2.5 px-3">Product</th>
                     <th className="py-2.5 px-2.5">Network</th>
@@ -1299,7 +1299,7 @@ export function AdminServiceProvidersPage() {
                         key={`switch-${provider.key}`}
                         className={cn(
                           'p-5 space-y-4 border-2 transition-colors',
-                          isActiveData ? 'border-[#059669]' : 'border-[#E5EAF2]'
+                          isActiveData ? 'border-[#0B3CFF]' : 'border-[#E5EAF2]'
                         )}
                       >
                         <div className="flex items-start justify-between gap-3">
@@ -1318,7 +1318,7 @@ export function AdminServiceProvidersPage() {
                             className={cn(
                               'rounded-full px-2.5 py-0.5 text-xs font-bold uppercase',
                               isActiveData
-                                ? 'bg-[#EAF2FF] text-[#059669]'
+                                ? 'bg-[#EAF2FF] text-[#0B3CFF]'
                                 : 'bg-slate-100 text-[#64748B]'
                             )}
                           >
@@ -1327,7 +1327,7 @@ export function AdminServiceProvidersPage() {
                         </div>
 
                         <div className="grid grid-cols-2 gap-3 text-xs">
-                          <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-3">
+                          <div className="rounded-xl border border-[#E5EAF2] bg-[#F6F8FF] p-3">
                             <p className="text-[#64748B]">Connection Status</p>
                             <p
                               className={cn(
@@ -1338,7 +1338,7 @@ export function AdminServiceProvidersPage() {
                               {provider.configured ? 'Configured' : 'Unconfigured'}
                             </p>
                           </div>
-                          <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-3">
+                          <div className="rounded-xl border border-[#E5EAF2] bg-[#F6F8FF] p-3">
                             <p className="text-[#64748B]">
                               {provider.supports_balance
                                 ? 'Live Wallet Balance'
@@ -1443,7 +1443,7 @@ export function AdminServiceProvidersPage() {
                     ) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
-                          <thead>
+                          <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
                             <tr className="border-b border-[#E5EAF2] text-[#64748B]">
                               <th className="py-2 pr-3 font-semibold">Network</th>
                               <th className="py-2 px-3 font-semibold">Plan</th>
@@ -1474,7 +1474,7 @@ export function AdminServiceProvidersPage() {
                                   {row.cheaper_provider === 'amigo' ? (
                                     <span className="text-[#16A34A]">Amigo</span>
                                   ) : row.cheaper_provider === 'datasnap' ? (
-                                    <span className="text-[#059669]">DataSnap</span>
+                                    <span className="text-[#0B3CFF]">DataSnap</span>
                                   ) : row.cheaper_provider === 'equal' ? (
                                     <span className="text-[#64748B]">Equal</span>
                                   ) : (
@@ -1594,7 +1594,7 @@ export function AdminServiceProvidersPage() {
                 {activeDataProvider === 'amigo' ? 'Amigo' : 'DataSnap'}
               </strong>{' '}
               to{' '}
-              <strong className="text-[#059669]">
+              <strong className="text-[#0B3CFF]">
                 {pendingSwitchTarget === 'amigo' ? 'Amigo' : 'DataSnap'}
               </strong>
               .
@@ -1642,11 +1642,11 @@ export function AdminServiceProvidersPage() {
           <Card key={sp.id} className="p-5 flex flex-col justify-between gap-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <span className="h-10 w-10 rounded-xl bg-[#EAF2FF] text-[#059669] flex items-center justify-center shrink-0">
+                <span className="h-10 w-10 rounded-xl bg-[#EAF2FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
                   <Activity className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="text-xs text-[#059669] font-semibold">
+                  <p className="text-xs text-[#0B3CFF] font-semibold">
                     {sp.category} · Priority {sp.routingPriority}
                   </p>
                   <h3 className="font-display font-bold text-base text-[#111827] mt-0.5">{sp.name}</h3>
@@ -1823,7 +1823,7 @@ export function AdminReferralManagementPage() {
         ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
               <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
                 <th className="py-2.5 px-3">{isLiveAdmin ? 'Referrer' : 'Referred'}</th>
                 <th className="py-2.5 px-3">Role</th>
@@ -2076,7 +2076,7 @@ export function AdminSupportTicketsPage() {
             className={cn(
               'px-3.5 py-2 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer',
               activeTab === 'tickets'
-                ? 'bg-[#0C1F1A] text-white border-[#0C1F1A]'
+                ? 'bg-[#071633] text-white border-[#071633]'
                 : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:text-[#111827]'
             )}
           >
@@ -2088,7 +2088,7 @@ export function AdminSupportTicketsPage() {
             className={cn(
               'px-3.5 py-2 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer',
               activeTab === 'enquiries'
-                ? 'bg-[#0C1F1A] text-white border-[#0C1F1A]'
+                ? 'bg-[#071633] text-white border-[#071633]'
                 : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:text-[#111827]'
             )}
           >
@@ -2204,11 +2204,11 @@ export function AdminSupportTicketsPage() {
                     }}
                     className={cn(
                       'w-full p-4 text-left hover:bg-[#F6F8FF] cursor-pointer transition-colors',
-                      activeLiveTicket?.id === t.id && 'bg-[#ECFDF5]'
+                      activeLiveTicket?.id === t.id && 'bg-[#EAF0FF]'
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-[#059669] font-semibold">{t.id.slice(0, 8).toUpperCase()}</span>
+                      <span className="font-mono text-xs text-[#0B3CFF] font-semibold">{t.id.slice(0, 8).toUpperCase()}</span>
                       <Badge status={statusLabel} />
                     </div>
                     <p className="font-semibold text-sm text-[#111827] mt-1">{t.subject}</p>
@@ -2243,7 +2243,7 @@ export function AdminSupportTicketsPage() {
                           className={cn(
                             'p-4 rounded-[16px] text-sm',
                             m.is_staff
-                              ? 'bg-[#0C1F1A] text-white'
+                              ? 'bg-[#071633] text-white'
                               : 'bg-[#F6F8FF] text-[#172033] border border-[#E5EAF2]'
                           )}
                         >
@@ -2300,11 +2300,11 @@ export function AdminSupportTicketsPage() {
               }}
               className={cn(
                 'w-full p-4 text-left hover:bg-[#F6F8FF] cursor-pointer transition-colors',
-                active?.id === t.id && 'bg-[#ECFDF5]'
+                active?.id === t.id && 'bg-[#EAF0FF]'
               )}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs text-[#059669] font-semibold">{t.ticketNumber}</span>
+                <span className="font-mono text-xs text-[#0B3CFF] font-semibold">{t.ticketNumber}</span>
                 <Badge status={t.status} />
               </div>
               <p className="font-semibold text-sm text-[#111827] mt-1">{t.subject}</p>
@@ -2335,7 +2335,7 @@ export function AdminSupportTicketsPage() {
                     className={cn(
                       'p-4 rounded-[16px] text-sm',
                       m.senderRole === 'admin'
-                        ? 'bg-[#0C1F1A] text-white'
+                        ? 'bg-[#071633] text-white'
                         : 'bg-[#F6F8FF] text-[#172033] border border-[#E5EAF2]'
                     )}
                   >
@@ -2430,7 +2430,7 @@ export function AdminReportsPage() {
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-[16px] bg-[#0C1F1A] text-white p-5">
+          <div className="rounded-[16px] bg-[#071633] text-white p-5">
             <p className="text-xs text-white/80 font-medium">Recorded Platform Transactions</p>
             <p className="mt-2 font-sans text-2xl font-bold tabular-nums text-white">
               {loading && !liveOverview ? 'Loading...' : liveOverview ? liveOverview.transactions_total.toLocaleString() : 'Unavailable'}
@@ -2445,7 +2445,7 @@ export function AdminReportsPage() {
             sublabel="Combined user wallet liability"
             icon={<Wallet className="h-4 w-4" />}
             iconTone="blue"
-            valueClassName="text-[#059669]"
+            valueClassName="text-[#0B3CFF]"
           />
           <StatCard
             label="Audited Operations Recorded"
@@ -2489,7 +2489,7 @@ export function AdminReportsPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-[16px] bg-[#0C1F1A] text-white p-5">
+        <div className="rounded-[16px] bg-[#071633] text-white p-5">
           <p className="text-xs text-white/80 font-medium">Session Transaction Volume</p>
           <p className="mt-2 font-sans text-2xl font-bold tabular-nums text-white">
             {formatNaira(totalVol)}
@@ -2502,7 +2502,7 @@ export function AdminReportsPage() {
           sublabel="Combined user ledger liability"
           icon={<Wallet className="h-4 w-4" />}
           iconTone="blue"
-          valueClassName="text-[#059669]"
+          valueClassName="text-[#0B3CFF]"
         />
         <StatCard
           label="Audited Operations Recorded"
@@ -2626,7 +2626,7 @@ export function AdminAuditLogsPage() {
         ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
               <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
                 <th className="py-2.5 px-3">Action &amp; Time</th>
                 <th className="py-2.5 px-3">Actor</th>
@@ -2640,7 +2640,7 @@ export function AdminAuditLogsPage() {
                 <tr key={log.id} className="hover:bg-[#F6F8FF]/80 transition-colors">
                   <td className="py-2.5 px-3 whitespace-nowrap">
                     <span className="inline-flex items-center gap-1 font-semibold text-[#111827]">
-                      <ClipboardList className="h-3.5 w-3.5 text-[#059669]" />
+                      <ClipboardList className="h-3.5 w-3.5 text-[#0B3CFF]" />
                       {log.action}
                     </span>
                     <p className="font-mono text-[10px] text-[#64748B] mt-0.5">{formatDateTime(log.createdAt)}</p>
@@ -3019,7 +3019,7 @@ export function AdminStaffManagementPage() {
           <Card className="overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <thead>
+                <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
                   <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-xs font-bold uppercase tracking-wider text-[#64748B]">
                     <th className="py-2.5 px-3">User</th>
                     <th className="py-2.5 px-3">Wallet</th>
@@ -3341,7 +3341,7 @@ export function AdminPlatformSettingsPage() {
 
       <Card className="p-6 ">
         <div className="flex items-center gap-2.5 mb-5">
-          <span className="h-9 w-9 rounded-xl bg-[#EAF2FF] text-[#059669] flex items-center justify-center">
+          <span className="h-9 w-9 rounded-xl bg-[#EAF2FF] text-[#0B3CFF] flex items-center justify-center">
             <Settings className="h-4 w-4" />
           </span>
           <h3 className="font-display text-base font-bold text-[#111827]">Global Fee &amp; Support Controls</h3>
@@ -3374,7 +3374,7 @@ export function AdminPlatformSettingsPage() {
                 type="checkbox"
                 checked={maintenance}
                 onChange={(e) => setMaintenance(e.target.checked)}
-                className="h-4 w-4 rounded border-[#E5EAF2] text-[#059669]"
+                className="h-4 w-4 rounded border-[#E5EAF2] text-[#0B3CFF]"
               />
               <span>Enable Platform Maintenance Mode (blocks new purchases &amp; funding)</span>
             </label>
@@ -3396,7 +3396,7 @@ export function AdminPlatformSettingsPage() {
                   type="checkbox"
                   checked={firstDepositBonusEnabled}
                   onChange={(e) => setFirstDepositBonusEnabled(e.target.checked)}
-                  className="h-4 w-4 rounded border-[#E5EAF2] text-[#059669]"
+                  className="h-4 w-4 rounded border-[#E5EAF2] text-[#0B3CFF]"
                 />
                 <span>Enable Welcome First-Deposit Bonus (one-time per new user)</span>
               </label>
@@ -3606,7 +3606,7 @@ export function AdminPlatformSettingsPage() {
                 </p>
                 <p className="text-xs text-[#64748B] mt-1">{b.requirement}</p>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#059669] whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B3CFF] whitespace-nowrap shrink-0">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" />
                 {b.status}
               </span>

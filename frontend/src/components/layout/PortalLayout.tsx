@@ -33,6 +33,7 @@ import {
   Wallet,
   Wifi,
   X,
+  Zap,
 } from 'lucide-react';
 import { toast } from '../../services/notify';
 import { LARAVEL_API_ROUTES } from '../../../../shared/constants/api';
@@ -52,55 +53,107 @@ interface NavItem {
   end?: boolean;
 }
 
-const CUSTOMER_NAV: NavItem[] = [
-  { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/dashboard/buy-data', label: 'Buy Data', icon: Wifi },
-  { to: '/dashboard/buy-airtime', label: 'Buy Airtime', icon: Smartphone },
-  { to: '/dashboard/pay-bills', label: 'Pay Bills', icon: Receipt },
-  { to: '/dashboard/wallet', label: 'Fund Wallet', icon: Wallet },
-  { to: '/dashboard/transactions', label: 'Transactions', icon: ArrowLeftRight },
-  { to: '/dashboard/referrals', label: 'Referrals', icon: Gift },
-  { to: '/dashboard/notifications', label: 'Notifications', icon: Bell },
-  { to: '/dashboard/support', label: 'Support', icon: HelpCircle },
-  { to: '/dashboard/profile', label: 'Profile', icon: User },
-  { to: '/dashboard/settings', label: 'Settings', icon: Settings },
+interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+const CUSTOMER_NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Main',
+    items: [
+      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/dashboard/buy-data', label: 'Buy Data', icon: Wifi },
+      { to: '/dashboard/buy-airtime', label: 'Buy Airtime', icon: Smartphone },
+      { to: '/dashboard/pay-bills', label: 'Pay Bills', icon: Receipt },
+      { to: '/dashboard/wallet', label: 'Wallet', icon: Wallet },
+    ],
+  },
+  {
+    label: 'Activity',
+    items: [
+      { to: '/dashboard/transactions', label: 'History', icon: ArrowLeftRight },
+      { to: '/dashboard/notifications', label: 'Notifications', icon: Bell },
+      { to: '/dashboard/referrals', label: 'Referrals', icon: Gift },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      { to: '/dashboard/profile', label: 'Profile', icon: User },
+      { to: '/dashboard/settings', label: 'Settings', icon: Settings },
+      { to: '/dashboard/support', label: 'Support', icon: HelpCircle },
+    ],
+  },
 ];
 
-const RESELLER_NAV: NavItem[] = [
-  { to: '/reseller', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/reseller/buy-services', label: 'Quick Vend', icon: Wifi },
-  { to: '/reseller/buy-data', label: 'Buy Data', icon: Wifi },
-  { to: '/reseller/buy-airtime', label: 'Buy Airtime', icon: Phone },
-  { to: '/reseller/pay-bills', label: 'Pay Bills', icon: Receipt },
-  { to: '/reseller/wallet', label: 'Wallet', icon: Wallet },
-  { to: '/reseller/transactions', label: 'Transactions', icon: ArrowLeftRight },
-  { to: '/reseller/referrals', label: 'Referrals', icon: Gift },
-  { to: '/reseller/notifications', label: 'Notifications', icon: Bell },
-  { to: '/reseller/commissions', label: 'Commissions', icon: Award },
-  { to: '/reseller/pricing', label: 'Pricing', icon: DollarSign },
-  { to: '/reseller/support', label: 'Support', icon: HelpCircle },
-  { to: '/reseller/settings', label: 'Settings', icon: Settings },
+const RESELLER_NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Main',
+    items: [
+      { to: '/reseller', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/reseller/buy-services', label: 'Quick Vend', icon: Wifi },
+      { to: '/reseller/buy-data', label: 'Buy Data', icon: Wifi },
+      { to: '/reseller/buy-airtime', label: 'Buy Airtime', icon: Phone },
+      { to: '/reseller/pay-bills', label: 'Pay Bills', icon: Receipt },
+      { to: '/reseller/wallet', label: 'Wallet', icon: Wallet },
+    ],
+  },
+  {
+    label: 'Activity',
+    items: [
+      { to: '/reseller/transactions', label: 'History', icon: ArrowLeftRight },
+      { to: '/reseller/notifications', label: 'Notifications', icon: Bell },
+      { to: '/reseller/customers', label: 'Customers', icon: Users },
+      { to: '/reseller/commissions', label: 'Commissions', icon: Award },
+      { to: '/reseller/pricing', label: 'Pricing', icon: DollarSign },
+      { to: '/reseller/referrals', label: 'Referrals', icon: Gift },
+      { to: '/reseller/api-docs', label: 'API Docs', icon: BookOpen },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      { to: '/reseller/settings', label: 'Settings', icon: Settings },
+      { to: '/reseller/support', label: 'Support', icon: HelpCircle },
+    ],
+  },
 ];
 
-const ADMIN_NAV: NavItem[] = [
-  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/admin/customers', label: 'Customers', icon: Users },
-  { to: '/admin/resellers', label: 'Resellers', icon: Building2 },
-  { to: '/admin/transactions', label: 'Transactions', icon: ArrowLeftRight },
-  { to: '/admin/wallet-management', label: 'Wallet Management', icon: Wallet },
-  { to: '/admin/deposits', label: 'Deposits', icon: CreditCard },
-  { to: '/admin/withdrawals', label: 'Withdrawals', icon: DollarSign },
-  { to: '/admin/data-plans', label: 'Plans & Pricing', icon: Database },
-  { to: '/admin/service-providers', label: 'Service Providers', icon: Activity },
-  { to: '/admin/referral-management', label: 'Referrals', icon: Gift },
-  { to: '/admin/support-tickets', label: 'Support Tickets', icon: HelpCircle },
-  { to: '/admin/notifications', label: 'Notification Centre', icon: Bell },
-  { to: '/admin/reports', label: 'Reports', icon: FileSpreadsheet },
-  { to: '/admin/audit-logs', label: 'Audit Logs', icon: ClipboardList },
-  { to: '/admin/settings', label: 'Account Settings', icon: User },
-  { to: '/admin/staff-management', label: 'User & Role Management', icon: UserCheck },
-  { to: '/admin/security-monitoring', label: 'Security & Performance', icon: Shield },
-  { to: '/admin/platform-settings', label: 'Platform Settings', icon: Settings },
+const ADMIN_NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Overview',
+    items: [
+      { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/admin/reports', label: 'Reports', icon: FileSpreadsheet },
+    ],
+  },
+  {
+    label: 'Operations',
+    items: [
+      { to: '/admin/customers', label: 'Customers', icon: Users },
+      { to: '/admin/resellers', label: 'Resellers', icon: Building2 },
+      { to: '/admin/transactions', label: 'Transactions', icon: ArrowLeftRight },
+      { to: '/admin/wallet-management', label: 'Wallet Management', icon: Wallet },
+      { to: '/admin/deposits', label: 'Deposits', icon: CreditCard },
+      { to: '/admin/withdrawals', label: 'Withdrawals', icon: DollarSign },
+      { to: '/admin/data-plans', label: 'Plans & Pricing', icon: Database },
+      { to: '/admin/service-providers', label: 'Service Providers', icon: Activity },
+      { to: '/admin/referral-management', label: 'Referrals', icon: Gift },
+      { to: '/admin/support-tickets', label: 'Support Tickets', icon: HelpCircle },
+    ],
+  },
+  {
+    label: 'System',
+    items: [
+      { to: '/admin/notifications', label: 'Notifications', icon: Bell },
+      { to: '/admin/audit-logs', label: 'Audit Logs', icon: ClipboardList },
+      { to: '/admin/settings', label: 'Account Settings', icon: User },
+      { to: '/admin/staff-management', label: 'User & Role Management', icon: UserCheck },
+      { to: '/admin/security-monitoring', label: 'Security & Performance', icon: Shield },
+      { to: '/admin/platform-settings', label: 'Platform Settings', icon: Settings },
+    ],
+  },
 ];
 
 export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
@@ -317,20 +370,26 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
 
   const isDarkSidebar = portalRole === 'admin' || isDark;
 
-  const navItems =
+  const navGroups: NavGroup[] = (
     portalRole === 'admin'
-      ? ADMIN_NAV.filter(
-          (item) =>
-            isSuperAdminRole(currentUser?.role) ||
-            ![
-              '/admin/staff-management',
-              '/admin/security-monitoring',
-              '/admin/platform-settings',
-            ].includes(item.to)
-        )
+      ? ADMIN_NAV_GROUPS.map((group) => ({
+          ...group,
+          items: group.items.filter(
+            (item) =>
+              isSuperAdminRole(currentUser?.role) ||
+              ![
+                '/admin/staff-management',
+                '/admin/security-monitoring',
+                '/admin/platform-settings',
+              ].includes(item.to)
+          ),
+        }))
       : portalRole === 'reseller'
-      ? RESELLER_NAV
-      : CUSTOMER_NAV;
+        ? RESELLER_NAV_GROUPS
+        : CUSTOMER_NAV_GROUPS
+  ).filter((g) => g.items.length > 0);
+
+  const navItems = navGroups.flatMap((g) => g.items);
 
   const portalLabel =
     portalRole === 'admin'
@@ -394,7 +453,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
       className={cn(
         'flex flex-col h-full',
         isDarkSidebar
-          ? 'bg-[#0C1F1A] text-slate-300'
+          ? 'bg-[#071633] text-slate-300'
           : 'bg-white text-[#111827] border-r border-[#E5E7EB]'
       )}
     >
@@ -414,7 +473,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
             'lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center cursor-pointer',
             isDarkSidebar
               ? 'text-slate-400 hover:text-white hover:bg-white/10'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F8F7]'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F8FF]'
           )}
           aria-label="Close sidebar"
         >
@@ -422,82 +481,77 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
         </button>
       </div>
 
-      <div
-        className={cn(
-          'px-3.5 py-2.5 shrink-0',
-          isDarkSidebar ? 'border-b border-white/10' : 'border-b border-[#E5E7EB]'
-        )}
-      >
-        {isDarkSidebar ? (
-          <div className="flex items-center gap-2.5 rounded-[12px] bg-white/5 border border-white/10 p-2.5">
-            <img
-              src={currentUser?.gender === 'female' ? '/images/avatar-female.png' : '/images/avatar-male.png'}
-              alt="Account avatar"
-              className="h-9 w-9 rounded-[10px] object-cover border border-white/15 shrink-0 bg-[#162D5E]"
-            />
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-wide text-slate-300">{portalLabel}</p>
-              <p className="text-xs font-bold text-white truncate mt-0.5">
-                {currentUser?.fullName}
-              </p>
-              <p className="text-[11px] text-slate-400 mt-0.5 truncate">{currentUser?.email}</p>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2.5 rounded-[12px] bg-[#F7F8F7] border border-[#E5E7EB] p-2.5">
-            <img
-              src={currentUser?.gender === 'female' ? '/images/avatar-female.png' : '/images/avatar-male.png'}
-              alt="Account avatar"
-              className="h-9 w-9 rounded-[10px] object-cover border border-[#E5E7EB] shrink-0 bg-white"
-            />
-            <div className="min-w-0">
-              <p className="text-[11px] font-medium text-[#6B7280]">{portalLabel}</p>
-              <p className="text-xs font-bold text-[#111827] truncate mt-0.5">
-                {currentUser?.fullName}
-              </p>
-              {currentUser && (
-                <p className="text-[11px] tabular-nums text-[#059669] mt-0.5 font-semibold">
-                  Wallet: {formatNaira(currentUser.walletBalance)}
-                </p>
+      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-4" aria-label={`${portalLabel} navigation`}>
+        {navGroups.map((group) => (
+          <div key={group.label} className="space-y-0.5">
+            <p
+              className={cn(
+                'px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider',
+                isDarkSidebar ? 'text-slate-400' : 'text-[#64748B]'
               )}
-            </div>
-          </div>
-        )}
-      </div>
-
-      <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-0.5" aria-label={`${portalLabel} navigation`}>
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[13px] font-medium transition-colors whitespace-nowrap',
-                  isActive
-                    ? 'bg-[#059669] text-white'
-                    : isDarkSidebar
-                    ? 'text-slate-300 hover:bg-white/8 hover:text-white'
-                    : 'text-[#6B7280] hover:bg-[#F7F8F7] hover:text-[#111827]'
-                )
-              }
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{item.label}</span>
-            </NavLink>
-          );
-        })}
+              {group.label}
+            </p>
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[13px] font-medium transition-colors whitespace-nowrap',
+                      isActive
+                        ? 'bg-[#0B3CFF] text-white'
+                        : isDarkSidebar
+                        ? 'text-slate-300 hover:bg-white/8 hover:text-white'
+                        : 'text-[#64748B] hover:bg-[#EAF0FF] hover:text-[#0A1633]'
+                    )
+                  }
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
-      {/* Demo Switcher & Logout */}
+      {/* Bottom User Card, Demo Switcher & Logout */}
       <div
         className={cn(
           'p-3 space-y-2.5 shrink-0',
-          isDarkSidebar ? 'border-t border-white/10' : 'border-t border-[#E5EAF2]'
+          isDarkSidebar ? 'border-t border-white/10' : 'border-t border-[#E2E8F0]'
         )}
       >
+        <div
+          className={cn(
+            'flex items-center gap-2.5 rounded-[14px] border p-2.5',
+            isDarkSidebar
+              ? 'bg-white/5 border-white/10'
+              : 'bg-[#F6F8FF] border-[#E2E8F0]'
+          )}
+        >
+          <img
+            src={currentUser?.gender === 'female' ? '/images/avatar-female.png' : '/images/avatar-male.png'}
+            alt="Account avatar"
+            className="h-9 w-9 rounded-full object-cover border border-[#E2E8F0] shrink-0 bg-white"
+          />
+          <div className="min-w-0">
+            <p className={cn('text-[12px] font-semibold truncate', isDarkSidebar ? 'text-white' : 'text-[#0A1633]')}>
+              {currentUser?.fullName}
+            </p>
+            {isDarkSidebar ? (
+              <p className="text-[11px] text-slate-400 truncate">{currentUser?.email}</p>
+            ) : currentUser ? (
+              <p className="text-[11px] tabular-nums text-[#0B3CFF] font-semibold">
+                {formatNaira(currentUser.walletBalance)}
+              </p>
+            ) : null}
+          </div>
+        </div>
         {!isLiveSession && (
           <div
             className={cn(
@@ -525,7 +579,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
                   className={cn(
                     'px-2 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors cursor-pointer',
                     portalRole === r
-                      ? 'bg-[#059669] text-white'
+                      ? 'bg-[#0B3CFF] text-white'
                       : isDarkSidebar
                       ? 'text-slate-300 hover:bg-white/10 hover:text-white'
                       : 'text-[#64748B] hover:bg-white hover:text-[#101D35]'
@@ -570,9 +624,9 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
   );
 
   return (
-    <div className={cn('min-h-screen flex transition-colors duration-200', isDark ? 'portal-dark bg-[#0B1220] text-[#F1F5F9]' : 'bg-[#F7F8F7]')}>
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
+    <div className={cn('min-h-screen flex transition-colors duration-200', isDark ? 'portal-dark bg-[#071633] text-[#F1F5F9]' : 'bg-[#F6F8FF]')}>
+      {/* Desktop Sidebar (248px) */}
+      <aside className="hidden lg:block w-[248px] shrink-0 sticky top-0 h-screen">
         {renderSidebarContent()}
       </aside>
 
@@ -580,7 +634,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#0C1F1A]/50"
+            className="fixed inset-0 bg-[#071633]/50"
             onClick={() => setSidebarOpen(false)}
           />
           <aside className="relative w-72 max-w-[85vw] h-full z-10 border-r border-[#E5E7EB]">
@@ -598,7 +652,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F7F8F7] shrink-0 cursor-pointer"
+                className="lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F6F8FF] shrink-0 cursor-pointer"
                 aria-label="Go back"
               >
                 <ArrowLeft className="h-5 w-5" strokeWidth={1.85} />
@@ -607,7 +661,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F7F8F7] shrink-0 cursor-pointer"
+                className="lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F6F8FF] shrink-0 cursor-pointer"
                 aria-label="Open menu"
               >
                 <Menu className="h-5 w-5" strokeWidth={1.85} />
@@ -625,7 +679,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 relative">
             <Link
               to={supportPath}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-[12px] text-xs font-semibold text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F8F7] transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-[12px] text-xs font-semibold text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F8FF] transition-colors whitespace-nowrap"
             >
               <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.85} />
               <span>Support</span>
@@ -637,7 +691,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
             <button
               type="button"
               onClick={() => setNotifOpen((v) => !v)}
-              className="relative h-9 w-9 rounded-[12px] border border-[#E5E7EB] bg-white hover:bg-[#F7F8F7] flex items-center justify-center text-[#111827] transition-colors cursor-pointer"
+              className="relative h-9 w-9 rounded-[12px] border border-[#E5E7EB] bg-white hover:bg-[#F6F8FF] flex items-center justify-center text-[#111827] transition-colors cursor-pointer"
               aria-label="View recent account notifications"
               aria-expanded={notifOpen}
             >
@@ -734,7 +788,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
             {portalRole === 'reseller' && (
               <Link
                 to="/reseller/buy-services"
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[12px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
               >
                 <Wifi className="h-3.5 w-3.5" strokeWidth={1.85} />
                 <span>Quick Vend</span>
@@ -743,8 +797,8 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
           </div>
         </header>
 
-        {/* Page Content */}
-        <main className="flex-1 min-w-0 p-3 sm:p-5 lg:p-6 pb-24 lg:pb-20 max-w-[1440px] w-full mx-auto overflow-x-clip">
+        {/* Page Content (max-width 1200px, 16px mobile / 24px desktop padding) */}
+        <main className="flex-1 min-w-0 p-4 lg:p-6 pb-24 lg:pb-12 max-w-[1200px] w-full mx-auto overflow-x-clip">
           {maintenanceStatus.active && (
             <div
               role="status"
@@ -766,7 +820,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
           <Suspense
             fallback={
               <div className="py-16 flex items-center justify-center">
-                <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#059669] border-t-transparent" />
+                <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#0B3CFF] border-t-transparent" />
               </div>
             }
           >
@@ -783,24 +837,23 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
         {(portalRole === 'admin'
           ? [
               { to: '/admin', label: 'Home', icon: LayoutDashboard, end: true },
-              { to: '/admin/wallet-management', label: 'Wallets', icon: Wallet },
-              { to: '/admin/transactions', label: 'Txns', icon: ArrowLeftRight },
               { to: '/admin/customers', label: 'Users', icon: Users },
+              { to: '/admin/transactions', label: 'Txns', icon: ArrowLeftRight },
+              { to: '/admin/wallet-management', label: 'Wallets', icon: Wallet },
             ]
           : portalRole === 'reseller'
           ? [
               { to: '/reseller', label: 'Home', icon: LayoutDashboard, end: true },
-              { to: '/reseller/buy-services', label: 'Vend', icon: Wifi },
-              { to: '/reseller/wallet', label: 'Wallet', icon: Wallet },
+              { to: '/reseller/buy-services', label: 'Vend', icon: Zap },
+              { to: '/reseller/buy-data', label: 'Data', icon: Wifi },
               { to: '/reseller/transactions', label: 'History', icon: ArrowLeftRight },
-              { to: '/reseller/pricing', label: 'Pricing', icon: BarChart3 },
             ]
           : [
               { to: '/dashboard', label: 'Home', icon: LayoutDashboard, end: true },
               { to: '/dashboard/buy-data', label: 'Data', icon: Wifi },
               { to: '/dashboard/buy-airtime', label: 'Airtime', icon: Phone },
-              { to: '/dashboard/wallet', label: 'Wallet', icon: Wallet },
               { to: '/dashboard/transactions', label: 'History', icon: ArrowLeftRight },
+              { to: '/dashboard/profile', label: 'Profile', icon: User },
             ]
         ).map((item) => {
           const Icon = item.icon;
@@ -811,8 +864,8 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors',
-                  isActive ? 'text-[#059669]' : 'text-[#64748B]'
+                  'flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors',
+                  isActive ? 'text-[#0B3CFF]' : 'text-[#64748B]'
                 )
               }
             >
@@ -821,7 +874,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
                   <span className="inline-flex flex-col items-center justify-center gap-0.5">
                     <Icon className="h-[18px] w-[18px]" strokeWidth={1.85} />
                     {isActive ? (
-                      <span className="h-1 w-1 rounded-full bg-[#84CC16]" aria-hidden="true" />
+                      <span className="h-1 w-1 rounded-full bg-[#00C2FF]" aria-hidden="true" />
                     ) : null}
                   </span>
                   <span>{item.label}</span>
@@ -830,11 +883,11 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
             </NavLink>
           );
         })}
-        {portalRole === 'admin' && (
+        {(portalRole === 'admin' || portalRole === 'reseller') && (
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[#64748B] hover:text-[#0F172A] transition-colors cursor-pointer"
+            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#64748B] hover:text-[#0A1633] transition-colors cursor-pointer"
           >
             <span className="inline-flex items-center justify-center px-3 py-0.5 rounded-full">
               <MoreHorizontal className="h-[18px] w-[18px]" strokeWidth={1.85} />
@@ -908,7 +961,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
                       'flex flex-col items-center gap-2 rounded-2xl border-2 p-4 transition-colors cursor-pointer',
                       active
                         ? 'border-[#2474E8] bg-[#EAF2FF] text-[#2474E8]'
-                        : 'border-[#E5EAF2] bg-[#F7F8F7] text-[#101D35] hover:border-[#CBD5E1]'
+                        : 'border-[#E5EAF2] bg-[#F6F8FF] text-[#101D35] hover:border-[#CBD5E1]'
                     )}
                   >
                     <img
@@ -933,7 +986,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
                 type="button"
                 disabled={genderSaving}
                 onClick={() => setGenderPromptDismissed(true)}
-                className="flex-1 rounded-xl border border-[#E5EAF2] px-3 py-2.5 text-xs font-bold text-[#64748B] hover:bg-[#F7F8F7] cursor-pointer"
+                className="flex-1 rounded-xl border border-[#E5EAF2] px-3 py-2.5 text-xs font-bold text-[#64748B] hover:bg-[#F6F8FF] cursor-pointer"
               >
                 Later
               </button>

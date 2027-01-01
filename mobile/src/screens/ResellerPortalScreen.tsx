@@ -104,9 +104,7 @@ export function ResellerPortalScreen() {
         </View>
       ) : null}
 
-      <View style={styles.heroCard}>
-        <View style={styles.heroGlowBlue} />
-        <View style={styles.heroGlowViolet} />
+      <View style={[styles.heroCard, { backgroundColor: '#071633', borderRadius: 20 }]}>
         <View style={styles.heroTopRow}>
           <Text style={styles.heroEyebrow}>Reseller Portal · {summary.resellerLevel} Tier</Text>
           <StatusBadge status={user.status} />
@@ -128,44 +126,53 @@ export function ResellerPortalScreen() {
               {wallet ? formatKobo(summary.availableBalanceKobo) : 'Unavailable'}
             </Text>
           </View>
-          <View style={styles.balanceBox}>
-            <Text style={styles.balanceLabel}>
-              {isLiveSession ? 'Recorded Commissions' : 'Commission (Demo)'}
-            </Text>
-            <Text style={styles.commissionVal}>{formatKobo(summary.demoCommissionKobo)}</Text>
-          </View>
+          {summary.demoCommissionKobo > 0 ? (
+            <View style={styles.balanceBox}>
+              <Text style={styles.balanceLabel}>
+                {isLiveSession ? 'Recorded Commissions' : 'Commission (Demo)'}
+              </Text>
+              <Text style={styles.commissionVal}>{formatKobo(summary.demoCommissionKobo)}</Text>
+            </View>
+          ) : null}
         </View>
-      </View>
 
-      <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-        {isLiveSession ? 'Account Performance Overview' : 'Demo Performance Overview'}
-      </Text>
-      <View style={styles.statsGrid}>
-        <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Orders Recorded</Text>
-          <Text style={[styles.statVal, { color: colors.textPrimary }]}>{summary.totalOrdersCount}</Text>
-          <Text style={[styles.statHint, { color: colors.textSecondary }]}>Data, airtime &amp; bills</Text>
-        </View>
-        <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Order Volume</Text>
-          <Text style={[styles.statValMono, { color: colors.textPrimary }]}>{formatKobo(summary.totalSalesVolumeKobo)}</Text>
-          <Text style={[styles.statHint, { color: colors.textSecondary }]}>
-            {isLiveSession ? 'Recent volume' : 'Demo session total'}
-          </Text>
-        </View>
-        <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Wallet Funded</Text>
-          <Text style={[styles.statValMono, { color: colors.textPrimary }]}>{formatKobo(summary.totalFundingKobo)}</Text>
-          <Text style={[styles.statHint, { color: colors.textSecondary }]}>
-            {isLiveSession ? 'Verified deposits' : 'Simulated deposits'}
-          </Text>
-        </View>
-        <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Reseller Tier</Text>
-          <Text style={[styles.statVal, { color: colors.textPrimary }]}>
-            {summary.resellerLevel}
-          </Text>
-          <Text style={[styles.statHint, { color: colors.textSecondary }]}>Wholesale rates</Text>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+          <Pressable
+            style={({ pressed }) => [
+              {
+                flex: 1,
+                height: 44,
+                borderRadius: 14,
+                backgroundColor: '#00C2FF',
+                alignItems: 'center',
+                justifyContent: 'center',
+              },
+              pressed && styles.pressed,
+            ]}
+            onPress={() => navigation.navigate('MainTabs', { screen: 'Wallet' })}
+          >
+            <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 14, fontWeight: '600', color: '#071633' }}>
+              Fund Wallet
+            </Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              {
+                flex: 1,
+                height: 44,
+                borderRadius: 14,
+                backgroundColor: '#0B3CFF',
+                alignItems: 'center',
+                justifyContent: 'center',
+              },
+              pressed && styles.pressed,
+            ]}
+            onPress={() => navigation.navigate('BuyData')}
+          >
+            <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 14, fontWeight: '600', color: '#FFFFFF' }}>
+              Quick Vend
+            </Text>
+          </Pressable>
         </View>
       </View>
 
@@ -215,29 +222,49 @@ export function ResellerPortalScreen() {
           <Text style={[styles.shortcutTitle, { color: colors.textPrimary }]}>Cable TV</Text>
           <Text style={[styles.shortcutDesc, { color: colors.textSecondary }]}>DStv, GOtv, StarTimes</Text>
         </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            styles.shortcutBtn,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => navigation.navigate('MainTabs', { screen: 'Wallet' })}
-        >
-          <Text style={[styles.shortcutTitle, { color: colors.textPrimary }]}>Wallet</Text>
-          <Text style={[styles.shortcutDesc, { color: colors.textSecondary }]}>Balance &amp; funding</Text>
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            styles.shortcutBtn,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => navigation.navigate('Support')}
-        >
-          <Text style={[styles.shortcutTitle, { color: colors.textPrimary }]}>Reseller Support</Text>
-          <Text style={[styles.shortcutDesc, { color: colors.textSecondary }]}>Ticket &amp; onboarding desk</Text>
-        </Pressable>
       </View>
+
+      {(summary.totalOrdersCount > 0 || summary.totalSalesVolumeKobo > 0 || summary.totalFundingKobo > 0) ? (
+        <>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+            {isLiveSession ? 'Account Performance Overview' : 'Demo Performance Overview'}
+          </Text>
+          <View style={styles.statsGrid}>
+            {summary.totalOrdersCount > 0 ? (
+              <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Orders Recorded</Text>
+                <Text style={[styles.statVal, { color: colors.textPrimary }]}>{summary.totalOrdersCount}</Text>
+                <Text style={[styles.statHint, { color: colors.textSecondary }]}>Data, airtime &amp; bills</Text>
+              </View>
+            ) : null}
+            {summary.totalSalesVolumeKobo > 0 ? (
+              <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Order Volume</Text>
+                <Text style={[styles.statVal, { color: colors.textPrimary, fontVariant: ['tabular-nums'] }]}>{formatKobo(summary.totalSalesVolumeKobo)}</Text>
+                <Text style={[styles.statHint, { color: colors.textSecondary }]}>
+                  {isLiveSession ? 'Recent volume' : 'Demo session total'}
+                </Text>
+              </View>
+            ) : null}
+            {summary.totalFundingKobo > 0 ? (
+              <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Wallet Funded</Text>
+                <Text style={[styles.statValMono, { color: colors.textPrimary }]}>{formatKobo(summary.totalFundingKobo)}</Text>
+                <Text style={[styles.statHint, { color: colors.textSecondary }]}>
+                  {isLiveSession ? 'Verified deposits' : 'Simulated deposits'}
+                </Text>
+              </View>
+            ) : null}
+            <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Reseller Tier</Text>
+              <Text style={[styles.statVal, { color: colors.textPrimary }]}>
+                {summary.resellerLevel}
+              </Text>
+              <Text style={[styles.statHint, { color: colors.textSecondary }]}>Wholesale rates</Text>
+            </View>
+          </View>
+        </>
+      ) : null}
 
       <View style={styles.sectionHeaderRow}>
         <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Recent Reseller Activity</Text>
@@ -355,7 +382,7 @@ const styles = StyleSheet.create({
   demoNoticeCard: {
     backgroundColor: THEME.colors.softLavender,
     borderWidth: 1,
-    borderColor: '#DDD6FE',
+    borderColor: '#BFDBFE',
     borderRadius: THEME.radius.md,
     padding: 12,
     marginBottom: 14,

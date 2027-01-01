@@ -583,48 +583,74 @@ export function BuyAirtimePage() {
           </div>
         </Card>
       ) : (
-        <Card>
+        <form onSubmit={handleSubmit(onReview)} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <Card className="lg:col-span-8">
           {isLiveSession && catalogLoading && liveNetworks.length === 0 ? (
             <div className="py-10 flex justify-center">
               <InlineLoading size="page" label="Loading airtime networks..." />
             </div>
           ) : (
-            <form onSubmit={handleSubmit(onReview)} className="space-y-4" noValidate>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <FieldLabel htmlFor="air-network" required>
-                    Network
+            <div className="space-y-4">
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <FieldLabel required className="mb-0">
+                    Select Network
                   </FieldLabel>
-                  <Select
-                    id="air-network"
-                    value={selectedNetwork}
-                    disabled={processing || (isLiveSession && !sandboxAvailable)}
-                    onChange={(e) => {
-                      setValue('network', e.target.value as NetworkId);
-                      setIdempotencyKey('');
-                      setSubmitError(null);
-                    }}
-                  >
+                  <div className="grid grid-cols-4 gap-2">
                     {(['MTN', 'Airtel', 'Glo', '9mobile'] as NetworkId[])
                       .filter((net) => !isLiveSession || liveNetworkMap.has(net))
-                      .map((net) => (
-                        <option key={net} value={net}>
-                          {net}
-                        </option>
-                      ))}
-                  </Select>
+                      .map((net) => {
+                        const active = selectedNetwork === net;
+                        return (
+                          <button
+                            key={net}
+                            type="button"
+                            disabled={processing || (isLiveSession && !sandboxAvailable)}
+                            onClick={() => {
+                              setValue('network', net);
+                              setIdempotencyKey('');
+                              setSubmitError(null);
+                            }}
+                            className={cn(
+                              'relative flex flex-col items-center justify-center gap-1 rounded-[14px] border py-2.5 px-1.5 transition-colors cursor-pointer disabled:opacity-50',
+                              active
+                                ? 'border-[#0B3CFF] bg-[#EAF0FF]'
+                                : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                            )}
+                          >
+                            {active && (
+                              <span
+                                className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#00C2FF]"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <NetworkMark network={net} size="md" />
+                            <span
+                              className={cn(
+                                'text-[12px] font-semibold',
+                                active ? 'text-[#071633]' : 'text-[#6B7280]'
+                              )}
+                            >
+                              {net}
+                            </span>
+                          </button>
+                        );
+                      })}
+                  </div>
                 </div>
 
-                <div>
-                  <FieldLabel htmlFor="air-type" required>
-                    Recharge Type
-                  </FieldLabel>
-                  <Select id="air-type" disabled={isLiveSession || processing} {...register('rechargeType')}>
-                    <option value="VTU">VTU (Direct Top-Up)</option>
-                    {!isLiveSession && <option value="Share & Sell">Share &amp; Sell</option>}
-                    {!isLiveSession && <option value="Awuf4U Bonus">Awuf4U Bonus</option>}
-                  </Select>
-                </div>
+                {!isLiveSession && (
+                  <div>
+                    <FieldLabel htmlFor="air-type" required>
+                      Recharge Type
+                    </FieldLabel>
+                    <Select id="air-type" disabled={isLiveSession || processing} {...register('rechargeType')}>
+                      <option value="VTU">VTU (Direct Top-Up)</option>
+                      <option value="Share & Sell">Share &amp; Sell</option>
+                      <option value="Awuf4U Bonus">Awuf4U Bonus</option>
+                    </Select>
+                  </div>
+                )}
               </div>
 
               <SavedBeneficiariesBar
@@ -655,7 +681,7 @@ export function BuyAirtimePage() {
                     id="air-phone"
                     type="tel"
                     placeholder="0803 456 7891"
-                    className="h-12 rounded-[12px] text-[15px] tabular-nums pr-12"
+                    className="h-12 rounded-[14px] text-[16px] font-normal tabular-nums pr-12"
                     disabled={processing}
                     error={errors.phone?.message}
                     {...register('phone', {
@@ -694,7 +720,7 @@ export function BuyAirtimePage() {
                           toast.info('Unable to access device contacts on this browser.');
                         });
                     }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] bg-[#ECFDF5] text-[#059669] hover:bg-[#DBEAFE] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] bg-[#EAF0FF] text-[#0B3CFF] hover:bg-[#DBEAFE] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Contact className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
                   </button>
@@ -723,7 +749,7 @@ export function BuyAirtimePage() {
                   min={minAmountNgn}
                   max={maxAmountNgn}
                   disabled={processing}
-                  className="h-12 rounded-[12px] text-[15px] tabular-nums"
+                  className="h-12 rounded-[14px] text-[16px] font-normal tabular-nums"
                   error={errors.amount?.message}
                   {...register('amount', {
                     valueAsNumber: true,
@@ -735,7 +761,7 @@ export function BuyAirtimePage() {
                 />
                 <FieldError message={errors.amount?.message} />
 
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                <div className="mt-2.5 grid grid-cols-3 sm:grid-cols-6 gap-2">
                   {AIRTIME_QUICK_AMOUNTS.filter(
                     (amt) => amt >= minAmountNgn && amt <= maxAmountNgn
                   ).map((amt) => (
@@ -749,10 +775,10 @@ export function BuyAirtimePage() {
                         setSubmitError(null);
                       }}
                       className={cn(
-                        'px-3 py-1.5 rounded-[8px] text-xs font-semibold tabular-nums border transition-colors cursor-pointer',
+                        'h-11 px-2 rounded-[14px] text-[14px] font-semibold tabular-nums border transition-colors cursor-pointer',
                         amountVal === amt
-                          ? 'bg-[#059669] text-white border-transparent'
-                          : 'bg-[#F7F8F7] text-[#111827] border-[#E5E7EB] hover:border-[#059669]'
+                          ? 'bg-[#EAF0FF] text-[#0B3CFF] border-[#0B3CFF]'
+                          : 'bg-white text-[#111827] border-[#E5E7EB] hover:border-[#0B3CFF]/50'
                       )}
                     >
                       ₦{amt.toLocaleString()}
@@ -763,7 +789,7 @@ export function BuyAirtimePage() {
 
               <div>
                 <FieldLabel>Amount To Pay</FieldLabel>
-                <div className="h-12 px-4 rounded-[12px] border border-[#E5E7EB] bg-[#F7F8F7] flex items-center justify-between">
+                <div className="h-12 px-4 rounded-[12px] border border-[#E5E7EB] bg-[#F6F8FF] flex items-center justify-between">
                   <span className="tabular-nums text-base font-bold text-[#111827]">
                     {requestedAmountKobo > 0 ? formatKobo(totalPreviewKobo) : '₦0.00'}
                   </span>
@@ -800,12 +826,21 @@ export function BuyAirtimePage() {
                 </div>
               )}
 
-              <div className="pt-1">
+              {/* Sticky Bottom Summary Bar (Mobile only — Desktop uses right 1/3 Review Summary) */}
+              <div className="lg:hidden sticky bottom-16 z-20 -mx-4 -mb-4 px-4 py-3 bg-white/95 backdrop-blur-xs border-t border-[#E5E7EB] rounded-b-[20px] flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[12px] text-[#6B7280] truncate">
+                    {selectedNetwork} Airtime{feeKobo > 0 ? ` · +${formatKobo(feeKobo)} fee` : ''}
+                  </p>
+                  <p className="text-[18px] font-bold tabular-nums text-[#071633]">
+                    {requestedAmountKobo > 0 ? formatKobo(totalPreviewKobo) : '₦0.00'}
+                  </p>
+                </div>
                 <Button
                   type="submit"
                   variant="primary"
                   size="lg"
-                  className="w-full"
+                  className="shrink-0 min-w-[148px] h-12 rounded-[14px]"
                   isLoading={processing}
                   loadingText="Processing..."
                   disabled={
@@ -817,12 +852,72 @@ export function BuyAirtimePage() {
                     isInsufficientBalance
                   }
                 >
-                  {isLiveSession ? 'Buy Airtime Now' : 'Confirm Demo Airtime'}
+                  {isLiveSession ? 'Buy Airtime' : 'Confirm Demo'}
                 </Button>
               </div>
-            </form>
+            </div>
           )}
         </Card>
+
+        {/* STEP 4: DESKTOP STICKY REVIEW SUMMARY (1/3) */}
+        <Card className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+            <h2 className="font-sans text-[16px] font-semibold text-[#0A1633]">Order Summary</h2>
+            <NetworkMark network={selectedNetwork} size="sm" />
+          </div>
+
+          <div className="space-y-2.5 text-[14px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#64748B]">Network</span>
+              <span className="font-semibold text-[#0A1633]">{selectedNetwork}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#64748B]">Recipient</span>
+              <span className="font-semibold tabular-nums text-[#0A1633]">
+                {phoneVal?.trim() || 'Not entered'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#64748B]">Amount</span>
+              <span className="font-semibold tabular-nums text-[#0A1633]">
+                {requestedAmountKobo > 0 ? formatKobo(requestedAmountKobo) : '₦0.00'}
+              </span>
+            </div>
+            {feeKobo > 0 && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Service Fee</span>
+                <span className="font-semibold tabular-nums text-[#0A1633]">{formatKobo(feeKobo)}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-[#E5E7EB] pt-3 flex items-center justify-between">
+            <span className="text-[13px] font-medium text-[#64748B]">Total Payable</span>
+            <span className="text-[22px] font-bold tabular-nums text-[#071633]">
+              {requestedAmountKobo > 0 ? formatKobo(totalPreviewKobo) : '₦0.00'}
+            </span>
+          </div>
+
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            className="w-full h-12 rounded-[14px]"
+            isLoading={processing}
+            loadingText="Processing..."
+            disabled={
+              (isLiveSession &&
+                (!sandboxAvailable ||
+                  !activeLiveConfig ||
+                  catalogLoading ||
+                  !currentUser?.transactionPinSet)) ||
+              isInsufficientBalance
+            }
+          >
+            {isLiveSession ? 'Buy Airtime' : 'Confirm Demo Airtime'}
+          </Button>
+        </Card>
+        </form>
       )}
 
       <ReceiptModal transaction={completedTx} open={receiptOpen} onClose={() => setReceiptOpen(false)} />

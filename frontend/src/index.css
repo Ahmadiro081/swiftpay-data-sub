@@ -1,32 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-dark: #0C1F1A;
-  --color-primary: #059669;
-  --color-primary-hover: #047857;
-  --color-primary-soft: #ECFDF5;
-  --color-accent: #84CC16;
+  --color-dark: #071633;
+  --color-dark-card: #0D1F42;
+  --color-dark-border: #1E3A6E;
+  --color-primary: #0B3CFF;
+  --color-primary-hover: #0930CC;
+  --color-primary-soft: #EAF0FF;
+  --color-primary-soft-dark: #12295E;
+  --color-accent: #00C2FF;
 
-  --color-navy: #0C1F1A;
-  --color-navy-light: #122923;
-  --color-royal: #059669;
-  --color-royal-dark: #047857;
-  --color-bright-blue: #059669;
-  --color-cyan-brand: #059669;
-  --color-cyan-bright: #84CC16;
-  --color-cyan-soft: #ECFDF5;
-  --color-sky-soft: #ECFDF5;
-  --color-teal-brand: #059669;
-  --color-teal-text: #047857;
-  --color-gold-brand: #D97706;
-  --color-canvas: #F7F8F7;
-  --color-ink: #0C1F1A;
-  --color-muted: #6B7280;
-  --color-border-soft: #E5E7EB;
+  --color-navy: #071633;
+  --color-navy-light: #0D1F42;
+  --color-royal: #0B3CFF;
+  --color-royal-dark: #0930CC;
+  --color-bright-blue: #0B3CFF;
+  --color-cyan-brand: #00C2FF;
+  --color-cyan-bright: #00C2FF;
+  --color-cyan-soft: #EAF0FF;
+  --color-sky-soft: #EAF0FF;
+  --color-teal-brand: #0B3CFF;
+  --color-teal-text: #0930CC;
+  --color-gold-brand: #F59E0B;
+  --color-canvas: #F6F8FF;
+  --color-ink: #0A1633;
+  --color-muted: #64748B;
+  --color-border-soft: #E2E8F0;
   --color-danger: #DC2626;
 }
 
@@ -34,20 +37,21 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    color: #0C1F1A;
-    background-color: #F7F8F7;
+    color: #0A1633;
+    background-color: #F6F8FF;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 400;
     line-height: 1.5;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    color: #0C1F1A;
+    color: #0A1633;
     letter-spacing: -0.015em;
   }
 
@@ -72,39 +76,44 @@
 /* Clean fintech surface elevation */
 .fintech-card {
   background-color: #FFFFFF;
-  border: 1px solid #E5E7EB;
+  border: 1px solid #E2E8F0;
   border-radius: 20px;
-  box-shadow: 0 1px 3px rgba(12, 31, 26, 0.04), 0 8px 24px rgba(12, 31, 26, 0.04);
+  box-shadow: 0 1px 3px rgba(7, 22, 51, 0.04), 0 8px 24px rgba(7, 22, 51, 0.04);
 }
 
 /* Scoped Dashboard Dark Mode (Customer, Reseller & Admin Portals) */
 .portal-dark {
   color-scheme: dark;
-  background-color: #0B1120;
-  color: #F8FAFC;
+  background-color: #071633;
+  color: #FFFFFF;
 }
 
 .portal-dark header {
-  background-color: rgba(15, 23, 42, 0.94) !important;
-  border-color: #1E2B45 !important;
+  background-color: rgba(13, 31, 66, 0.96) !important;
+  border-color: #1E3A6E !important;
 }
 
 .portal-dark nav.fixed,
 .portal-dark .bg-white,
+.portal-dark .bg-white\/95,
 .portal-dark .fintech-card {
-  background-color: #131C31 !important;
-  border-color: #1E2B45 !important;
-  color: #F8FAFC;
+  background-color: #0D1F42 !important;
+  border-color: #1E3A6E !important;
+  color: #FFFFFF;
 }
 
 .portal-dark .bg-\[\#F6F8FF\],
-.portal-dark .bg-\[\#F7F8F7\],
 .portal-dark .bg-\[\#F8FAFC\],
 .portal-dark .bg-\[\#F8FBFF\],
 .portal-dark .bg-\[\#F4F6FA\],
+.portal-dark .bg-\[\#F3F4F6\],
 .portal-dark .bg-\[\#F1F5F9\],
 .portal-dark .bg-slate-50 {
-  background-color: #0B1120 !important;
+  background-color: #071633 !important;
+}
+
+.portal-dark .bg-\[\#EAF0FF\] {
+  background-color: #12295E !important;
 }
 
 @keyframes danmusa-logo-pop {
@@ -123,9 +132,10 @@
 }
 
 .portal-dark .border-\[\#E5EAF2\],
+.portal-dark .border-\[\#E5E7EB\],
 .portal-dark .border-\[\#E2E8F0\],
 .portal-dark .border-slate-200 {
-  border-color: #1E2B45 !important;
+  border-color: #1E3A6E !important;
 }
 
 .portal-dark h1,
@@ -133,12 +143,16 @@
 .portal-dark h3,
 .portal-dark h4,
 .portal-dark .text-\[\#101D35\],
+.portal-dark .text-\[\#0A1633\],
+.portal-dark .text-\[\#071633\],
+.portal-dark .text-\[\#111827\],
 .portal-dark .text-\[\#0F172A\],
 .portal-dark .text-\[\#172033\] {
-  color: #F8FAFC !important;
+  color: #FFFFFF !important;
 }
 
 .portal-dark .text-\[\#64748B\],
+.portal-dark .text-\[\#6B7280\],
 .portal-dark .text-\[\#475569\] {
   color: #94A3B8 !important;
 }
@@ -146,17 +160,18 @@
 .portal-dark input,
 .portal-dark select,
 .portal-dark textarea {
-  background-color: #0B1120 !important;
-  border-color: #1E2B45 !important;
-  color: #F8FAFC !important;
+  background-color: #0D1F42 !important;
+  border-color: #1E3A6E !important;
+  color: #FFFFFF !important;
 }
 
+.portal-dark table thead,
 .portal-dark table thead tr {
-  background-color: #0F172A !important;
+  background-color: #0D1F42 !important;
 }
 
 .portal-dark table tbody tr:hover {
-  background-color: rgba(5, 150, 105, 0.1) !important;
+  background-color: rgba(11, 60, 255, 0.14) !important;
 }
 
 /* Smooth reduced-motion respect */

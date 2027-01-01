@@ -332,37 +332,40 @@ export function DashboardScreen() {
       }
     >
       <View style={styles.bodyPad}>
-        {/* Greeting + Verified Badge + Tier Pill (Template Style) */}
+        {/* 1. Header: Avatar Initial + Hi, {firstName} */}
         <View style={styles.welcomeHeaderRow}>
           <View style={styles.welcomeNameRow}>
-            <Text style={[styles.greetingTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-              Welcome, {firstName.toUpperCase()}
-            </Text>
-            <Ionicons name="checkmark-circle" size={18} color={THEME.colors.primary} />
-          </View>
-          <View
-            style={[
-              styles.tierPill,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-            ]}
-          >
-            <Ionicons name="shield-checkmark-outline" size={13} color="#3B82F6" />
-            <Text style={[styles.tierPillText, { color: colors.textSecondary }]}>
-              {isReseller ? 'Reseller' : user?.kycVerified ? 'Tier 2' : 'Verified'}
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                backgroundColor: '#EAF0FF',
+                borderWidth: 1,
+                borderColor: '#BFDBFE',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 15, fontWeight: '700', color: '#0B3CFF' }}>
+                {firstName.charAt(0).toUpperCase()}
+              </Text>
+            </View>
+            <Text style={[styles.greetingTitle, { color: colors.textPrimary, fontSize: 16, fontWeight: '600' }]} numberOfLines={1}>
+              Hi, {firstName}
             </Text>
           </View>
         </View>
 
-        {/* Deep-Blue Gradient Wallet Hero Card (Template Style) */}
-        <View style={styles.deepWalletCard}>
-          <View style={styles.deepWalletGlow} />
+        {/* 2. Flat Dark Wallet Card (#071633, radius 20px) */}
+        <View style={[styles.deepWalletCard, { backgroundColor: '#071633', borderRadius: 20 }]}>
           <View style={styles.deepWalletTopRow}>
             <View style={styles.deepWalletLabelGroup}>
               <View style={styles.deepWalletIconPill}>
                 <Ionicons name="wallet-outline" size={16} color="#CBD5E1" />
               </View>
-              <Text style={styles.deepWalletLabel}>
-                {isLiveSession ? 'Total Balance' : 'Demo Balance'}
+              <Text style={[styles.deepWalletLabel, { fontSize: 12 }]}>
+                {isLiveSession ? 'Wallet Balance' : 'Demo Wallet Balance'}
               </Text>
             </View>
             <View style={styles.deepWalletRightGroup}>
@@ -375,12 +378,9 @@ export function DashboardScreen() {
                 <Ionicons
                   name={hideBalance ? 'eye-outline' : 'eye-off-outline'}
                   size={18}
-                  color="#94A3B8"
+                  color="#CBD5E1"
                 />
               </Pressable>
-              <View style={styles.currencyPill}>
-                <Text style={styles.currencyPillText}>NGN</Text>
-              </View>
             </View>
           </View>
 
@@ -388,7 +388,7 @@ export function DashboardScreen() {
             <LoadingSpinner size="button" color="#FFFFFF" label="Refreshing" />
           ) : (
             <Text
-              style={styles.deepWalletAmount}
+              style={[styles.deepWalletAmount, { fontSize: 32, fontWeight: '700', fontVariant: ['tabular-nums'] }]}
               adjustsFontSizeToFit
               numberOfLines={1}
             >
@@ -398,15 +398,23 @@ export function DashboardScreen() {
 
           <View style={styles.heroBtnRow}>
             <Pressable
-              style={({ pressed }) => [styles.deepPrimaryBtn, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.deepPrimaryBtn,
+                { backgroundColor: '#00C2FF', borderRadius: 14 },
+                pressed && styles.pressed,
+              ]}
               onPress={() => navigation.navigate('MainTabs', { screen: 'Wallet' })}
             >
-              <Ionicons name="add" size={17} color={THEME.colors.heroBg} />
-              <Text style={styles.deepPrimaryBtnText}>Top Up</Text>
+              <Ionicons name="add" size={17} color="#071633" />
+              <Text style={[styles.deepPrimaryBtnText, { color: '#071633' }]}>Fund Wallet</Text>
             </Pressable>
 
             <Pressable
-              style={({ pressed }) => [styles.deepSecondaryBtn, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.deepSecondaryBtn,
+                { backgroundColor: '#0B3CFF', borderRadius: 14 },
+                pressed && styles.pressed,
+              ]}
               onPress={() => navigation.navigate(isReseller ? 'ResellerPortal' : 'BuyData')}
             >
               <Ionicons name="wifi" size={15} color="#FFFFFF" />
@@ -414,6 +422,50 @@ export function DashboardScreen() {
                 {isReseller ? 'Reseller Hub' : 'Buy Data'}
               </Text>
             </Pressable>
+          </View>
+        </View>
+
+        {/* 3. Quick Actions Row (4): Data, Airtime, Bills, Wallet */}
+        <View
+          style={[
+            styles.servicesCard,
+            { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 20, marginTop: 12 },
+          ]}
+        >
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+            {(
+              [
+                { label: 'Data', icon: 'wifi' as const, onPress: () => navigation.navigate('BuyData') },
+                { label: 'Airtime', icon: 'phone-portrait-outline' as const, onPress: () => navigation.navigate('BuyAirtime') },
+                { label: 'Bills', icon: 'flash-outline' as const, onPress: () => navigation.navigate('BuyElectricity') },
+                { label: 'Wallet', icon: 'wallet-outline' as const, onPress: () => navigation.navigate('MainTabs', { screen: 'Wallet' }) },
+              ]
+            ).map((qa) => (
+              <Pressable
+                key={qa.label}
+                style={({ pressed }) => [
+                  { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 6 },
+                  pressed && styles.pressed,
+                ]}
+                onPress={qa.onPress}
+              >
+                <View
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 22,
+                    backgroundColor: isDark ? '#12295E' : '#EAF0FF',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Ionicons name={qa.icon} size={20} color="#0B3CFF" />
+                </View>
+                <Text style={{ fontFamily: THEME.fonts.medium, fontSize: 12, color: colors.textPrimary }} numberOfLines={1}>
+                  {qa.label}
+                </Text>
+              </Pressable>
+            ))}
           </View>
         </View>
         {!isLiveSession ? (
@@ -490,10 +542,10 @@ export function DashboardScreen() {
             {(
               [
                 { route: 'BuyAirtime' as const, icon: 'phone-portrait-outline' as const, label: 'Airtime', bg: isDark ? '#3B2814' : 'rgba(245, 158, 11, 0.14)', fg: '#D97706' },
-                { route: 'BuyData' as const, icon: 'wifi' as const, label: 'Data', bg: isDark ? '#162C4E' : 'rgba(37, 99, 235, 0.12)', fg: '#2563EB' },
+                { route: 'BuyData' as const, icon: 'wifi' as const, label: 'Data', bg: isDark ? '#162C4E' : 'rgba(37, 99, 235, 0.12)', fg: '#0B3CFF' },
                 { route: 'BuyElectricity' as const, icon: 'flash-outline' as const, label: 'Power', bg: isDark ? '#3B1810' : 'rgba(249, 115, 22, 0.12)', fg: '#EA580C' },
                 { route: 'BuyCableTv' as const, icon: 'tv-outline' as const, label: 'Cable', bg: isDark ? '#2E1647' : 'rgba(168, 85, 247, 0.12)', fg: '#9333EA' },
-                { route: 'BuyEducationPin' as const, icon: 'school-outline' as const, label: 'Exams', bg: isDark ? '#0D332B' : 'rgba(16, 185, 129, 0.12)', fg: '#059669' },
+                { route: 'BuyEducationPin' as const, icon: 'school-outline' as const, label: 'Exams', bg: isDark ? '#0D332B' : 'rgba(16, 185, 129, 0.12)', fg: '#0B3CFF' },
                 { route: 'Referrals' as const, icon: 'people-outline' as const, label: 'Referrals', bg: isDark ? '#162C4E' : 'rgba(14, 165, 233, 0.12)', fg: '#0284C7' },
               ]
             ).map((item) => (
@@ -606,7 +658,7 @@ export function DashboardScreen() {
             return (
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {[
-                  { label: 'Data', kobo: totals.data, color: '#2474E8' },
+                  { label: 'Data', kobo: totals.data, color: '#0B3CFF' },
                   { label: 'Airtime', kobo: totals.airtime, color: '#0891B2' },
                   { label: 'Bills', kobo: totals.bills, color: '#D97706' },
                 ].map((item) => (
@@ -802,7 +854,7 @@ export function DashboardScreen() {
                   }}
                   style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 }}
                 >
-                  <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 14, fontWeight: '700', color: '#2474E8' }}>
+                  <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 14, fontWeight: '700', color: '#0B3CFF' }}>
                     OK
                   </Text>
                 </Pressable>
@@ -841,7 +893,7 @@ export function DashboardScreen() {
                       paddingVertical: 14,
                       borderRadius: 16,
                       borderWidth: 2,
-                      borderColor: active ? '#2474E8' : colors.border,
+                      borderColor: active ? '#0B3CFF' : colors.border,
                       backgroundColor: active ? (isDark ? '#162C4E' : '#EAF2FF') : colors.background,
                       gap: 8,
                     }}
@@ -856,7 +908,7 @@ export function DashboardScreen() {
                         fontFamily: THEME.fonts.bold,
                         fontSize: 13,
                         fontWeight: '700',
-                        color: active ? '#2474E8' : colors.textPrimary,
+                        color: active ? '#0B3CFF' : colors.textPrimary,
                       }}
                     >
                       {g === 'female' ? 'Female' : 'Male'}
@@ -903,7 +955,7 @@ export function DashboardScreen() {
                   flex: 1.4,
                   paddingVertical: 12,
                   borderRadius: 12,
-                  backgroundColor: '#2474E8',
+                  backgroundColor: '#0B3CFF',
                   alignItems: 'center',
                   opacity: genderSaving ? 0.7 : 1,
                 }}
@@ -1545,7 +1597,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     backgroundColor: THEME.colors.softLavender,
-    borderColor: '#DDD6FE',
+    borderColor: '#BFDBFE',
     borderWidth: 1,
     borderRadius: THEME.radius.md,
     paddingHorizontal: 12,

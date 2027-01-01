@@ -871,10 +871,51 @@ function LaravelBuyDataScreen() {
 
         {!catalogLoading && plans.length > 0 ? (
           <>
-            {/* 1. PHONE NUMBER FIRST */}
+            {/* 1. SELECT NETWORK (SQUARE TILES) */}
+            <Text style={styles.sectionMiniTitle}>1. SELECT NETWORK</Text>
+            <View style={styles.networkGridRow}>
+              {availableNetworks.map((availableNetwork) => {
+                const active = network === availableNetwork;
+                return (
+                  <Pressable
+                    key={availableNetwork}
+                    disabled={purchaseLocked || submitting}
+                    onPress={() => {
+                      if (purchaseLocked || submitting) return;
+                      setNetwork(availableNetwork);
+                      setSelectedCategory('All');
+                      setShowAllPlans(false);
+                      setSelectedPlanId(
+                        plans.find((plan) => plan.network === availableNetwork)?.id || ''
+                      );
+                      resetOrderState();
+                    }}
+                    style={[
+                      styles.networkSquareTile,
+                      active && styles.networkSquareTileActive,
+                      purchaseLocked && styles.disabledControl,
+                    ]}
+                  >
+                    {active ? <View style={styles.selectedAmberDot} /> : null}
+                    <NetworkLogoBadge network={availableNetwork} />
+                    <Text
+                      style={[
+                        styles.networkSquareLabel,
+                        active && styles.networkSquareLabelActive,
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {availableNetwork}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {/* 2. RECIPIENT PHONE NUMBER */}
             <View style={[styles.phoneCard, { backgroundColor: colors.surfaceElevated, borderColor: colors.border }]}>
               <View style={styles.phoneCardHeader}>
-                <Text style={[styles.labelFirst, { color: colors.textPrimary }]}>Phone Number</Text>
+                <Text style={[styles.labelFirst, { color: colors.textPrimary }]}>2. Recipient Phone Number</Text>
                 <View style={styles.detectedPill}>
                   <View
                     style={[
@@ -945,46 +986,6 @@ function LaravelBuyDataScreen() {
                   }}
                 />
               </View>
-            </View>
-
-            {/* 2. SELECT NETWORK (SQUARE TILES) */}
-            <Text style={styles.sectionMiniTitle}>SELECT NETWORK</Text>
-            <View style={styles.networkGridRow}>
-              {availableNetworks.map((availableNetwork) => {
-                const active = network === availableNetwork;
-                return (
-                  <Pressable
-                    key={availableNetwork}
-                    disabled={purchaseLocked || submitting}
-                    onPress={() => {
-                      if (purchaseLocked || submitting) return;
-                      setNetwork(availableNetwork);
-                      setSelectedCategory('All');
-                      setShowAllPlans(false);
-                      setSelectedPlanId(
-                        plans.find((plan) => plan.network === availableNetwork)?.id || ''
-                      );
-                      resetOrderState();
-                    }}
-                    style={[
-                      styles.networkSquareTile,
-                      active && styles.networkSquareTileActive,
-                      purchaseLocked && styles.disabledControl,
-                    ]}
-                  >
-                    <NetworkLogoBadge network={availableNetwork} />
-                    <Text
-                      style={[
-                        styles.networkSquareLabel,
-                        active && styles.networkSquareLabelActive,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {availableNetwork}
-                    </Text>
-                  </Pressable>
-                );
-              })}
             </View>
 
             {/* 3. CATEGORY PILLS */}
@@ -1081,6 +1082,7 @@ function LaravelBuyDataScreen() {
                           purchaseLocked && styles.disabledControl,
                         ]}
                       >
+                        {active ? <View style={styles.selectedAmberDot} /> : null}
                         <Text style={styles.planTileSize} numberOfLines={1}>
                           {sizeText}
                         </Text>
@@ -2047,6 +2049,7 @@ function LaravelBuyAirtimeScreen() {
                       (purchaseLocked || submitting) && styles.disabledControl,
                     ]}
                   >
+                    {active ? <View style={styles.selectedAmberDot} /> : null}
                     <NetworkLogoBadge network={entry.network} />
                     <Text
                       style={[
@@ -2620,7 +2623,7 @@ const styles = StyleSheet.create({
   },
   feedbackInfo: {
     backgroundColor: THEME.colors.softLavender,
-    borderColor: '#DDD6FE',
+    borderColor: '#BFDBFE',
   },
   feedbackError: {
     backgroundColor: THEME.colors.dangerSoft,
@@ -3065,17 +3068,27 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   planTileCard: {
-    width: '31.4%',
-    minHeight: 94,
+    position: 'relative',
+    width: '48.4%',
+    minHeight: 102,
     borderRadius: 14,
     borderWidth: 1.5,
     borderColor: THEME.colors.border,
     backgroundColor: THEME.colors.white,
-    paddingVertical: 10,
-    paddingHorizontal: 6,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
+  },
+  selectedAmberDot: {
+    position: 'absolute',
+    top: 7,
+    right: 7,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#00C2FF',
   },
   planTileCardActive: {
     borderColor: THEME.colors.electricBlue,
@@ -3083,8 +3096,8 @@ const styles = StyleSheet.create({
   },
   planTileSize: {
     fontFamily: THEME.fonts.bold,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '700',
     color: THEME.colors.deepNavy,
   },
   planTileValidityPill: {
@@ -3094,22 +3107,23 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   planTileValidityText: {
-    fontFamily: THEME.fonts.semibold,
-    fontSize: 10,
-    fontWeight: '600',
+    fontFamily: THEME.fonts.regular,
+    fontSize: 12,
+    fontWeight: '400',
     color: THEME.colors.secondaryText,
   },
   planTileCategory: {
-    fontFamily: THEME.fonts.bold,
-    fontSize: 9,
-    fontWeight: '700',
+    fontFamily: THEME.fonts.medium,
+    fontSize: 12,
+    fontWeight: '500',
     color: THEME.colors.electricBlue,
     textTransform: 'uppercase',
   },
   planTilePrice: {
-    fontFamily: THEME.fonts.mono,
-    fontSize: 12.5,
-    fontWeight: '800',
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 15,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
     color: THEME.colors.deepNavy,
     marginTop: 2,
   },

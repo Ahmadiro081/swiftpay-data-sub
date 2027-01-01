@@ -38,7 +38,7 @@ export function AppHeader({
             type="button"
             onClick={onBack}
             aria-label="Go back"
-            className="h-9 w-9 rounded-[14px] flex items-center justify-center text-[#0C1F1A] hover:bg-[#F7F8F7] cursor-pointer shrink-0"
+            className="h-9 w-9 rounded-[14px] flex items-center justify-center text-[#071633] hover:bg-[#F6F8FF] cursor-pointer shrink-0"
           >
             <ArrowLeft className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
           </button>
@@ -47,12 +47,12 @@ export function AppHeader({
             type="button"
             onClick={onMenu}
             aria-label="Open navigation"
-            className="lg:hidden h-9 w-9 rounded-[14px] flex items-center justify-center text-[#0C1F1A] hover:bg-[#F7F8F7] cursor-pointer shrink-0"
+            className="lg:hidden h-9 w-9 rounded-[14px] flex items-center justify-center text-[#071633] hover:bg-[#F6F8FF] cursor-pointer shrink-0"
           >
             <Menu className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
           </button>
         ) : null}
-        <h1 className="font-sans text-[16px] font-semibold text-[#0C1F1A] truncate">{title}</h1>
+        <h1 className="font-sans text-[16px] font-semibold text-[#071633] truncate">{title}</h1>
       </div>
 
       {onNotificationsClick ? (
@@ -60,7 +60,7 @@ export function AppHeader({
           type="button"
           onClick={onNotificationsClick}
           aria-label="Notifications"
-          className="relative h-9 w-9 rounded-[14px] border border-[#E5E7EB] bg-white hover:bg-[#F7F8F7] flex items-center justify-center text-[#0C1F1A] cursor-pointer shrink-0"
+          className="relative h-9 w-9 rounded-[14px] border border-[#E5E7EB] bg-white hover:bg-[#F6F8FF] flex items-center justify-center text-[#071633] cursor-pointer shrink-0"
         >
           <Bell className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
           {unreadCount > 0 && (
@@ -97,7 +97,7 @@ export function BottomNav({ items }: { items: BottomNavItem[] }) {
               key={item.label}
               type="button"
               onClick={item.onClick}
-              className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[#6B7280] hover:text-[#111827] cursor-pointer"
+              className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#6B7280] hover:text-[#111827] cursor-pointer"
             >
               <span className="inline-flex items-center justify-center px-3 py-0.5 rounded-full">
                 <Icon className="h-[18px] w-[18px]" strokeWidth={DS_ICON_STROKE} />
@@ -114,8 +114,8 @@ export function BottomNav({ items }: { items: BottomNavItem[] }) {
             end={item.end}
             className={({ isActive }) =>
               cn(
-                'flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors',
-                isActive ? 'text-[#059669]' : 'text-[#6B7280]'
+                'flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors',
+                isActive ? 'text-[#0B3CFF]' : 'text-[#6B7280]'
               )
             }
           >
@@ -124,7 +124,7 @@ export function BottomNav({ items }: { items: BottomNavItem[] }) {
                 <span className="inline-flex flex-col items-center justify-center gap-0.5">
                   <Icon className="h-[18px] w-[18px]" strokeWidth={DS_ICON_STROKE} />
                   {isActive ? (
-                    <span className="h-1 w-1 rounded-full bg-[#84CC16]" aria-hidden="true" />
+                    <span className="h-1 w-1 rounded-full bg-[#00C2FF]" aria-hidden="true" />
                   ) : null}
                 </span>
                 <span>{item.label}</span>
@@ -170,14 +170,14 @@ export function Button({
     variant === 'danger'
       ? 'bg-[#DC2626] hover:bg-[#B91C1C] text-white'
       : variant === 'secondary'
-      ? 'bg-white border border-[#D1D5DB] hover:bg-[#F7F8F7] text-[#111827]'
-      : 'bg-[#059669] hover:bg-[#047857] text-white';
+      ? 'bg-white border border-[#D1D5DB] hover:bg-[#F6F8FF] text-[#111827]'
+      : 'bg-[#0B3CFF] hover:bg-[#0930CC] text-white';
 
   return (
     <button
       disabled={disabled || isLoading}
       className={cn(
-        'h-12 rounded-[14px] px-4 text-[15px] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed',
+        'h-12 rounded-[14px] px-4 text-[15px] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3CFF] focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed',
         fullWidth && 'w-full',
         variantCls,
         className
@@ -217,12 +217,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
           ref={ref}
           id={id}
           className={cn(
-            'w-full h-12 rounded-[14px] border bg-white text-[15px] text-[#111827] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
+            'w-full h-12 rounded-[14px] border bg-white text-[16px] font-normal text-[#111827] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
             leftAdornment ? 'pl-10' : 'px-4',
             rightAdornment ? 'pr-12' : 'pr-4',
             error
               ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-              : 'border-[#D1D5DB] focus:border-[#059669] focus:ring-[#059669]/15',
+              : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15',
             className
           )}
           {...props}
@@ -278,10 +278,10 @@ export function Select({ label, error, id, className, children, ...props }: Sele
       <select
         id={id}
         className={cn(
-          'w-full h-12 rounded-[14px] border bg-white px-4 text-[15px] text-[#111827] transition-colors focus:outline-none focus:ring-2',
+          'w-full h-12 rounded-[14px] border bg-white px-4 text-[16px] font-normal text-[#111827] transition-colors focus:outline-none focus:ring-2',
           error
             ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-            : 'border-[#D1D5DB] focus:border-[#059669] focus:ring-[#059669]/15',
+            : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15',
           className
         )}
         {...props}
@@ -341,7 +341,7 @@ export function EmptyState({
   return (
     <div className="py-8 px-4 text-center space-y-2">
       {icon ? (
-        <div className="mx-auto h-10 w-10 rounded-[14px] bg-[#F7F8F7] border border-[#E5E7EB] flex items-center justify-center text-[#6B7280]">
+        <div className="mx-auto h-10 w-10 rounded-[14px] bg-[#F6F8FF] border border-[#E5E7EB] flex items-center justify-center text-[#6B7280]">
           {icon}
         </div>
       ) : null}
@@ -358,13 +358,13 @@ export function Badge({ status }: { status: string }) {
     normalized === 'successful' || normalized === 'approved' || normalized === 'resolved'
       ? 'bg-[#DCFCE7] text-[#16A34A]'
       : normalized === 'pending' || normalized === 'in progress' || normalized === 'open'
-      ? 'bg-[#FFEDD5] text-[#EA580C]'
+      ? 'bg-[#FEF3C7] text-[#B45309]'
       : normalized === 'failed' || normalized === 'suspended' || normalized === 'rejected'
       ? 'bg-[#FEE2E2] text-[#DC2626]'
       : 'bg-[#F3F4F6] text-[#6B7280]';
 
   return (
-    <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold', cls)}>
+    <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold', cls)}>
       {status}
     </span>
   );
@@ -395,7 +395,7 @@ export function ConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C1F1A]/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#071633]/50 p-4"
       role="dialog"
       aria-modal="true"
     >
@@ -407,7 +407,7 @@ export function ConfirmModal({
             disabled={loading}
             onClick={onClose}
             aria-label="Close"
-            className="h-8 w-8 rounded-[8px] flex items-center justify-center text-[#6B7280] hover:bg-[#F7F8F7] cursor-pointer"
+            className="h-8 w-8 rounded-[8px] flex items-center justify-center text-[#6B7280] hover:bg-[#F6F8FF] cursor-pointer"
           >
             <X className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
           </button>
@@ -452,7 +452,7 @@ export function TransactionRow({
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F7F8F7] transition-colors cursor-pointer"
+      className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F6F8FF] transition-colors cursor-pointer"
     >
       <div className="min-w-0">
         <p className="text-sm font-semibold text-[#111827] truncate">{title}</p>
@@ -488,7 +488,7 @@ export function WalletBalanceCard({
   footer?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[20px] bg-[#0C1F1A] text-white p-4 space-y-2">
+    <div className="rounded-[20px] bg-[#071633] text-white p-4 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-slate-300 font-medium">{label}</p>
         {onRefresh ? (
@@ -506,7 +506,7 @@ export function WalletBalanceCard({
           </button>
         ) : null}
       </div>
-      <p className="text-[28px] leading-tight font-bold tabular-nums text-white">
+      <p className="text-[32px] leading-tight font-bold tabular-nums text-white">
         <MoneyText amountNaira={balanceNaira} />
       </p>
       {footer}
@@ -540,10 +540,10 @@ export function AccountDetailsCard({
         <p className="text-xs text-[#6B7280] mt-1">Automatic credit, no confirmation needed.</p>
       </div>
 
-      <div className="rounded-[14px] border border-[#E5E7EB] bg-[#F7F8F7] p-3.5 space-y-3">
+      <div className="rounded-[14px] border border-[#E5E7EB] bg-[#F6F8FF] p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-[#6B7280]">Account Number</p>
+            <p className="text-[12px] font-normal text-[#6B7280]">Account Number</p>
             <p className="mt-0.5 text-xl font-bold tabular-nums tracking-wide text-[#111827]">
               {accountNumber}
             </p>
@@ -551,7 +551,7 @@ export function AccountDetailsCard({
           <button
             type="button"
             onClick={handleCopy}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-[14px] bg-[#059669] hover:bg-[#047857] text-white px-3.5 py-2 text-xs font-semibold cursor-pointer"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-[14px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white px-3.5 py-2 text-xs font-semibold cursor-pointer"
           >
             <Copy className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
             <span>Copy</span>
@@ -560,11 +560,11 @@ export function AccountDetailsCard({
 
         <div className="border-t border-[#E5E7EB] pt-2.5 space-y-2">
           <div>
-            <p className="text-[11px] font-medium text-[#6B7280]">Bank Name</p>
+            <p className="text-[12px] font-normal text-[#6B7280]">Bank Name</p>
             <p className="text-xs font-semibold text-[#111827]">{bankName}</p>
           </div>
           <div>
-            <p className="text-[11px] font-medium text-[#6B7280]">Account Name</p>
+            <p className="text-[12px] font-normal text-[#6B7280]">Account Name</p>
             <p className="text-xs font-semibold text-[#111827] break-words">{accountName}</p>
           </div>
         </div>

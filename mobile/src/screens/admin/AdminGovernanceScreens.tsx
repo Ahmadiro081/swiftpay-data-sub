@@ -763,7 +763,7 @@ export function AdminSupportTicketsScreen() {
                         paddingHorizontal: 10,
                         paddingVertical: 6,
                         borderRadius: 8,
-                        backgroundColor: '#2563EB',
+                        backgroundColor: '#0B3CFF',
                       }}
                     >
                       <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 11, color: '#FFFFFF' }}>
@@ -2207,7 +2207,7 @@ export function AdminConsoleDirectoryScreen() {
                 section.integration === 'live-read'
                   ? '#0F766E'
                   : section.integration === 'partial'
-                  ? '#1D4ED8'
+                  ? '#0930CC'
                   : '#B45309';
               const badgeText =
                 section.integration === 'live-read'
@@ -2298,7 +2298,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   noticeBox: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#EAF0FF',
     borderColor: '#BFDBFE',
     borderWidth: 1,
     borderRadius: 12,

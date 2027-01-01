@@ -1,6 +1,12 @@
 import React, { Component, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import {
+  Outfit_400Regular,
+  Outfit_500Medium,
+  Outfit_600SemiBold,
+  Outfit_700Bold,
+} from '@expo-google-fonts/outfit';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { AuthProvider } from './contexts/AuthContext';
@@ -47,7 +53,14 @@ class AppErrorBoundary extends Component<
 }
 
 export default function App() {
-  const [fontsLoaded, fontError] = useFonts(Ionicons.font);
+  const [fontsLoaded, fontError] = useFonts({
+    ...Ionicons.font,
+    Outfit: Outfit_400Regular,
+    Outfit_400Regular,
+    Outfit_500Medium,
+    Outfit_600SemiBold,
+    Outfit_700Bold,
+  });
   const [showSplash, setShowSplash] = useState(true);
 
   if (!fontsLoaded && !fontError) {
@@ -98,7 +111,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   retryButton: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#0B3CFF',
     paddingHorizontal: 22,
     paddingVertical: 12,
     borderRadius: 10,

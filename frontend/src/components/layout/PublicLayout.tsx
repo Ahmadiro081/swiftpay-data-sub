@@ -8,11 +8,10 @@ import { isAdminRole } from '../../types';
 import { cn } from '../../utils/cn';
 
 const NAV_LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/services', label: 'Services' },
-  { to: '/pricing', label: 'Pricing' },
-  { to: '/about', label: 'About' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/pricing', label: 'Data Plans' },
+  { to: '/services', label: 'Airtime' },
+  { to: '/register', label: 'Reseller' },
+  { to: '/contact', label: 'Support' },
 ] as const;
 
 export function PublicLayout() {
@@ -45,13 +44,12 @@ export function PublicLayout() {
               <NavLink
                 key={item.to}
                 to={item.to}
-                end={item.to === '/'}
                 className={({ isActive }) =>
                   cn(
                     'px-3.5 py-2 rounded-[8px] text-sm font-medium transition-colors',
                     isActive
-                      ? 'bg-[#ECFDF5] text-[#059669]'
-                      : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F7F8F7]'
+                      ? 'bg-[#EAF0FF] text-[#0B3CFF]'
+                      : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F6F8FF]'
                   )
                 }
               >
@@ -64,7 +62,7 @@ export function PublicLayout() {
             {currentUser ? (
               <Link
                 to={portalHome}
-                className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white text-sm font-semibold transition-colors"
               >
                 <span>Open Dashboard</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
@@ -73,13 +71,13 @@ export function PublicLayout() {
               <>
                 <Link
                   to="/login"
-                  className="inline-flex items-center justify-center h-10 px-4 rounded-[12px] text-sm font-semibold text-[#111827] hover:bg-[#F7F8F7] transition-colors"
+                  className="inline-flex items-center justify-center h-10 px-4 rounded-[14px] text-sm font-semibold text-[#111827] hover:bg-[#F6F8FF] transition-colors"
                 >
-                  Sign In
+                  Login
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center justify-center h-10 px-4 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center h-10 px-4 rounded-[14px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white text-sm font-semibold transition-colors"
                 >
                   Create Account
                 </Link>
@@ -90,7 +88,7 @@ export function PublicLayout() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center h-10 w-10 rounded-[12px] border border-[#E5E7EB] text-[#111827] hover:bg-[#F7F8F7] transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center h-10 w-10 rounded-[12px] border border-[#E5E7EB] text-[#111827] hover:bg-[#F6F8FF] transition-colors cursor-pointer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
           >
@@ -109,13 +107,12 @@ export function PublicLayout() {
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end={item.to === '/'}
                   className={({ isActive }) =>
                     cn(
                       'block rounded-[8px] px-3.5 py-2.5 text-sm font-medium transition-colors',
                       isActive
-                        ? 'bg-[#ECFDF5] text-[#059669]'
-                        : 'text-[#111827] hover:bg-[#F7F8F7]'
+                        ? 'bg-[#EAF0FF] text-[#0B3CFF]'
+                        : 'text-[#111827] hover:bg-[#F6F8FF]'
                     )
                   }
                 >
@@ -127,7 +124,7 @@ export function PublicLayout() {
                 {currentUser ? (
                   <Link
                     to={portalHome}
-                    className="sm:col-span-2 inline-flex items-center justify-center gap-2 h-12 px-4 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold transition-colors"
+                    className="sm:col-span-2 inline-flex items-center justify-center gap-2 h-12 px-4 rounded-[12px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white text-sm font-semibold transition-colors"
                   >
                     <span>Open Dashboard</span>
                     <ArrowRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
@@ -136,13 +133,13 @@ export function PublicLayout() {
                   <>
                     <Link
                       to="/login"
-                      className="inline-flex items-center justify-center h-12 px-4 rounded-[12px] border border-[#D1D5DB] bg-white text-[#111827] text-sm font-semibold hover:bg-[#F7F8F7] transition-colors"
+                      className="inline-flex items-center justify-center h-12 px-4 rounded-[12px] border border-[#D1D5DB] bg-white text-[#111827] text-sm font-semibold hover:bg-[#F6F8FF] transition-colors"
                     >
                       Sign In
                     </Link>
                     <Link
                       to="/register"
-                      className="inline-flex items-center justify-center h-12 px-4 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold transition-colors"
+                      className="inline-flex items-center justify-center h-12 px-4 rounded-[12px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white text-sm font-semibold transition-colors"
                     >
                       Create Account
                     </Link>
@@ -158,7 +155,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="bg-[#0C1F1A] text-white border-t border-[#1E3A8A]/40">
+      <footer className="bg-[#071633] text-white border-t border-[#1E3A8A]/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="space-y-3">
@@ -252,12 +249,6 @@ export function PublicLayout() {
 
           <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#94A3B8]">
             <p>&copy; {currentYear} SWIFTPAY DATA SUB. All rights reserved.</p>
-            <p className="text-[#CBD5E1]">
-              Developed by Ahmad Ibrahim ·{' '}
-              <a href="tel:08146557980" className="hover:text-white transition-colors">
-                08146557980
-              </a>
-            </p>
             <Link to="/privacy-policy" className="hover:text-white transition-colors">
               Privacy Policy
             </Link>

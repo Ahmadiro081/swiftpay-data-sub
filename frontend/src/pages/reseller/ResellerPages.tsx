@@ -313,38 +313,39 @@ export function ResellerOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-[#6B7280]">
-          {currentTier} wholesale account
-        </p>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/reseller/buy-services"
-            className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold px-3.5 py-2 transition-colors"
-          >
-            <Wifi className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
-            <span>Buy Services</span>
-          </Link>
-          <Link
-            to="/reseller/wallet"
-            className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#D1D5DB] bg-white hover:bg-[#F7F8F7] text-[#111827] text-xs font-semibold px-3.5 py-2 transition-colors"
-          >
-            <Wallet className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
-            <span>Fund Wallet</span>
-          </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="h-10 w-10 rounded-full bg-[#EAF0FF] border border-[#BFDBFE] text-[#0B3CFF] font-bold text-[15px] flex items-center justify-center shrink-0">
+            {(currentUser?.fullName || 'R').charAt(0).toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <p className="font-sans text-[16px] font-semibold text-[#0A1633] truncate">
+              Hi, {currentUser?.fullName?.split(' ')[0] || 'Reseller'}
+            </p>
+            <span className="inline-flex items-center rounded-full bg-[#EAF0FF] text-[#0B3CFF] px-2 py-0.5 text-[11px] font-semibold mt-0.5">
+              {currentTier} Reseller
+            </span>
+          </div>
         </div>
+        <Link
+          to="/reseller/buy-services"
+          className="inline-flex items-center gap-1.5 rounded-[14px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white text-[14px] font-semibold px-4 h-11 transition-colors shrink-0"
+        >
+          <Wifi className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
+          <span>Quick Vend</span>
+        </Link>
       </div>
 
       {/* Reseller KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="rounded-[16px] bg-[#0C1F1A] text-white p-4 flex flex-col justify-between">
+        <div className="rounded-[20px] bg-[#071633] text-white p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs text-slate-300 font-medium">Wallet Balance</p>
+              <p className="text-[12px] text-slate-300 font-medium">Wallet Balance</p>
               <button
                 type="button"
                 onClick={() => setHideBalance((v) => !v)}
-                className="h-7 w-7 rounded-[8px] bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
+                className="h-8 w-8 rounded-[10px] bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
                 aria-label={hideBalance ? 'Show reseller wallet balance' : 'Hide reseller wallet balance'}
               >
                 {hideBalance ? (
@@ -354,32 +355,40 @@ export function ResellerOverviewPage() {
                 )}
               </button>
             </div>
-            <p className="mt-2 font-sans text-2xl font-bold tabular-nums text-white">
+            <p className="mt-2 font-sans text-[32px] leading-tight font-bold tabular-nums text-white">
               {hideBalance ? '₦••••' : <MoneyText amountNaira={currentUser?.walletBalance ?? 0} />}
             </p>
           </div>
-          <p className="mt-3 text-xs font-medium text-slate-300">{currentTier} Tier</p>
+          <Link
+            to="/reseller/wallet"
+            className="mt-4 w-full inline-flex items-center justify-center gap-1.5 rounded-[14px] bg-[#00C2FF] hover:bg-[#00A8E0] text-[#071633] text-[14px] font-semibold h-11 px-4 transition-colors"
+          >
+            <Wallet className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
+            <span>Fund Wallet</span>
+          </Link>
         </div>
 
-        <StatCard
-          label={isLiveSession ? 'Total Sales' : 'Total Sales (Demo)'}
-          value={isLiveSession && liveLoading && liveTx.length === 0 ? 'Loading...' : formatNaira(totalSales)}
-          sublabel="Wholesale volume"
-        />
+        {(totalSales > 0 || (isLiveSession && liveLoading)) && (
+          <StatCard
+            label={isLiveSession ? 'Total Sales' : 'Total Sales (Demo)'}
+            value={isLiveSession && liveLoading && liveTx.length === 0 ? 'Loading...' : formatNaira(totalSales)}
+            sublabel="Wholesale volume"
+          />
+        )}
 
-        <StatCard
-          label={isLiveSession ? 'Referral Commissions' : 'Estimated Profit'}
-          value={
-            isLiveSession
-              ? liveCommissionNaira !== null
-                ? formatNaira(liveCommissionNaira)
-                : liveLoading
-                  ? 'Loading...'
-                  : '₦0.00'
-              : formatNaira(totalProfit ?? 0)
-          }
-          sublabel={isLiveSession ? 'Verified earnings' : 'Margin + commissions'}
-        />
+        {((totalProfit ?? 0) > 0 || (isLiveSession && liveLoading)) && (
+          <StatCard
+            label={isLiveSession ? 'Referral Commissions' : 'Estimated Profit'}
+            value={
+              isLiveSession
+                ? liveCommissionNaira !== null
+                  ? formatNaira(liveCommissionNaira)
+                  : 'Loading...'
+                : formatNaira(totalProfit ?? 0)
+            }
+            sublabel={isLiveSession ? 'Verified earnings' : 'Margin + commissions'}
+          />
+        )}
 
         {successfulCount + pendingCount > 0 && (
           <StatCard
@@ -410,10 +419,10 @@ export function ResellerOverviewPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link
           to="/reseller/buy-services"
-          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#059669] transition-colors flex items-center justify-between gap-3"
+          className="bg-white rounded-[20px] border border-[#E5E7EB] p-4 hover:border-[#0B3CFF] transition-colors flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-full bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
               <Wifi className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
             </div>
             <div>
@@ -426,10 +435,10 @@ export function ResellerOverviewPage() {
 
         <Link
           to="/reseller/commissions"
-          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#059669] transition-colors flex items-center justify-between gap-3"
+          className="bg-white rounded-[20px] border border-[#E5E7EB] p-4 hover:border-[#0B3CFF] transition-colors flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-full bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
               <Award className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
             </div>
             <div>
@@ -442,10 +451,10 @@ export function ResellerOverviewPage() {
 
         <Link
           to="/reseller/wallet"
-          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#059669] transition-colors flex items-center justify-between gap-3"
+          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#0B3CFF] transition-colors flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
               <Wallet className="h-4 w-4" />
             </div>
             <div>
@@ -469,13 +478,13 @@ export function ResellerOverviewPage() {
             </p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-4">
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F6F8FF] p-4">
               <p className="text-[11px] font-semibold text-[#64748B]">7-Day Sales</p>
               <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#111827]">
                 {formatNaira(salesSummary.sevenDaySales)}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-4">
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F6F8FF] p-4">
               <p className="text-[11px] font-semibold text-[#64748B]">
                 {isLiveSession ? 'Commissions' : 'Est. Profit'}
               </p>
@@ -483,13 +492,13 @@ export function ResellerOverviewPage() {
                 {formatNaira(totalProfit ?? 0)}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-4">
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F6F8FF] p-4">
               <p className="text-[11px] font-semibold text-[#64748B]">Orders (7 Days)</p>
-              <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#059669]">
+              <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#0B3CFF]">
                 {salesSummary.sevenDayOrders}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-4">
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F6F8FF] p-4">
               <p className="text-[11px] font-semibold text-[#64748B]">Top Network</p>
               <p className="mt-1 font-display text-base font-bold text-[#111827]">
                 {salesSummary.topNetwork}
@@ -504,7 +513,7 @@ export function ResellerOverviewPage() {
               <h3 className="font-display font-bold text-base text-[#111827]">Account Level</h3>
               <Lock className="h-4 w-4 text-[#64748B]" />
             </div>
-            <p className="mt-2 font-display text-xl font-extrabold text-[#059669]">{currentTier}</p>
+            <p className="mt-2 font-display text-xl font-extrabold text-[#0B3CFF]">{currentTier}</p>
             <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
               Tier permissions are assigned by SWIFTPAY DATA SUB administrators based on verified
               monthly volume.
@@ -517,7 +526,7 @@ export function ResellerOverviewPage() {
                   className={cn(
                     'p-2.5 rounded-xl border flex items-center justify-between',
                     t.level === currentTier
-                      ? 'border-[#059669] bg-[#ECFDF5] font-semibold text-[#111827]'
+                      ? 'border-[#0B3CFF] bg-[#EAF0FF] font-semibold text-[#111827]'
                       : 'border-[#E5EAF2] text-[#64748B]'
                   )}
                 >
@@ -528,7 +537,7 @@ export function ResellerOverviewPage() {
             </div>
           </div>
 
-          <Link to="/reseller/pricing" className="text-xs font-semibold text-[#059669] hover:underline inline-flex items-center gap-1">
+          <Link to="/reseller/pricing" className="text-xs font-semibold text-[#0B3CFF] hover:underline inline-flex items-center gap-1">
             Compare full wholesale tariffs <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </Card>
@@ -539,7 +548,7 @@ export function ResellerOverviewPage() {
         <Card className="lg:col-span-8 overflow-hidden">
           <div className="px-6 py-4 border-b border-[#E5EAF2] flex items-center justify-between">
             <h3 className="font-display font-bold text-base text-[#111827]">Recent Reseller Orders</h3>
-            <Link to="/reseller/transactions" className="text-xs font-semibold text-[#059669] hover:underline">
+            <Link to="/reseller/transactions" className="text-xs font-semibold text-[#0B3CFF] hover:underline">
               View All
             </Link>
           </div>
@@ -584,7 +593,7 @@ export function ResellerOverviewPage() {
         <Card className="lg:col-span-4 overflow-hidden">
           <div className="px-6 py-4 border-b border-[#E5EAF2] flex items-center justify-between">
             <h3 className="font-display font-bold text-base text-[#111827]">Recent Commissions</h3>
-            <Link to="/reseller/commissions" className="text-xs font-semibold text-[#059669] hover:underline">
+            <Link to="/reseller/commissions" className="text-xs font-semibold text-[#0B3CFF] hover:underline">
               All
             </Link>
           </div>
@@ -824,9 +833,17 @@ export function ResellerBuyServicesPage() {
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-4">
-      <p className="text-xs text-[#6B7280]">
-        Dispatch customer data bundles at your {tier} wholesale rate.
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-xs text-[#6B7280] bg-white border border-[#E5E7EB] px-3 py-1.5 rounded-[12px] whitespace-nowrap">
+          Balance:{' '}
+          <span className="tabular-nums font-bold text-[#111827]">
+            {formatNaira(currentUser?.walletBalance ?? 0)}
+          </span>
+        </div>
+        <span className="text-xs font-semibold text-[#0B3CFF] bg-[#EAF0FF] px-3 py-1 rounded-full">
+          {tier} Wholesale
+        </span>
+      </div>
 
       {isLiveSession && catalogError && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center justify-between gap-3">
@@ -840,132 +857,182 @@ export function ResellerBuyServicesPage() {
         </div>
       )}
 
-      <Card className="p-6">
-        {isLiveSession && catalogLoading && livePlans.length === 0 ? (
+      {isLiveSession && catalogLoading && livePlans.length === 0 ? (
+        <Card className="p-6">
           <div className="py-8 text-center text-sm text-[#64748B]">Loading wholesale data plans...</div>
-        ) : (
-        <form onSubmit={handleVend} className="space-y-5">
-          <div>
-            <FieldLabel required>Select Network</FieldLabel>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {(['MTN', 'Airtel', 'Glo', '9mobile'] as NetworkId[]).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => {
-                    setNetwork(n);
-                    const first = catalogSource.find((p) => p.network === n && p.active);
-                    if (first) setPlanId(first.id);
-                  }}
-                  className={cn(
-                    'p-3.5 rounded-xl border flex items-center gap-2.5 cursor-pointer transition-all disabled:opacity-50',
-                    network === n
-                      ? 'border-[#059669] bg-[#ECFDF5]'
-                      : 'border-[#E5EAF2] hover:bg-[#F6F8FF] hover:border-slate-300'
-                  )}
-                >
-                  <NetworkMark network={n} size="sm" />
-                  <span className="font-display font-bold text-sm text-[#111827]">{n}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className={cn('grid grid-cols-1 gap-4', !isLiveSession && 'sm:grid-cols-2')}>
-            {!isLiveSession && (
-              <div>
-                <FieldLabel htmlFor="res-cust">Pick Saved Sub-Customer (Optional)</FieldLabel>
-                <Select
-                  id="res-cust"
-                  value=""
-                  disabled={loading}
-                  onChange={(e) => {
-                    const chosen = myCustomers.find((c) => c.id === e.target.value);
-                    if (chosen) {
-                      setPhone(chosen.phone);
-                      setNetwork(chosen.preferredNetwork);
-                    }
-                  }}
-                >
-                  <option value="">Select from customer directory...</option>
-                  {myCustomers.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.fullName} — {c.phone} ({c.preferredNetwork})
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            )}
+        </Card>
+      ) : (
+        <form onSubmit={handleVend} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <Card className="lg:col-span-8 p-6 space-y-5">
             <div>
-              <FieldLabel htmlFor="res-phone" required>Customer Phone Number</FieldLabel>
-              <Input
-                id="res-phone"
-                value={phone}
+              <FieldLabel required>1. Select Network</FieldLabel>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {(['MTN', 'Airtel', 'Glo', '9mobile'] as NetworkId[]).map((n) => {
+                  const active = network === n;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={loading}
+                      onClick={() => {
+                        setNetwork(n);
+                        const first = catalogSource.find((p) => p.network === n && p.active);
+                        if (first) setPlanId(first.id);
+                      }}
+                      className={cn(
+                        'relative p-3.5 rounded-[14px] border flex items-center gap-2.5 cursor-pointer transition-all disabled:opacity-50',
+                        active
+                          ? 'border-[#0B3CFF] bg-[#EAF0FF]'
+                          : 'border-[#E5EAF2] hover:bg-[#F6F8FF] hover:border-slate-300'
+                      )}
+                    >
+                      {active && (
+                        <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#00C2FF]" aria-hidden="true" />
+                      )}
+                      <NetworkMark network={n} size="sm" />
+                      <span className="font-display font-bold text-sm text-[#111827]">{n}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className={cn('grid grid-cols-1 gap-4', !isLiveSession && 'sm:grid-cols-2')}>
+              <div>
+                <FieldLabel htmlFor="res-phone" required>2. Customer Phone Number</FieldLabel>
+                <Input
+                  id="res-phone"
+                  value={phone}
+                  disabled={loading}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="0803 456 7890"
+                  className="h-12 rounded-[14px] text-[16px] tabular-nums"
+                />
+              </div>
+              {!isLiveSession && (
+                <div>
+                  <FieldLabel htmlFor="res-cust">Pick Saved Sub-Customer (Optional)</FieldLabel>
+                  <Select
+                    id="res-cust"
+                    value=""
+                    disabled={loading}
+                    onChange={(e) => {
+                      const chosen = myCustomers.find((c) => c.id === e.target.value);
+                      if (chosen) {
+                        setPhone(chosen.phone);
+                        setNetwork(chosen.preferredNetwork);
+                      }
+                    }}
+                  >
+                    <option value="">Select from customer directory...</option>
+                    {myCustomers.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.fullName} — {c.phone} ({c.preferredNetwork})
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <FieldLabel htmlFor="res-plan" required>3. Select Wholesale Plan</FieldLabel>
+              <Select
+                id="res-plan"
                 disabled={loading}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="0803 456 7890"
-                className="tabular-nums"
-              />
+                value={selectedPlan?.id || ''}
+                onChange={(e) => setPlanId(e.target.value)}
+              >
+                {networkPlans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.validityLabel}) — Wholesale {formatNaira(p.resellerPrices[tier])} · Retail {formatNaira(p.customerPrice)}
+                  </option>
+                ))}
+              </Select>
             </div>
-          </div>
 
-          <div>
-            <FieldLabel htmlFor="res-plan" required>Select Wholesale Plan</FieldLabel>
-            <Select
-              id="res-plan"
-              disabled={loading}
-              value={selectedPlan?.id || ''}
-              onChange={(e) => setPlanId(e.target.value)}
-            >
-              {networkPlans.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.validityLabel}) — Wholesale {formatNaira(p.resellerPrices[tier])} · Retail {formatNaira(p.customerPrice)}
-                </option>
-              ))}
-            </Select>
-          </div>
+            {isLiveSession && !currentUser?.transactionPinSet ? (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-medium text-amber-900 flex flex-wrap items-center justify-between gap-3">
+                <span>You must set a 4-digit Transaction PIN in Settings before dispatching orders.</span>
+                <Link to="/reseller/settings" className="font-bold underline whitespace-nowrap">
+                  Set 4-Digit PIN
+                </Link>
+              </div>
+            ) : null}
 
-          {isLiveSession && !currentUser?.transactionPinSet ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-medium text-amber-900 flex flex-wrap items-center justify-between gap-3">
-              <span>You must set a 4-digit Transaction PIN in Settings before dispatching orders.</span>
-              <Link to="/reseller/settings" className="font-bold underline whitespace-nowrap">
-                Set 4-Digit PIN
-              </Link>
+            {/* Mobile Sticky Bottom Bar */}
+            <div className="lg:hidden sticky bottom-16 z-20 -mx-6 -mb-6 px-4 py-3 bg-white/95 backdrop-blur-xs border-t border-[#E5E7EB] rounded-b-[20px] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[12px] text-[#6B7280] truncate">
+                  {selectedPlan ? `${network} · ${selectedPlan.name}` : 'No plan selected'}
+                </p>
+                <p className="text-[18px] font-bold tabular-nums text-[#071633]">
+                  {formatNaira(wholesalePrice)}
+                </p>
+              </div>
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                className="shrink-0 min-w-[148px] h-12 rounded-[14px]"
+                isLoading={loading}
+                disabled={isLiveSession && (!sandboxAvailable || !selectedPlan)}
+              >
+                {isLiveSession ? 'Dispatch Order' : 'Dispatch (Demo)'}
+              </Button>
             </div>
-          ) : null}
+          </Card>
 
-          {selectedPlan && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-[16px] bg-[#F6F8FF]  border border-[#E5EAF2] text-sm">
-              <div>
-                <p className="text-xs text-[#64748B]">Your Wholesale Cost</p>
-                <p className="tabular-nums font-bold text-[#111827] mt-1">{formatNaira(wholesalePrice)}</p>
-              </div>
-              <div>
-                <p className="text-xs text-[#64748B]">Suggested Retail</p>
-                <p className="tabular-nums font-semibold text-[#172033] mt-1">{formatNaira(retailPrice)}</p>
-              </div>
-              <div>
-                <p className="text-xs text-[#64748B]">Estimated Margin</p>
-                <p className="tabular-nums font-bold text-[#16A34A] mt-1">+{formatNaira(estMargin)}</p>
-              </div>
+          {/* Desktop 1/3 Sticky Review Summary */}
+          <Card className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+              <h2 className="font-sans text-[16px] font-semibold text-[#0A1633]">Order Summary</h2>
+              <NetworkMark network={network} size="sm" />
             </div>
-          )}
 
-          <div className="flex justify-end">
+            <div className="space-y-2.5 text-[14px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Network</span>
+                <span className="font-semibold text-[#0A1633]">{network}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Customer Phone</span>
+                <span className="font-semibold tabular-nums text-[#0A1633]">{phone.trim() || 'Not entered'}</span>
+              </div>
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[#64748B] shrink-0">Plan</span>
+                <span className="font-semibold text-[#0A1633] text-right">{selectedPlan?.name || '—'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Wholesale Cost</span>
+                <span className="font-semibold tabular-nums text-[#0A1633]">{formatNaira(wholesalePrice)}</span>
+              </div>
+              {estMargin > 0 && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#64748B]">Est. Profit Margin</span>
+                  <span className="font-semibold tabular-nums text-[#16A34A]">+{formatNaira(estMargin)}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="border-t border-[#E5E7EB] pt-3 flex items-center justify-between">
+              <span className="text-[13px] font-medium text-[#64748B]">Total Payable</span>
+              <span className="text-[22px] font-bold tabular-nums text-[#071633]">{formatNaira(wholesalePrice)}</span>
+            </div>
+
             <Button
               type="submit"
               variant="primary"
               size="lg"
+              className="w-full h-12 rounded-[14px]"
               isLoading={loading}
               disabled={isLiveSession && (!sandboxAvailable || !selectedPlan)}
             >
               {isLiveSession ? 'Dispatch Wholesale Order' : 'Dispatch Wholesale Order (Demo)'}
             </Button>
-          </div>
+          </Card>
         </form>
-        )}
-      </Card>
+      )}
 
       <PinAuthorizeModal
         open={pinModalOpen}
@@ -1199,26 +1266,22 @@ export function ResellerCommissionsPage() {
           Track your referral commission earnings and payouts.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <StatCard
-            label="Total Commissions Earned"
-            value={liveLoading && !liveOverview ? 'Loading...' : formatNaira(liveCommission)}
-          />
-          <StatCard
-            label="Self-Service Commission Payout"
-            value={<span className="text-[#16A34A]">₦0.00</span>}
-          />
-          <StatCard
-            label="Commission Rate"
-            value={
-              <span className="text-[#059669]">
-                {liveOverview && typeof liveOverview.commission_percent === 'number'
-                  ? `${liveOverview.commission_percent}%`
-                  : '—'}
-              </span>
-            }
-          />
-        </div>
+        {(liveCommission > 0 || (liveOverview && typeof liveOverview.commission_percent === 'number')) && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {liveCommission > 0 && (
+              <StatCard
+                label="Total Commissions Earned"
+                value={liveLoading && !liveOverview ? 'Loading...' : formatNaira(liveCommission)}
+              />
+            )}
+            {liveOverview && typeof liveOverview.commission_percent === 'number' && (
+              <StatCard
+                label="Commission Rate"
+                value={<span className="text-[#0B3CFF]">{liveOverview.commission_percent}%</span>}
+              />
+            )}
+          </div>
+        )}
 
         <Card className="overflow-hidden">
           {liveLoading && !liveOverview ? (
@@ -1230,30 +1293,45 @@ export function ResellerCommissionsPage() {
               description="Referral commissions will appear here once referred accounts transact."
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-xs font-semibold text-[#64748B]">
-                    <th className="py-3 px-4">Referred Account</th>
-                    <th className="py-3 px-4">Joined</th>
-                    <th className="py-3 px-4">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E5EAF2]/80">
-                  {liveReferrals.map((r) => (
-                    <tr key={r.id} className="hover:bg-[#F6F8FF]/70 transition-colors">
-                      <td className="py-3 px-4 font-semibold text-[#111827]">{r.full_name}</td>
-                      <td className="py-3 px-4 tabular-nums text-xs text-[#64748B]">
+            <>
+              <div className="md:hidden divide-y divide-[#E5EAF2]/80">
+                {liveReferrals.map((r) => (
+                  <div key={r.id} className="p-4 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-sans text-[15px] font-semibold text-[#0A1633] truncate">{r.full_name}</p>
+                      <p className="text-[12px] tabular-nums text-[#64748B] mt-0.5">
                         {r.created_at ? formatDateTime(r.created_at) : '—'}
-                      </td>
-                      <td className="py-3 px-4">
-                        <Badge status={r.status} />
-                      </td>
+                      </p>
+                    </div>
+                    <Badge status={r.status} />
+                  </div>
+                ))}
+              </div>
+              <div className="hidden md:block overflow-x-auto max-h-[540px]">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
+                    <tr className="border-b border-[#E5EAF2] text-xs font-semibold text-[#64748B]">
+                      <th className="py-3 px-4">Referred Account</th>
+                      <th className="py-3 px-4">Joined</th>
+                      <th className="py-3 px-4">Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-[#E5EAF2]/80">
+                    {liveReferrals.map((r) => (
+                      <tr key={r.id} className="hover:bg-[#F6F8FF]/70 transition-colors">
+                        <td className="py-3 px-4 font-semibold text-[#111827]">{r.full_name}</td>
+                        <td className="py-3 px-4 tabular-nums text-xs text-[#64748B]">
+                          {r.created_at ? formatDateTime(r.created_at) : '—'}
+                        </td>
+                        <td className="py-3 px-4">
+                          <Badge status={r.status} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </Card>
       </div>
@@ -1292,7 +1370,7 @@ export function ResellerCommissionsPage() {
         />
         <StatCard
           label="Commission Rate"
-          value={<span className="text-[#059669]">{state.settings.referralCommissionPercent}%</span>}
+          value={<span className="text-[#0B3CFF]">{state.settings.referralCommissionPercent}%</span>}
         />
       </div>
 
@@ -1376,8 +1454,8 @@ export function ResellerPricingPage() {
               className={cn(
                 'px-3 py-1.5 text-xs font-semibold rounded-[8px] cursor-pointer transition-colors',
                 netFilter === n
-                  ? 'bg-[#059669] text-white'
-                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F8F7]'
+                  ? 'bg-[#0B3CFF] text-white'
+                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F8FF]'
               )}
             >
               {n === 'ALL' ? 'All' : n}
@@ -1392,10 +1470,36 @@ export function ResellerPricingPage() {
         ) : plans.length === 0 ? (
           <EmptyState title="No Plans Available" description="No active data plans match this network filter." />
         ) : (
-        <div className="overflow-x-auto">
+        <>
+        <div className="md:hidden divide-y divide-[#E5EAF2]/80">
+          {plans.map((p) => {
+            const margin = p.customerPrice - p.resellerPrices[activeTier];
+            return (
+              <div key={p.id} className="p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-sans text-[15px] font-semibold text-[#0A1633] truncate">{p.name}</p>
+                  <p className="text-[12px] text-[#64748B] mt-0.5">
+                    {p.category} · {p.validityLabel} · Retail {formatNaira(p.customerPrice)}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="tabular-nums text-[15px] font-bold text-[#0B3CFF]">
+                    {formatNaira(p.resellerPrices[activeTier])}
+                  </p>
+                  {margin > 0 && (
+                    <p className="tabular-nums text-[12px] font-semibold text-[#16A34A]">
+                      +{formatNaira(margin)}
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="hidden md:block overflow-x-auto max-h-[600px]">
           <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+            <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
+              <tr className="border-b border-[#E5EAF2] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
                 <th className="py-2.5 px-3">Plan</th>
                 <th className="py-2.5 px-3 text-right">Retail</th>
                 {isLiveSession ? (
@@ -1420,30 +1524,30 @@ export function ResellerPricingPage() {
                       <p className="font-semibold text-[#111827]">{p.name}</p>
                       <p className="text-xs text-[#64748B]">{p.category} · {p.validityLabel}</p>
                     </td>
-                    <td className="py-3 px-4 text-right tabular-nums tabular-nums text-[#64748B]">
+                    <td className="py-3 px-4 text-right tabular-nums text-[#64748B]">
                       {formatNaira(p.customerPrice)}
                     </td>
                     {isLiveSession ? (
-                      <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#059669]">
+                      <td className="py-3 px-4 text-right tabular-nums font-semibold text-[#0B3CFF]">
                         {formatNaira(p.resellerPrices[activeTier])}
                       </td>
                     ) : (
                       <>
-                        <td className="py-3 px-4 text-right tabular-nums tabular-nums text-[#172033]">
+                        <td className="py-3 px-4 text-right tabular-nums text-[#172033]">
                           {formatNaira(p.resellerPrices.Standard)}
                         </td>
-                        <td className="py-3 px-4 text-right tabular-nums tabular-nums text-[#172033]">
+                        <td className="py-3 px-4 text-right tabular-nums text-[#172033]">
                           {formatNaira(p.resellerPrices.Agent)}
                         </td>
-                        <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#059669]">
+                        <td className="py-3 px-4 text-right tabular-nums font-semibold text-[#0B3CFF]">
                           {formatNaira(p.resellerPrices['Premium Agent'])}
                         </td>
-                        <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#111827]">
+                        <td className="py-3 px-4 text-right tabular-nums font-semibold text-[#111827]">
                           {formatNaira(p.resellerPrices.Enterprise)}
                         </td>
                       </>
                     )}
-                    <td className="py-3 px-4 text-right tabular-nums tabular-nums font-bold text-[#16A34A]">
+                    <td className="py-3 px-4 text-right tabular-nums font-bold text-[#16A34A]">
                       +{formatNaira(margin)}
                     </td>
                   </tr>
@@ -1452,6 +1556,7 @@ export function ResellerPricingPage() {
             </tbody>
           </table>
         </div>
+        </>
         )}
       </Card>
     </div>
@@ -1501,7 +1606,7 @@ export function ResellerApiDocsPage() {
 
       <Card className="p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <Code2 className="h-5 w-5 text-[#059669]" />
+          <Code2 className="h-5 w-5 text-[#0B3CFF]" />
           <h3 className="font-display text-base font-bold text-[#111827]">Core Endpoints (Planned v1)</h3>
         </div>
         <div className="divide-y divide-[#E5EAF2] text-sm tabular-nums">
@@ -1514,7 +1619,7 @@ export function ResellerApiDocsPage() {
           ].map(([method, path, desc]) => (
             <div key={path} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <span className={cn('text-xs font-bold', method === 'POST' ? 'text-[#059669]' : 'text-[#16A34A]')}>
+                <span className={cn('text-xs font-bold', method === 'POST' ? 'text-[#0B3CFF]' : 'text-[#16A34A]')}>
                   {method}
                 </span>
                 <span className="text-[#111827]">{path}</span>
@@ -1532,7 +1637,7 @@ export function ResellerApiDocsPage() {
             <button
               type="button"
               onClick={() => copySnippet(samplePayload, 'Request JSON')}
-              className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1 cursor-pointer hover:underline"
+              className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1 cursor-pointer hover:underline"
             >
               <Copy className="h-3.5 w-3.5" /> Copy
             </button>
@@ -1548,12 +1653,12 @@ export function ResellerApiDocsPage() {
             <button
               type="button"
               onClick={() => copySnippet(sampleResponse, 'Response JSON')}
-              className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1 cursor-pointer hover:underline"
+              className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1 cursor-pointer hover:underline"
             >
               <Copy className="h-3.5 w-3.5" /> Copy
             </button>
           </div>
-          <pre className="p-4 rounded-[12px] bg-[#0C1F1A] text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
+          <pre className="p-4 rounded-[12px] bg-[#071633] text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
             {sampleResponse}
           </pre>
         </Card>

@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   avatarInner: {
     flex: 1,
     borderRadius: 38,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#EAF0FF',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',

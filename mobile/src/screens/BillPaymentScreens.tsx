@@ -690,6 +690,30 @@ export function BuyElectricityScreen() {
           />
         ) : null}
 
+        <View style={styles.receiptCard}>
+          <Text style={styles.receiptTitle}>Order Summary</Text>
+          <View style={styles.receiptRow}>
+            <Text style={styles.receiptKey}>DisCo</Text>
+            <Text style={styles.receiptVal}>
+              {isLiveSession
+                ? selectedLiveProvider?.short_name || selectedLiveProvider?.name || liveDiscoCode || '—'
+                : selectedDisco.shortCode}
+            </Text>
+          </View>
+          <View style={styles.receiptRow}>
+            <Text style={styles.receiptKey}>Meter ({meterType})</Text>
+            <Text style={styles.receiptValMono}>{meterNumber.trim() || 'Not entered'}</Text>
+          </View>
+          <View style={[styles.receiptRow, styles.receiptRowLast]}>
+            <Text style={styles.receiptKey}>Amount</Text>
+            <Text style={styles.receiptValMono}>
+              {Number.isFinite(parsedAmount) && parsedAmount > 0
+                ? formatKobo(Math.round(parsedAmount * 100))
+                : '₦0.00'}
+            </Text>
+          </View>
+        </View>
+
         <Pressable
           style={[
             styles.primaryBtn,
@@ -1325,6 +1349,36 @@ export function BuyCableTvScreen() {
           />
         ) : null}
 
+        <View style={styles.receiptCard}>
+          <Text style={styles.receiptTitle}>Order Summary</Text>
+          <View style={styles.receiptRow}>
+            <Text style={styles.receiptKey}>Provider</Text>
+            <Text style={styles.receiptVal}>
+              {isLiveSession ? liveProviderCode || '—' : provider}
+            </Text>
+          </View>
+          <View style={styles.receiptRow}>
+            <Text style={styles.receiptKey}>Smartcard / IUC</Text>
+            <Text style={styles.receiptValMono}>{smartcardNumber.trim() || 'Not entered'}</Text>
+          </View>
+          <View style={[styles.receiptRow, styles.receiptRowLast]}>
+            <Text style={styles.receiptKey}>Total</Text>
+            <Text style={styles.receiptValMono}>
+              {(() => {
+                if (isLiveSession) {
+                  const pkg =
+                    filteredLivePackages.find((p) => p.code === livePackageCode) ??
+                    filteredLivePackages[0];
+                  return pkg ? formatKobo(pkg.total_price_kobo) : '₦0.00';
+                }
+                const demoPlan =
+                  providerPlans.find((p) => p.id === selectedPlanId) ?? providerPlans[0];
+                return demoPlan ? formatKobo(demoPlan.priceKobo) : '₦0.00';
+              })()}
+            </Text>
+          </View>
+        </View>
+
         <Pressable
           style={[
             styles.primaryBtn,
@@ -1768,6 +1822,29 @@ export function BuyEducationPinScreen() {
               disabled={submitting || isLoading}
               onGoToSecurity={() => navigation.navigate('SecuritySettings')}
             />
+
+            {selectedProduct ? (
+              <View style={styles.receiptCard}>
+                <Text style={styles.receiptTitle}>Order Summary</Text>
+                <View style={styles.receiptRow}>
+                  <Text style={styles.receiptKey}>Product</Text>
+                  <Text style={styles.receiptVal}>{selectedProduct.name}</Text>
+                </View>
+                <View style={styles.receiptRow}>
+                  <Text style={styles.receiptKey}>Quantity</Text>
+                  <Text style={styles.receiptValMono}>{Number.parseInt(quantity, 10) || 1}</Text>
+                </View>
+                <View style={[styles.receiptRow, styles.receiptRowLast]}>
+                  <Text style={styles.receiptKey}>Total</Text>
+                  <Text style={styles.receiptValMono}>
+                    {formatKobo(
+                      selectedProduct.price_kobo * (Number.parseInt(quantity, 10) || 1) +
+                        selectedProduct.fee_kobo
+                    )}
+                  </Text>
+                </View>
+              </View>
+            ) : null}
 
             <Pressable
               style={[

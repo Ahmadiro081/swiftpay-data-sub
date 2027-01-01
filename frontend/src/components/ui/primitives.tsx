@@ -10,20 +10,20 @@ import {
 import { cn } from '../../utils/cn';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2474E8] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.99]',
+  'inline-flex items-center justify-center gap-2 rounded-[14px] font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3CFF] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.99]',
   {
     variants: {
       variant: {
         primary:
-          'bg-[#2474E8] text-white hover:bg-[#1B5FD1] shadow-[0_4px_14px_rgba(36,116,232,0.24)]',
+          'bg-[#0B3CFF] text-white hover:bg-[#0930CC]',
         violet:
-          'bg-[#101D35] text-white hover:bg-[#1A2B4C] shadow-[0_4px_14px_rgba(16,29,53,0.18)]',
-        navy: 'bg-[#101D35] text-white hover:bg-[#1A2B4C] shadow-[0_4px_14px_rgba(16,29,53,0.18)]',
-        secondary: 'bg-white text-[#101D35] border border-[#E2E8F0] hover:bg-[#F7F8F7] hover:border-slate-300',
-        soft: 'bg-[#EAF2FF] text-[#2474E8] hover:bg-[#DCEAFE]',
-        ghost: 'text-[#101D35] hover:bg-[#F1F5F9]',
+          'bg-[#071633] text-white hover:bg-[#282361]',
+        navy: 'bg-[#071633] text-white hover:bg-[#282361]',
+        secondary: 'bg-white text-[#071633] border border-[#E5E7EB] hover:bg-[#F6F8FF] hover:border-[#D1D5DB]',
+        soft: 'bg-[#EAF0FF] text-[#0B3CFF] hover:bg-[#DCE6FF]',
+        ghost: 'text-[#071633] hover:bg-[#EAF0FF]',
         danger: 'bg-[#DC2626] text-white hover:bg-red-700',
-        success: 'bg-[#0E7490] text-white hover:bg-[#155E75]',
+        success: 'bg-[#16A34A] text-white hover:bg-[#15803D]',
       },
       size: {
         sm: 'h-8 px-3 text-xs',
@@ -128,7 +128,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'w-full h-10 rounded-xl border bg-white px-3 text-sm text-[#101D35] placeholder:text-[#64748B]/70 transition-colors focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-[#059669]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
+      'w-full h-10 rounded-xl border bg-white px-3 text-[16px] font-normal text-[#101D35] placeholder:text-[#64748B]/70 transition-colors focus:border-[#0B3CFF] focus:outline-none focus:ring-2 focus:ring-[#0B3CFF]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
       error ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-red-100' : 'border-[#E5EAF2]',
       className
     )}
@@ -144,7 +144,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      'w-full h-10 rounded-xl border bg-white px-3 text-sm text-[#101D35] transition-colors focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-[#059669]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
+      'w-full h-10 rounded-xl border bg-white px-3 text-[16px] font-normal text-[#101D35] transition-colors focus:border-[#0B3CFF] focus:outline-none focus:ring-2 focus:ring-[#0B3CFF]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
       error ? 'border-[#DC2626]' : 'border-[#E5EAF2]',
       className
     )}
@@ -162,7 +162,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'w-full rounded-xl border bg-white p-3.5 text-sm text-[#101D35] placeholder:text-[#64748B]/70 transition-colors focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-[#059669]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
+      'w-full rounded-xl border bg-white p-3.5 text-[16px] font-normal text-[#101D35] placeholder:text-[#64748B]/70 transition-colors focus:border-[#0B3CFF] focus:outline-none focus:ring-2 focus:ring-[#0B3CFF]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
       error ? 'border-[#DC2626]' : 'border-[#E5EAF2]',
       className
     )}
@@ -213,7 +213,7 @@ export function SurfaceCard({
   return (
     <div
       className={cn(
-        'bg-white min-w-0 rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(16,29,53,0.03),0_8px_24px_rgba(16,29,53,0.035)]',
+        'bg-white min-w-0 rounded-[20px] border border-[#E5E7EB]',
         className
       )}
     >
@@ -239,7 +239,7 @@ export function PageHeader({
         {eyebrow && (
           <p className="text-[11px] font-semibold text-[#7027D9] mb-0.5">{eyebrow}</p>
         )}
-        <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#101D35] tracking-tight text-balance-heading">
+        <h2 className="font-display text-[22px] leading-[1.2] font-semibold text-[#101D35] tracking-tight text-balance-heading">
           {title}
         </h2>
         {description && (
@@ -269,24 +269,24 @@ export function StatCard({
   valueClassName?: string;
 }) {
   const toneClasses: Record<typeof iconTone, string> = {
-    blue: 'bg-[#EAF2FF] text-[#059669]',
-    violet: 'bg-[#F1EDFF] text-[#7027D9]',
-    teal: 'bg-[#F0FDFA] text-[#0F766E]',
+    blue: 'bg-[#EAF0FF] text-[#0B3CFF]',
+    violet: 'bg-[#EAF0FF] text-[#0B3CFF]',
+    teal: 'bg-[#EAF0FF] text-[#0B3CFF]',
     green: 'bg-[#DCFCE7] text-[#16A34A]',
     orange: 'bg-[#FFEDD5] text-[#EA580C]',
-    navy: 'bg-[#101D35] text-white',
-    amber: 'bg-[#FFF9EB] text-[#B45309]',
-    danger: 'bg-red-50 text-[#DC2626]',
+    navy: 'bg-[#071633] text-white',
+    amber: 'bg-[#FEF3C7] text-[#B45309]',
+    danger: 'bg-[#FEE2E2] text-[#DC2626]',
   };
 
   return (
-    <SurfaceCard className="p-3.5 sm:p-4 flex flex-col justify-between transition-shadow hover:shadow-[0_10px_24px_rgba(37,99,235,0.06)]">
+    <SurfaceCard className="p-4 flex flex-col justify-between">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-semibold text-[#64748B]">{label}</p>
+        <p className="text-[12px] font-medium text-[#6B7280]">{label}</p>
         {icon && (
           <span
             className={cn(
-              'h-8 w-8 rounded-lg flex items-center justify-center shrink-0',
+              'h-8 w-8 rounded-full flex items-center justify-center shrink-0',
               toneClasses[iconTone]
             )}
           >
@@ -294,10 +294,10 @@ export function StatCard({
           </span>
         )}
       </div>
-      <div className={cn('mt-2 font-display text-xl sm:text-2xl font-extrabold text-[#101D35] tabular-nums tracking-tight truncate', valueClassName)}>
+      <div className={cn('mt-2 font-sans text-[22px] font-bold text-[#071633] tabular-nums tracking-tight truncate', valueClassName)}>
         {value}
       </div>
-      {sublabel && <div className="mt-1 text-xs text-[#64748B]">{sublabel}</div>}
+      {sublabel && <div className="mt-1 text-[12px] text-[#6B7280]">{sublabel}</div>}
     </SurfaceCard>
   );
 }
@@ -312,11 +312,10 @@ export function GradientHeroCard({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#06204E] via-[#041536] to-[#092E6D] text-white p-6 border border-[#123368] shadow-[0_14px_34px_rgba(4,21,54,0.34)]',
+        'relative overflow-hidden rounded-[20px] bg-[#071633] text-white p-6 border border-[#12295E]',
         className
       )}
     >
-      <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-[#2474E8]/25 blur-2xl" />
       <div className="relative z-10 h-full flex flex-col justify-between">{children}</div>
     </div>
   );
@@ -517,7 +516,7 @@ export function ConfirmDialog({
   const accent = isDanger ? '#DC2626' : '#2474E8';
   const softBg = isDanger ? '#FEE2E2' : '#EAF2FF';
   const borderColor = isDanger ? '#FECACA' : '#BFDBFE';
-  const badgeText = isDanger ? '#B91C1C' : '#047857';
+  const badgeText = isDanger ? '#B91C1C' : '#0930CC';
 
   return (
     <div
@@ -555,7 +554,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onClose}
-            className="h-7 w-7 rounded-lg flex items-center justify-center text-[#64748B] hover:bg-[#F7F8F7] hover:text-[#101D35] cursor-pointer"
+            className="h-7 w-7 rounded-lg flex items-center justify-center text-[#64748B] hover:bg-[#F6F8FF] hover:text-[#101D35] cursor-pointer"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />

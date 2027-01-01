@@ -767,8 +767,8 @@ export function PayBillsPage() {
               className={cn(
                 'flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-[8px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap min-w-0',
                 activeTab === tab.id
-                  ? 'bg-[#059669] text-white'
-                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F8F7]'
+                  ? 'bg-[#0B3CFF] text-white'
+                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F8FF]'
               )}
             >
               <Icon className="h-4 w-4 shrink-0" strokeWidth={DS_ICON_STROKE} />
@@ -802,16 +802,18 @@ export function PayBillsPage() {
 
       {/* ELECTRICITY FORM */}
       {activeTab === 'electricity' && (
-        <Card>
-          {isLiveSession && catalogLoading && liveElecProviders.length === 0 ? (
-            <div className="py-8 text-center text-sm text-[#64748B]">Loading electricity providers...</div>
-          ) : isLiveSession && liveElecProviders.length === 0 ? (
+        isLiveSession && catalogLoading && liveElecProviders.length === 0 ? (
+          <Card><div className="py-8 text-center text-sm text-[#64748B]">Loading electricity providers...</div></Card>
+        ) : isLiveSession && liveElecProviders.length === 0 ? (
+          <Card>
             <EmptyState
               title="No Electricity Providers Available"
               description="Electricity DisCos are currently unavailable from the backend catalog."
             />
-          ) : (
-          <form onSubmit={handlePayElectricity} className="space-y-5">
+          </Card>
+        ) : (
+        <form onSubmit={handlePayElectricity} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <Card className="lg:col-span-8 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <FieldLabel htmlFor="bill-disco" required>Electricity Distribution Company</FieldLabel>
@@ -873,26 +875,18 @@ export function PayBillsPage() {
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-              <div>
-                <FieldLabel htmlFor="bill-amt" required>Amount (NGN, min ₦1,000)</FieldLabel>
-                <Input
-                  id="bill-amt"
-                  type="number"
-                  min={1000}
-                  max={250000}
-                  disabled={processing}
-                  value={elecAmount}
-                  onChange={(e) => setElecAmount(Number(e.target.value))}
-                  className="tabular-nums"
-                />
-              </div>
-              <div className="text-xs text-[#6B7280] pb-3">
-                Service Fee: <span className="tabular-nums font-semibold text-[#111827]">{formatNaira(elecFeeDisplay)}</span> · Total:{' '}
-                <span className="tabular-nums font-bold text-[#059669]">
-                  {formatNaira(elecTotal)}
-                </span>
-              </div>
+            <div>
+              <FieldLabel htmlFor="bill-amt" required>Amount (NGN, min ₦1,000)</FieldLabel>
+              <Input
+                id="bill-amt"
+                type="number"
+                min={1000}
+                max={250000}
+                disabled={processing}
+                value={elecAmount}
+                onChange={(e) => setElecAmount(Number(e.target.value))}
+                className="tabular-nums"
+              />
             </div>
 
             {walletBalance < elecTotal && (
@@ -910,78 +904,147 @@ export function PayBillsPage() {
               </div>
             ) : null}
 
-            <div className="flex justify-end">
+            <div className="lg:hidden sticky bottom-16 z-20 -mx-4 -mb-4 px-4 py-3 bg-white/95 backdrop-blur-xs border-t border-[#E5E7EB] rounded-b-[20px] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[12px] text-[#6B7280] truncate">{meterType} Electricity</p>
+                <p className="text-[18px] font-bold tabular-nums text-[#071633]">{formatNaira(elecTotal)}</p>
+              </div>
               <Button
                 type="submit"
                 variant="primary"
                 size="lg"
+                className="shrink-0 min-w-[148px] h-12 rounded-[14px]"
                 isLoading={processing}
                 disabled={walletBalance < elecTotal || (isLiveSession && !currentUser?.transactionPinSet)}
               >
-                {isLiveSession ? 'Pay Electricity Bill' : 'Pay Electricity Bill (Demo)'}
+                {isLiveSession ? 'Pay Bill' : 'Pay (Demo)'}
               </Button>
             </div>
-          </form>
-          )}
-        </Card>
+          </Card>
+
+          <Card className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+            <h2 className="font-sans text-[16px] font-semibold text-[#0A1633] border-b border-[#E5E7EB] pb-3">
+              Order Summary
+            </h2>
+            <div className="space-y-2.5 text-[14px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Provider</span>
+                <span className="font-semibold text-[#0A1633] text-right">
+                  {isLiveSession
+                    ? activeLiveElec?.short_name || activeLiveElec?.name || liveDiscoCode || '—'
+                    : ELECTRICITY_DISCOS.find((d) => d.id === discoId)?.name || '—'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Meter Type</span>
+                <span className="font-semibold text-[#0A1633]">{meterType}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Meter Number</span>
+                <span className="font-semibold tabular-nums text-[#0A1633]">{meterNumber || 'Not entered'}</span>
+              </div>
+              {verifiedMeterName && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#64748B]">Customer</span>
+                  <span className="font-semibold text-[#16A34A] text-right">{verifiedMeterName}</span>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Amount</span>
+                <span className="font-semibold tabular-nums text-[#0A1633]">{formatNaira(Number.isFinite(elecAmount) ? elecAmount : 0)}</span>
+              </div>
+              {elecFeeDisplay > 0 && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#64748B]">Service Fee</span>
+                  <span className="font-semibold tabular-nums text-[#0A1633]">{formatNaira(elecFeeDisplay)}</span>
+                </div>
+              )}
+            </div>
+            <div className="border-t border-[#E5E7EB] pt-3 flex items-center justify-between">
+              <span className="text-[13px] font-medium text-[#64748B]">Total Payable</span>
+              <span className="text-[22px] font-bold tabular-nums text-[#071633]">{formatNaira(elecTotal)}</span>
+            </div>
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              className="w-full h-12 rounded-[14px]"
+              isLoading={processing}
+              disabled={walletBalance < elecTotal || (isLiveSession && !currentUser?.transactionPinSet)}
+            >
+              {isLiveSession ? 'Pay Electricity Bill' : 'Pay Electricity Bill (Demo)'}
+            </Button>
+          </Card>
+        </form>
+        )
       )}
 
       {/* CABLE TV FORM */}
       {activeTab === 'cable' && (
-        <Card>
-          {isLiveSession && catalogLoading && liveCableProviders.length === 0 ? (
-            <div className="py-8 text-center text-sm text-[#64748B]">Loading Cable TV bouquets...</div>
-          ) : isLiveSession && liveCableProviders.length === 0 ? (
+        isLiveSession && catalogLoading && liveCableProviders.length === 0 ? (
+          <Card><div className="py-8 text-center text-sm text-[#64748B]">Loading Cable TV bouquets...</div></Card>
+        ) : isLiveSession && liveCableProviders.length === 0 ? (
+          <Card>
             <EmptyState
               title="No Cable TV Providers Available"
               description="Cable TV providers and bouquets are currently unavailable from the backend catalog."
             />
-          ) : (
-          <form onSubmit={handlePayCable} className="space-y-5">
+          </Card>
+        ) : (
+        <form onSubmit={handlePayCable} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <Card className="lg:col-span-8 space-y-5">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {isLiveSession
-                ? liveCableProviders.map((prov) => (
-                    <button
-                      key={prov.id}
-                      type="button"
-                      disabled={processing}
-                      onClick={() => {
-                        setLiveCableProviderCode(prov.code);
-                        const firstPkg = liveCablePackages.find((p) => p.provider_code === prov.code);
-                        if (firstPkg) setLiveCablePkgCode(firstPkg.code);
-                        setVerifiedCableName(null);
-                      }}
-                      className={cn(
-                        'py-3 px-2 sm:px-4 rounded-[12px] border text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
-                        liveCableProviderCode === prov.code
-                          ? 'border-[#059669] bg-[#ECFDF5] text-[#059669]'
-                          : 'border-[#E5E7EB] text-[#111827] hover:bg-[#F7F8F7]'
-                      )}
-                    >
-                      {prov.short_name || prov.name}
-                    </button>
-                  ))
-                : (['DStv', 'GOtv', 'Startimes'] as const).map((prov) => (
-                    <button
-                      key={prov}
-                      type="button"
-                      disabled={processing}
-                      onClick={() => {
-                        setCableProvider(prov);
-                        const first = CABLE_TV_PLANS.find((p) => p.provider === prov);
-                        if (first) setCablePlanId(first.id);
-                        setVerifiedCableName(null);
-                      }}
-                      className={cn(
-                        'py-3 px-2 sm:px-4 rounded-[12px] border text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
-                        cableProvider === prov
-                          ? 'border-[#059669] bg-[#ECFDF5] text-[#059669]'
-                          : 'border-[#E5E7EB] text-[#111827] hover:bg-[#F7F8F7]'
-                      )}
-                    >
-                      {prov}
-                    </button>
-                  ))}
+                ? liveCableProviders.map((prov) => {
+                    const active = liveCableProviderCode === prov.code;
+                    return (
+                      <button
+                        key={prov.id}
+                        type="button"
+                        disabled={processing}
+                        onClick={() => {
+                          setLiveCableProviderCode(prov.code);
+                          const firstPkg = liveCablePackages.find((p) => p.provider_code === prov.code);
+                          if (firstPkg) setLiveCablePkgCode(firstPkg.code);
+                          setVerifiedCableName(null);
+                        }}
+                        className={cn(
+                          'relative py-3 px-2 sm:px-4 rounded-[14px] border text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
+                          active
+                            ? 'border-[#0B3CFF] bg-[#EAF0FF] text-[#0B3CFF]'
+                            : 'border-[#E5E7EB] text-[#111827] hover:bg-[#F6F8FF]'
+                        )}
+                      >
+                        {active && <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#00C2FF]" aria-hidden="true" />}
+                        {prov.short_name || prov.name}
+                      </button>
+                    );
+                  })
+                : (['DStv', 'GOtv', 'Startimes'] as const).map((prov) => {
+                    const active = cableProvider === prov;
+                    return (
+                      <button
+                        key={prov}
+                        type="button"
+                        disabled={processing}
+                        onClick={() => {
+                          setCableProvider(prov);
+                          const first = CABLE_TV_PLANS.find((p) => p.provider === prov);
+                          if (first) setCablePlanId(first.id);
+                          setVerifiedCableName(null);
+                        }}
+                        className={cn(
+                          'relative py-3 px-2 sm:px-4 rounded-[14px] border text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
+                          active
+                            ? 'border-[#0B3CFF] bg-[#EAF0FF] text-[#0B3CFF]'
+                            : 'border-[#E5E7EB] text-[#111827] hover:bg-[#F6F8FF]'
+                        )}
+                      >
+                        {active && <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#00C2FF]" aria-hidden="true" />}
+                        {prov}
+                      </button>
+                    );
+                  })}
             </div>
 
             <div>
@@ -1029,10 +1092,6 @@ export function PayBillsPage() {
                   ))}
                 </Select>
               )}
-              <p className="mt-1.5 text-xs text-[#6B7280]">
-                Service Fee: <span className="tabular-nums font-semibold text-[#111827]">{formatNaira(cableFeeDisplay)}</span> · Total:{' '}
-                <span className="tabular-nums font-bold text-[#059669]">{formatNaira(cableTotal)}</span>
-              </p>
             </div>
 
             {walletBalance < cableTotal && (
@@ -1050,80 +1109,141 @@ export function PayBillsPage() {
               </div>
             ) : null}
 
-            <div className="flex justify-end">
+            <div className="lg:hidden sticky bottom-16 z-20 -mx-4 -mb-4 px-4 py-3 bg-white/95 backdrop-blur-xs border-t border-[#E5E7EB] rounded-b-[20px] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[12px] text-[#6B7280] truncate">
+                  {isLiveSession ? selectedLiveCablePkg?.name || 'Cable Bouquet' : selectedCablePlan?.name || 'Cable Bouquet'}
+                </p>
+                <p className="text-[18px] font-bold tabular-nums text-[#071633]">{formatNaira(cableTotal)}</p>
+              </div>
               <Button
                 type="submit"
                 variant="primary"
                 size="lg"
+                className="shrink-0 min-w-[148px] h-12 rounded-[14px]"
                 isLoading={processing}
                 disabled={walletBalance < cableTotal || (isLiveSession && !currentUser?.transactionPinSet)}
               >
-                {isLiveSession
-                  ? `Renew ${liveCableProviderCode || 'Cable'} Bouquet`
-                  : `Renew ${cableProvider} Bouquet (Demo)`}
+                {isLiveSession ? 'Renew Bouquet' : 'Renew (Demo)'}
               </Button>
             </div>
-          </form>
-          )}
-        </Card>
+          </Card>
+
+          <Card className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+            <h2 className="font-sans text-[16px] font-semibold text-[#0A1633] border-b border-[#E5E7EB] pb-3">
+              Order Summary
+            </h2>
+            <div className="space-y-2.5 text-[14px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Provider</span>
+                <span className="font-semibold text-[#0A1633]">
+                  {isLiveSession ? liveCableProviderCode || '—' : cableProvider}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Smartcard / IUC</span>
+                <span className="font-semibold tabular-nums text-[#0A1633]">{smartCard || 'Not entered'}</span>
+              </div>
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[#64748B] shrink-0">Bouquet</span>
+                <span className="font-semibold text-[#0A1633] text-right">
+                  {isLiveSession ? selectedLiveCablePkg?.name || '—' : selectedCablePlan?.name || '—'}
+                </span>
+              </div>
+              {cableFeeDisplay > 0 && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#64748B]">Service Fee</span>
+                  <span className="font-semibold tabular-nums text-[#0A1633]">{formatNaira(cableFeeDisplay)}</span>
+                </div>
+              )}
+            </div>
+            <div className="border-t border-[#E5E7EB] pt-3 flex items-center justify-between">
+              <span className="text-[13px] font-medium text-[#64748B]">Total Payable</span>
+              <span className="text-[22px] font-bold tabular-nums text-[#071633]">{formatNaira(cableTotal)}</span>
+            </div>
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              className="w-full h-12 rounded-[14px]"
+              isLoading={processing}
+              disabled={walletBalance < cableTotal || (isLiveSession && !currentUser?.transactionPinSet)}
+            >
+              {isLiveSession
+                ? `Renew ${liveCableProviderCode || 'Cable'} Bouquet`
+                : `Renew ${cableProvider} Bouquet (Demo)`}
+            </Button>
+          </Card>
+        </form>
+        )
       )}
 
       {/* EDUCATION PINS FORM */}
       {activeTab === 'education' && (
-        <Card>
-          {isLiveSession && catalogLoading && liveEduProducts.length === 0 ? (
-            <div className="py-8 text-center text-sm text-[#64748B]">Loading exam PIN products...</div>
-          ) : isLiveSession && liveEduProducts.length === 0 ? (
+        isLiveSession && catalogLoading && liveEduProducts.length === 0 ? (
+          <Card><div className="py-8 text-center text-sm text-[#64748B]">Loading exam PIN products...</div></Card>
+        ) : isLiveSession && liveEduProducts.length === 0 ? (
+          <Card>
             <EmptyState
               title="No Education PIN Products Available"
               description="Exam PIN products are currently unavailable from the backend catalog."
             />
-          ) : (
-          <form onSubmit={handleBuyEduPin} className="space-y-5">
+          </Card>
+        ) : (
+        <form onSubmit={handleBuyEduPin} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <Card className="lg:col-span-8 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {isLiveSession
-                ? liveEduProducts.map((pin) => (
-                    <button
-                      key={pin.id}
-                      type="button"
-                      disabled={processing}
-                      onClick={() => setLiveEduProductCode(pin.code)}
-                      className={cn(
-                        'p-4 rounded-[12px] border text-left transition-colors cursor-pointer',
-                        selectedLiveEdu?.code === pin.code
-                          ? 'border-[#059669] bg-[#ECFDF5]'
-                          : 'border-[#E5E7EB] hover:bg-[#F7F8F7]'
-                      )}
-                    >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-sans font-bold text-base text-[#111827]">{pin.provider_code}</span>
-                        <span className="tabular-nums font-bold text-[#059669]">{formatNaira(koboToNaira(pin.price_kobo))}</span>
-                      </div>
-                      <p className="text-sm font-semibold text-[#111827] mt-1">{pin.name}</p>
-                      {pin.description && <p className="text-xs text-[#6B7280] mt-1">{pin.description}</p>}
-                    </button>
-                  ))
-                : EDUCATION_PINS.map((pin) => (
-                    <button
-                      key={pin.id}
-                      type="button"
-                      disabled={processing}
-                      onClick={() => setEduId(pin.id)}
-                      className={cn(
-                        'p-4 rounded-[12px] border text-left transition-colors cursor-pointer',
-                        eduId === pin.id
-                          ? 'border-[#059669] bg-[#ECFDF5]'
-                          : 'border-[#E5E7EB] hover:bg-[#F7F8F7]'
-                      )}
-                    >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-sans font-bold text-base text-[#111827]">{pin.provider}</span>
-                        <span className="tabular-nums font-bold text-[#059669]">{formatNaira(pin.price)}</span>
-                      </div>
-                      <p className="text-sm font-semibold text-[#111827] mt-1">{pin.name}</p>
-                      <p className="text-xs text-[#6B7280] mt-1">{pin.description}</p>
-                    </button>
-                  ))}
+                ? liveEduProducts.map((pin) => {
+                    const active = selectedLiveEdu?.code === pin.code;
+                    return (
+                      <button
+                        key={pin.id}
+                        type="button"
+                        disabled={processing}
+                        onClick={() => setLiveEduProductCode(pin.code)}
+                        className={cn(
+                          'relative p-4 rounded-[14px] border text-left transition-colors cursor-pointer',
+                          active
+                            ? 'border-[#0B3CFF] bg-[#EAF0FF]'
+                            : 'border-[#E5E7EB] hover:bg-[#F6F8FF]'
+                        )}
+                      >
+                        {active && <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-[#00C2FF]" aria-hidden="true" />}
+                        <div className="flex items-baseline justify-between gap-2 pr-4">
+                          <span className="font-sans font-bold text-base text-[#111827]">{pin.provider_code}</span>
+                          <span className="tabular-nums font-bold text-[#0B3CFF]">{formatNaira(koboToNaira(pin.price_kobo))}</span>
+                        </div>
+                        <p className="text-sm font-semibold text-[#111827] mt-1">{pin.name}</p>
+                        {pin.description && <p className="text-xs text-[#6B7280] mt-1">{pin.description}</p>}
+                      </button>
+                    );
+                  })
+                : EDUCATION_PINS.map((pin) => {
+                    const active = eduId === pin.id;
+                    return (
+                      <button
+                        key={pin.id}
+                        type="button"
+                        disabled={processing}
+                        onClick={() => setEduId(pin.id)}
+                        className={cn(
+                          'relative p-4 rounded-[14px] border text-left transition-colors cursor-pointer',
+                          active
+                            ? 'border-[#0B3CFF] bg-[#EAF0FF]'
+                            : 'border-[#E5E7EB] hover:bg-[#F6F8FF]'
+                        )}
+                      >
+                        {active && <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-[#00C2FF]" aria-hidden="true" />}
+                        <div className="flex items-baseline justify-between gap-2 pr-4">
+                          <span className="font-sans font-bold text-base text-[#111827]">{pin.provider}</span>
+                          <span className="tabular-nums font-bold text-[#0B3CFF]">{formatNaira(pin.price)}</span>
+                        </div>
+                        <p className="text-sm font-semibold text-[#111827] mt-1">{pin.name}</p>
+                        <p className="text-xs text-[#6B7280] mt-1">{pin.description}</p>
+                      </button>
+                    );
+                  })}
             </div>
 
             {isLiveSession && selectedLiveEdu?.requires_profile_code && (
@@ -1140,20 +1260,15 @@ export function PayBillsPage() {
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="max-w-xs w-full">
-                <FieldLabel htmlFor="edu-qty">Quantity</FieldLabel>
-                <Select id="edu-qty" disabled={processing} value={String(eduQty)} onChange={(e) => setEduQty(Number(e.target.value))}>
-                  {[1, 2, 3, 5, 10].map((q) => (
-                    <option key={q} value={q}>
-                      {q} {q === 1 ? 'PIN' : 'PINs'}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-              <p className="text-xs text-[#6B7280] pb-2">
-                Total: <span className="tabular-nums font-bold text-[#059669]">{formatNaira(eduTotal)}</span>
-              </p>
+            <div className="max-w-xs w-full">
+              <FieldLabel htmlFor="edu-qty">Quantity</FieldLabel>
+              <Select id="edu-qty" disabled={processing} value={String(eduQty)} onChange={(e) => setEduQty(Number(e.target.value))}>
+                {[1, 2, 3, 5, 10].map((q) => (
+                  <option key={q} value={q}>
+                    {q} {q === 1 ? 'PIN' : 'PINs'}
+                  </option>
+                ))}
+              </Select>
             </div>
 
             {walletBalance < eduTotal && (
@@ -1171,20 +1286,65 @@ export function PayBillsPage() {
               </div>
             ) : null}
 
-            <div className="flex justify-end">
+            <div className="lg:hidden sticky bottom-16 z-20 -mx-4 -mb-4 px-4 py-3 bg-white/95 backdrop-blur-xs border-t border-[#E5E7EB] rounded-b-[20px] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[12px] text-[#6B7280] truncate">
+                  {isLiveSession ? selectedLiveEdu?.name || 'Exam PIN' : selectedEduPin.name} × {eduQty}
+                </p>
+                <p className="text-[18px] font-bold tabular-nums text-[#071633]">{formatNaira(eduTotal)}</p>
+              </div>
               <Button
                 type="submit"
                 variant="primary"
                 size="lg"
+                className="shrink-0 min-w-[148px] h-12 rounded-[14px]"
                 isLoading={processing}
                 disabled={walletBalance < eduTotal || (isLiveSession && !currentUser?.transactionPinSet)}
               >
-                {isLiveSession ? 'Purchase Exam PIN' : 'Generate Demo Exam PIN'}
+                {isLiveSession ? 'Buy PIN' : 'Buy (Demo)'}
               </Button>
             </div>
-          </form>
-          )}
-        </Card>
+          </Card>
+
+          <Card className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+            <h2 className="font-sans text-[16px] font-semibold text-[#0A1633] border-b border-[#E5E7EB] pb-3">
+              Order Summary
+            </h2>
+            <div className="space-y-2.5 text-[14px]">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[#64748B] shrink-0">Product</span>
+                <span className="font-semibold text-[#0A1633] text-right">
+                  {isLiveSession ? selectedLiveEdu?.name || '—' : selectedEduPin.name}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Quantity</span>
+                <span className="font-semibold tabular-nums text-[#0A1633]">{eduQty}</span>
+              </div>
+              {isLiveSession && selectedLiveEdu?.requires_profile_code && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#64748B]">Profile Code</span>
+                  <span className="font-semibold tabular-nums text-[#0A1633]">{eduProfileCode || 'Not entered'}</span>
+                </div>
+              )}
+            </div>
+            <div className="border-t border-[#E5E7EB] pt-3 flex items-center justify-between">
+              <span className="text-[13px] font-medium text-[#64748B]">Total Payable</span>
+              <span className="text-[22px] font-bold tabular-nums text-[#071633]">{formatNaira(eduTotal)}</span>
+            </div>
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              className="w-full h-12 rounded-[14px]"
+              isLoading={processing}
+              disabled={walletBalance < eduTotal || (isLiveSession && !currentUser?.transactionPinSet)}
+            >
+              {isLiveSession ? 'Purchase Exam PIN' : 'Generate Demo Exam PIN'}
+            </Button>
+          </Card>
+        </form>
+        )
       )}
 
       <PinAuthorizeModal

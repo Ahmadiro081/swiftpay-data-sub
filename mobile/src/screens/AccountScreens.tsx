@@ -124,7 +124,6 @@ export function ProfileScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.profileHero}>
-        <View style={styles.heroGlowBlue} />
         <View style={styles.profileHeroTopRow}>
           <View style={styles.avatar}>
             <Image
@@ -481,8 +480,8 @@ export function AccountDetailsScreen() {
                       paddingVertical: 10,
                       borderRadius: 12,
                       borderWidth: 1.5,
-                      borderColor: selected ? '#2474E8' : colors.border,
-                      backgroundColor: selected ? '#EAF2FF' : colors.background,
+                      borderColor: selected ? '#0B3CFF' : colors.border,
+                      backgroundColor: selected ? '#EAF0FF' : colors.background,
                       alignItems: 'center',
                     }}
                   >
@@ -1159,7 +1158,6 @@ export function ReferralsScreen() {
       }
     >
       <View style={styles.profileHero}>
-        <View style={styles.heroGlowBlue} />
         <Text style={styles.heroMeta}>YOUR REFERRAL CODE</Text>
         <Text style={styles.heroName}>{code}</Text>
         <Text style={styles.heroMeta}>
@@ -2022,7 +2020,7 @@ export function SupportScreen() {
                         style={{
                           padding: 10,
                           borderRadius: 10,
-                          backgroundColor: m.is_staff ? '#EFF6FF' : '#F8FAFC',
+                          backgroundColor: m.is_staff ? '#EAF0FF' : '#F8FAFC',
                           borderWidth: 1,
                           borderColor: m.is_staff ? '#BFDBFE' : '#E2E8F0',
                         }}
@@ -2205,7 +2203,7 @@ const styles = StyleSheet.create({
   biometricNoticeBox: {
     backgroundColor: THEME.colors.softLavender,
     borderWidth: 1,
-    borderColor: '#DDD6FE',
+    borderColor: '#BFDBFE',
     borderRadius: THEME.radius.md,
     padding: 10,
     marginTop: 10,

@@ -7,7 +7,7 @@
     "scheme": "swiftpaydatasub",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F6F8FF",
-    "primaryColor": "#2474E8",
+    "primaryColor": "#0B3CFF",
     "icon": "./assets/brand/icon.png",
     "splash": {
       "image": "./assets/brand/splash-icon.png",

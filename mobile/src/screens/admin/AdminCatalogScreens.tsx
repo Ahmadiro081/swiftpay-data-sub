@@ -2149,7 +2149,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   noticeBox: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#EAF0FF',
     borderColor: '#BFDBFE',
     borderWidth: 1,
     borderRadius: 12,

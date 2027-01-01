@@ -602,7 +602,7 @@ export function AdminSecurityMonitoringScreen() {
 
 const styles = StyleSheet.create({
   heroBanner: {
-    backgroundColor: '#0B1F4A',
+    backgroundColor: '#071633',
     borderRadius: 16,
     padding: 16,
     gap: 10,
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
   primaryBtn: {
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#0B3CFF',
     alignItems: 'center',
     justifyContent: 'center',
   },

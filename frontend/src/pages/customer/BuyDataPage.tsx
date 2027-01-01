@@ -569,16 +569,17 @@ export function BuyDataPage() {
         </div>
         <Link
           to={historyRoute}
-          className="inline-flex items-center gap-1.5 rounded-[12px] bg-white border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F7F8F7] transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-[12px] bg-white border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F6F8FF] transition-colors whitespace-nowrap"
         >
-          <History className="h-3.5 w-3.5 text-[#059669]" strokeWidth={DS_ICON_STROKE} />
+          <History className="h-3.5 w-3.5 text-[#0B3CFF]" strokeWidth={DS_ICON_STROKE} />
           <span>History</span>
         </Link>
       </div>
 
-      {/* SINGLE-FORM DATA ORDER */}
+      {/* SINGLE-FORM DATA ORDER: Desktop 2/3 Form + 1/3 Sticky Review Summary */}
       {step !== 3 && (
-        <Card className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <Card className="lg:col-span-8 space-y-5">
           {!isLiveSession && (
             <DemoNotice
               compact
@@ -593,11 +594,59 @@ export function BuyDataPage() {
             </div>
           )}
 
-          {/* 1. PHONE NUMBER FIRST */}
-          <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F7F8F7] p-3 space-y-2">
+          {/* STEP 1. SELECT NETWORK */}
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+              1. Select Network
+            </p>
+            <div className="grid grid-cols-4 gap-2">
+              {availableNetworks.map((net) => {
+                const active = selectedNetwork === net;
+                return (
+                  <button
+                    key={net}
+                    type="button"
+                    disabled={processing || (catalogLoading && networkPlans.length === 0)}
+                    onClick={() => {
+                      setSelectedNetwork(net);
+                      setCategoryFilter('All');
+                      setSelectedPlanId('');
+                      setShowAllPlans(false);
+                      setSubmitError(null);
+                    }}
+                    className={cn(
+                      'relative flex flex-col items-center justify-center gap-1 rounded-[14px] border py-2.5 px-1.5 transition-colors cursor-pointer',
+                      active
+                        ? 'border-[#0B3CFF] bg-[#EAF0FF]'
+                        : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                    )}
+                  >
+                    {active && (
+                      <span
+                        className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#00C2FF]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <NetworkMark network={net} size="md" />
+                    <span
+                      className={cn(
+                        'text-[12px] font-semibold',
+                        active ? 'text-[#071633]' : 'text-[#6B7280]'
+                      )}
+                    >
+                      {net}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* STEP 2. RECIPIENT PHONE NUMBER */}
+          <div className="rounded-[14px] border border-[#E5E7EB] bg-[#F6F8FF] p-3.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <FieldLabel htmlFor="data-phone" required className="mb-0 whitespace-nowrap">
-                Phone Number
+                2. Recipient Phone Number
               </FieldLabel>
               <div className="flex items-center gap-2 shrink-0">
                 {currentUser?.phone && phoneNumber !== currentUser.phone && (
@@ -612,7 +661,7 @@ export function BuyDataPage() {
                         setCategoryFilter('All');
                       }
                     }}
-                    className="text-[11px] font-semibold text-[#059669] hover:underline cursor-pointer whitespace-nowrap"
+                    className="text-[11px] font-semibold text-[#0B3CFF] hover:underline cursor-pointer whitespace-nowrap"
                   >
                     My number
                   </button>
@@ -640,7 +689,7 @@ export function BuyDataPage() {
                   }
                 }}
                 placeholder="0801 234 5678"
-                className="h-12 rounded-[12px] border-[#D1D5DB] text-[15px] tabular-nums bg-white pr-12"
+                className="h-12 rounded-[14px] border-[#D1D5DB] text-[16px] font-normal tabular-nums bg-white pr-12"
                 error={phoneError}
               />
               <button
@@ -669,7 +718,7 @@ export function BuyDataPage() {
                       toast.info('Unable to access device contacts on this browser.');
                     });
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] bg-[#ECFDF5] text-[#059669] hover:bg-[#DBEAFE] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] bg-[#EAF0FF] text-[#0B3CFF] hover:bg-[#DBEAFE] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Contact className="h-4 w-4" />
               </button>
@@ -697,48 +746,6 @@ export function BuyDataPage() {
             />
           </div>
 
-          {/* 2. SELECT NETWORK (SQUARE TILES) */}
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-              Select Network
-            </p>
-            <div className="grid grid-cols-4 gap-2">
-              {availableNetworks.map((net) => {
-                const active = selectedNetwork === net;
-                return (
-                  <button
-                    key={net}
-                    type="button"
-                    disabled={processing || (catalogLoading && networkPlans.length === 0)}
-                    onClick={() => {
-                      setSelectedNetwork(net);
-                      setCategoryFilter('All');
-                      setSelectedPlanId('');
-                      setShowAllPlans(false);
-                      setSubmitError(null);
-                    }}
-                    className={cn(
-                      'flex flex-col items-center justify-center gap-1 rounded-[12px] border py-2 px-1.5 transition-colors cursor-pointer',
-                      active
-                        ? 'border-[#059669] bg-[#ECFDF5]'
-                        : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
-                    )}
-                  >
-                    <NetworkMark network={net} size="md" />
-                    <span
-                      className={cn(
-                        'text-[11px] font-semibold',
-                        active ? 'text-[#111827]' : 'text-[#6B7280]'
-                      )}
-                    >
-                      {net}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* 3. CATEGORY PILLS */}
           {dynamicCategories.length > 1 && (
             <div className="space-y-1.5">
@@ -762,7 +769,7 @@ export function BuyDataPage() {
                       className={cn(
                         'shrink-0 rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
                         active
-                          ? 'bg-[#059669] text-white'
+                          ? 'bg-[#0B3CFF] text-white'
                           : 'bg-[#F3F4F6] text-[#6B7280] hover:text-[#111827]'
                       )}
                     >
@@ -781,7 +788,7 @@ export function BuyDataPage() {
                 Choose a Plan
               </p>
               {selectedPlan && (
-                <span className="text-[11px] font-semibold text-[#059669] truncate max-w-[65%]">
+                <span className="text-[11px] font-semibold text-[#0B3CFF] truncate max-w-[65%]">
                   {selectedPlan.name}
                 </span>
               )}
@@ -794,7 +801,7 @@ export function BuyDataPage() {
                 ))}
               </div>
             ) : availablePlans.length === 0 ? (
-              <div className="rounded-[12px] border border-dashed border-[#D1D5DB] bg-[#F7F8F7] p-5 text-center text-xs text-[#6B7280]">
+              <div className="rounded-[12px] border border-dashed border-[#D1D5DB] bg-[#F6F8FF] p-5 text-center text-xs text-[#6B7280]">
                 No active plans available for {selectedNetwork}.
               </div>
             ) : (
@@ -814,24 +821,30 @@ export function BuyDataPage() {
                           setSubmitError(null);
                         }}
                         className={cn(
-                          'flex flex-col items-center justify-center rounded-[12px] border p-2.5 text-center transition-colors cursor-pointer min-h-[96px]',
+                          'relative flex flex-col items-center justify-center rounded-[14px] border p-3 text-center transition-colors cursor-pointer min-h-[100px]',
                           active
-                            ? 'border-[#059669] bg-[#ECFDF5]'
+                            ? 'border-[#0B3CFF] bg-[#EAF0FF]'
                             : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
                         )}
                       >
-                        <span className="font-sans text-sm font-bold text-[#111827] leading-tight">
+                        {active && (
+                          <span
+                            className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#00C2FF]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="font-sans text-[18px] font-bold text-[#111827] leading-tight">
                           {sizeLabel}
                         </span>
-                        <span className="mt-1 inline-flex items-center rounded-[8px] bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-medium text-[#6B7280]">
+                        <span className="mt-1 inline-flex items-center rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[12px] font-normal text-[#6B7280]">
                           {plan.validityLabel}
                         </span>
                         {categoryFilter === 'All' && plan.category ? (
-                          <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#059669]">
+                          <span className="mt-0.5 text-[12px] font-medium uppercase tracking-wide text-[#0B3CFF]">
                             {plan.category}
                           </span>
                         ) : null}
-                        <span className="mt-1.5 tabular-nums text-xs font-bold text-[#111827]">
+                        <span className="mt-1.5 tabular-nums text-[15px] font-semibold text-[#111827]">
                           {formatNaira(plan.customerPrice)}
                         </span>
                       </button>
@@ -843,7 +856,7 @@ export function BuyDataPage() {
                   <button
                     type="button"
                     onClick={() => setShowAllPlans((v) => !v)}
-                    className="w-full py-2 inline-flex items-center justify-center gap-1 text-xs font-semibold text-[#059669] hover:underline cursor-pointer"
+                    className="w-full py-2 inline-flex items-center justify-center gap-1 text-xs font-semibold text-[#0B3CFF] hover:underline cursor-pointer"
                   >
                     <span>
                       {showAllPlans ? 'Show fewer plans' : `See all (${availablePlans.length})`}
@@ -867,7 +880,7 @@ export function BuyDataPage() {
           )}
 
           {!isLiveSession && (
-            <div className="p-3 rounded-[12px] bg-[#F7F8F7] border border-[#E5E7EB] space-y-1.5">
+            <div className="p-3 rounded-[12px] bg-[#F6F8FF] border border-[#E5E7EB] space-y-1.5">
               <p className="text-xs font-semibold text-[#111827]">
                 Demo Provider Response Simulator
               </p>
@@ -881,7 +894,7 @@ export function BuyDataPage() {
                     className={cn(
                       'px-3 py-1 rounded-[8px] text-xs font-semibold border cursor-pointer transition-colors disabled:opacity-50',
                       simulatedOutcome === outcome
-                        ? 'bg-[#0C1F1A] text-white border-[#0C1F1A]'
+                        ? 'bg-[#071633] text-white border-[#071633]'
                         : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:text-[#111827]'
                     )}
                   >
@@ -911,12 +924,23 @@ export function BuyDataPage() {
             </div>
           )}
 
-          <div className="pt-1">
+          {/* Sticky Bottom Summary Bar (Mobile only — Desktop uses right 1/3 Review Summary) */}
+          <div className="lg:hidden sticky bottom-16 z-20 -mx-4 -mb-4 px-4 py-3 bg-white/95 backdrop-blur-xs border-t border-[#E5E7EB] rounded-b-[20px] flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[12px] text-[#6B7280] truncate">
+                {selectedPlan
+                  ? `${selectedNetwork} · ${extractShortDataSize(selectedPlan.name, selectedPlan.allowanceLabel)}`
+                  : 'No plan selected'}
+              </p>
+              <p className="text-[18px] font-bold tabular-nums text-[#071633]">
+                {selectedPlan ? formatNaira(totalCost) : '₦0.00'}
+              </p>
+            </div>
             <Button
               type="button"
               variant="primary"
               size="lg"
-              className="w-full"
+              className="shrink-0 min-w-[148px] h-12 rounded-[14px]"
               isLoading={processing}
               loadingText="Processing..."
               disabled={
@@ -926,14 +950,80 @@ export function BuyDataPage() {
               }
               onClick={handleOpenPinConfirm}
             >
-              {selectedPlan
-                ? `Pay ${formatNaira(totalCost)} · ${extractShortDataSize(selectedPlan.name, selectedPlan.allowanceLabel)}`
-                : isLiveSession
-                  ? 'Select a Data Plan'
-                  : 'Confirm Demo Purchase'}
+              {selectedPlan ? 'Buy Data' : 'Select Plan'}
             </Button>
           </div>
         </Card>
+
+        {/* STEP 4: DESKTOP STICKY REVIEW SUMMARY (1/3) */}
+        <Card className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+            <h2 className="font-sans text-[16px] font-semibold text-[#0A1633]">Order Summary</h2>
+            <NetworkMark network={selectedNetwork} size="sm" />
+          </div>
+
+          <div className="space-y-2.5 text-[14px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#64748B]">Network</span>
+              <span className="font-semibold text-[#0A1633]">{selectedNetwork}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#64748B]">Recipient</span>
+              <span className="font-semibold tabular-nums text-[#0A1633]">
+                {phoneNumber.trim() || 'Not entered'}
+              </span>
+            </div>
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-[#64748B] shrink-0">Plan</span>
+              <span className="font-semibold text-[#0A1633] text-right">
+                {selectedPlan ? selectedPlan.name : 'Select a plan'}
+              </span>
+            </div>
+            {selectedPlan?.validityLabel && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Validity</span>
+                <span className="text-[#0A1633]">{selectedPlan.validityLabel}</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#64748B]">Amount</span>
+              <span className="font-semibold tabular-nums text-[#0A1633]">
+                {selectedPlan ? formatNaira(selectedPlan.customerPrice) : '₦0.00'}
+              </span>
+            </div>
+            {serviceFee > 0 && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Service Fee</span>
+                <span className="font-semibold tabular-nums text-[#0A1633]">{formatNaira(serviceFee)}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-[#E5E7EB] pt-3 flex items-center justify-between">
+            <span className="text-[13px] font-medium text-[#64748B]">Total Payable</span>
+            <span className="text-[22px] font-bold tabular-nums text-[#071633]">
+              {selectedPlan ? formatNaira(totalCost) : '₦0.00'}
+            </span>
+          </div>
+
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            className="w-full h-12 rounded-[14px]"
+            isLoading={processing}
+            loadingText="Processing..."
+            disabled={
+              !selectedPlan ||
+              (currentUser?.walletBalance ?? 0) < totalCost ||
+              (isLiveSession && (catalogLoading || !currentUser?.transactionPinSet))
+            }
+            onClick={handleOpenPinConfirm}
+          >
+            {selectedPlan ? 'Buy Data' : 'Select Plan'}
+          </Button>
+        </Card>
+        </div>
       )}
 
       {/* STEP 3: PAYMENT CONFIRMATION */}
@@ -979,7 +1069,7 @@ export function BuyDataPage() {
             </p>
           </div>
 
-          <div className="rounded-[12px] bg-[#F7F8F7] border border-[#E5E7EB] p-4 text-left text-sm space-y-2.5">
+          <div className="rounded-[12px] bg-[#F6F8FF] border border-[#E5E7EB] p-4 text-left text-sm space-y-2.5">
             <div className="flex justify-between">
               <span className="text-[#6B7280]">Reference</span>
               <span className="font-semibold text-[#111827]">{completedTx.reference}</span>

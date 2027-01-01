@@ -39,19 +39,19 @@ const LIGHT_COLORS: AppThemeColors = {
 };
 
 const DARK_COLORS: AppThemeColors = {
-  background: '#0B1120',
-  surface: '#131C31',
-  surfaceElevated: '#1A2540',
-  border: '#1E2B45',
-  textPrimary: '#F8FAFC',
+  background: '#071633',
+  surface: '#0D1F42',
+  surfaceElevated: '#12295E',
+  border: '#1E3A6E',
+  textPrimary: '#FFFFFF',
   textSecondary: '#94A3B8',
-  primary: '#3B82F6',
-  softBlue: '#162C4E',
-  bannerBg: '#131C31',
-  bannerBorder: '#1E2B45',
+  primary: '#00C2FF',
+  softBlue: '#12295E',
+  bannerBg: '#0D1F42',
+  bannerBorder: '#1E3A6E',
   bannerText: '#E2E8F0',
-  tabBg: '#0F172A',
-  headerBg: '#0F172A',
+  tabBg: '#071633',
+  headerBg: '#0D1F42',
 };
 
 const THEME_STORAGE_KEY = 'swiftpay_mobile_theme_mode';
@@ -207,6 +207,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   thumbDark: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#0B3CFF',
   },
 });

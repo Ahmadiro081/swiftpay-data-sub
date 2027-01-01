@@ -105,9 +105,6 @@ function AdminReadOnlyWalletView() {
       ) : null}
 
       <View style={styles.balanceCard}>
-        <View style={styles.heroGlowBlue} />
-        <View style={styles.heroGlowViolet} />
-
         <View style={styles.adminWalletHeaderRow}>
           <Text style={styles.label}>Admin Wallet (Read-Only)</Text>
           <Pressable
@@ -310,6 +307,7 @@ function LiveCustomerWalletView() {
   } | null>(null);
   const [showInstantFunding, setShowInstantFunding] = useState(false);
   const initialRefreshStarted = useRef(false);
+  const navigation = useNavigation<NativeStackNavigationProp<MainStackParamList>>();
   const { colors } = useAppTheme();
   const hideBalance = localPreferences.hideBalanceOnHome;
   const error = refreshError || walletDataError;
@@ -663,8 +661,6 @@ function LiveCustomerWalletView() {
       ) : null}
 
       <View style={styles.balanceCard}>
-        <View style={styles.heroGlowBlue} />
-        <View style={styles.heroGlowViolet} />
         <View style={styles.adminWalletHeaderRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
@@ -712,7 +708,6 @@ function LiveCustomerWalletView() {
         </View>
       ) : virtualAccount && assignmentStatus === 'active' ? (
         <View style={styles.dvaNavyCard}>
-          <View style={styles.heroGlowBlue} />
           <View style={styles.dvaGridRow}>
             <View style={styles.dvaColLeft}>
               <Text style={styles.dvaLabel}>Account Number</Text>
@@ -883,12 +878,17 @@ function LiveCustomerWalletView() {
         </View>
       ) : null}
 
-      <Text style={styles.sectionTitle}>
-        Wallet Activity
-        {walletTransactionPagination
-          ? ` (${transactions.length} of ${walletTransactionPagination.total})`
-          : ` (${transactions.length})`}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 6 }}>
+        <Text style={[styles.sectionTitle, { marginTop: 0, marginBottom: 0 }]}>
+          Recent Wallet Transactions
+        </Text>
+        <Pressable
+          onPress={() => navigation.navigate('MainTabs', { screen: 'Transactions' })}
+          hitSlop={8}
+        >
+          <Text style={{ fontSize: 13, fontWeight: '600', color: '#0B3CFF' }}>View All</Text>
+        </Pressable>
+      </View>
       {refreshing && transactions.length === 0 ? (
         <View style={styles.feedbackBox}>
           <LoadingSpinner size="inline" color={THEME.colors.electricBlue} label="Loading..." />
@@ -912,7 +912,7 @@ function LiveCustomerWalletView() {
         </View>
       ) : (
         <View style={[styles.compactListCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          {transactions.map((transaction, idx) => {
+          {transactions.slice(0, 5).map((transaction, idx, arr) => {
             const statusColor =
               transaction.status === 'Successful'
                 ? '#16A34A'
@@ -924,7 +924,7 @@ function LiveCustomerWalletView() {
                 key={transaction.id}
                 style={[
                   styles.compactTxRow,
-                  idx < transactions.length - 1 && {
+                  idx < arr.length - 1 && {
                     borderBottomWidth: StyleSheet.hairlineWidth,
                     borderBottomColor: colors.border,
                   },
@@ -1080,8 +1080,6 @@ export function WalletScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.balanceCard}>
-        <View style={styles.heroGlowBlue} />
-        <View style={styles.heroGlowViolet} />
         <Text style={styles.label}>Demo Wallet Balance (Simulated Local Kobo)</Text>
         <Text style={styles.balance}>{formatKobo(wallet?.availableBalanceKobo ?? 0)}</Text>
         <Text style={styles.balanceSub}>
@@ -1459,7 +1457,7 @@ const styles = StyleSheet.create({
   },
   feedbackInfo: {
     backgroundColor: THEME.colors.softLavender,
-    borderColor: '#DDD6FE',
+    borderColor: '#BFDBFE',
   },
   feedbackError: {
     backgroundColor: THEME.colors.dangerSoft,

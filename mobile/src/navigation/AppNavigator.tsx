@@ -146,7 +146,7 @@ function TabIconIndicator({
 }) {
   const color = focused ? THEME.colors.electricBlue : THEME.colors.secondaryText;
   return (
-    <View style={[styles.tabIconBox, focused && styles.tabIconBoxActive]}>
+    <View style={styles.tabIconBox}>
       {variant === 'home' && (
         <View style={[styles.glyphSquare, { borderColor: color }]}>
           <View style={[styles.glyphInnerDot, { backgroundColor: color }]} />
@@ -185,6 +185,7 @@ function TabIconIndicator({
           <View style={[styles.glyphUserBody, { borderColor: color }]} />
         </View>
       )}
+      {focused ? <View style={styles.tabActiveDot} /> : null}
     </View>
   );
 }
@@ -256,9 +257,9 @@ function CustomerTabs() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarLabelStyle: {
-          fontFamily: THEME.fonts.semibold,
+          fontFamily: THEME.fonts.medium,
           fontSize: 11,
-          fontWeight: '600',
+          fontWeight: '500',
         },
       }}
     >
@@ -339,7 +340,7 @@ function CustomerTabs() {
         name="Profile"
         component={ProfileScreen}
         options={{
-          title: 'Account',
+          title: 'Profile',
           tabBarIcon: ({ focused }) => <TabIconIndicator variant="account" focused={focused} />,
         }}
       />
@@ -518,13 +519,16 @@ const styles = StyleSheet.create({
   },
   tabIconBox: {
     width: 34,
-    height: 24,
-    borderRadius: 10,
+    height: 26,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tabIconBoxActive: {
-    backgroundColor: THEME.colors.softBlue,
+  tabActiveDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#00C2FF',
+    marginTop: 2,
   },
   glyphSquare: {
     width: 14,

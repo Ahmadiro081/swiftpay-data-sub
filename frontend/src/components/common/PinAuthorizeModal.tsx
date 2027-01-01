@@ -56,7 +56,7 @@ export function PinAuthorizeModal({
       >
         {/* Amount-first summary */}
         <div className="text-center space-y-1.5 pb-3 border-b border-[#E5EAF2]">
-          <p className="font-mono tabular-nums text-2xl font-extrabold text-[#101D35]">
+          <p className="font-sans tabular-nums text-[22px] font-bold text-[#101D35]">
             {amountLabel}
           </p>
           <p className="inline-block max-w-full truncate rounded-full bg-[#EAF2FF] px-3 py-1 text-[11px] font-semibold text-[#2474E8]">
@@ -100,7 +100,7 @@ export function PinAuthorizeModal({
                   className={cn(
                     'h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-all',
                     filled
-                      ? 'border-[#101D35] bg-[#F7F8F7]'
+                      ? 'border-[#101D35] bg-[#F6F8FF]'
                       : active
                       ? 'border-[#2474E8] bg-[#EAF2FF]/45 ring-2 ring-[#2474E8]/15'
                       : 'border-[#E5EAF2] bg-white'

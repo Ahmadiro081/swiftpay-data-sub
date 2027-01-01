@@ -201,7 +201,7 @@ export function ReferralsPage() {
           <div className="lg:col-span-4">
             <p className="text-xs font-semibold text-[#64748B]">Your Unique Referral Code</p>
             <div className="mt-2 flex items-center gap-2">
-              <span className="tabular-nums text-xl font-bold text-[#059669] bg-[#ECFDF5] border border-[#059669]/25 px-3.5 py-2 rounded-xl">
+              <span className="tabular-nums text-xl font-bold text-[#0B3CFF] bg-[#EAF0FF] border border-[#0B3CFF]/25 px-3.5 py-2 rounded-xl">
                 {referralCode}
               </span>
               <Button
@@ -237,44 +237,57 @@ export function ReferralsPage() {
         </div>
       </Card>
 
-      {/* KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          label="Total Referrals"
-          value={totalReferralsCount}
-          icon={<Users className="h-4 w-4" />}
-          iconTone="blue"
-        />
-        <StatCard
-          label="Active Referrals"
-          value={activeReferrals}
-          icon={<CheckCircle2 className="h-4 w-4" />}
-          iconTone="teal"
-          valueClassName="text-[#16A34A]"
-        />
-        <StatCard
-          label={isLiveSession ? 'Total Commissions' : 'Total Commissions (Demo)'}
-          value={
-            isLiveSession
-              ? formatKobo(liveData?.total_commission_kobo ?? 0)
-              : formatNaira(totalCommissions)
-          }
-          icon={<Award className="h-4 w-4" />}
-          iconTone="violet"
-          valueClassName="text-[#059669]"
-        />
-        <StatCard
-          label={isLiveSession ? 'Commission Payouts' : 'Pending Commissions'}
-          value={
-            isLiveSession
-              ? String(liveData?.commissions.length ?? 0)
-              : formatNaira(pendingCommissions)
-          }
-          icon={<Clock className="h-4 w-4" />}
-          iconTone="amber"
-          valueClassName="text-[#B45309]"
-        />
-      </div>
+      {/* KPI Grid (only non-zero metrics shown) */}
+      {(totalReferralsCount > 0 ||
+        activeReferrals > 0 ||
+        (isLiveSession ? (liveData?.total_commission_kobo ?? 0) > 0 : totalCommissions > 0) ||
+        (isLiveSession ? (liveData?.commissions.length ?? 0) > 0 : pendingCommissions > 0)) && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {totalReferralsCount > 0 && (
+            <StatCard
+              label="Total Referrals"
+              value={totalReferralsCount}
+              icon={<Users className="h-4 w-4" />}
+              iconTone="blue"
+            />
+          )}
+          {activeReferrals > 0 && (
+            <StatCard
+              label="Active Referrals"
+              value={activeReferrals}
+              icon={<CheckCircle2 className="h-4 w-4" />}
+              iconTone="teal"
+              valueClassName="text-[#16A34A]"
+            />
+          )}
+          {(isLiveSession ? (liveData?.total_commission_kobo ?? 0) > 0 : totalCommissions > 0) && (
+            <StatCard
+              label={isLiveSession ? 'Total Commissions' : 'Total Commissions (Demo)'}
+              value={
+                isLiveSession
+                  ? formatKobo(liveData?.total_commission_kobo ?? 0)
+                  : formatNaira(totalCommissions)
+              }
+              icon={<Award className="h-4 w-4" />}
+              iconTone="violet"
+              valueClassName="text-[#0B3CFF]"
+            />
+          )}
+          {(isLiveSession ? (liveData?.commissions.length ?? 0) > 0 : pendingCommissions > 0) && (
+            <StatCard
+              label={isLiveSession ? 'Commission Payouts' : 'Pending Commissions'}
+              value={
+                isLiveSession
+                  ? String(liveData?.commissions.length ?? 0)
+                  : formatNaira(pendingCommissions)
+              }
+              icon={<Clock className="h-4 w-4" />}
+              iconTone="amber"
+              valueClassName="text-[#B45309]"
+            />
+          )}
+        </div>
+      )}
 
       {/* Referral History + Commission History */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -724,7 +737,7 @@ export function SupportPage() {
                       onClick={() => setSelectedTicketId(t.id)}
                       className={cn(
                         'w-full p-4 text-left transition-colors cursor-pointer hover:bg-[#F6F8FF]',
-                        isSelected && 'bg-[#ECFDF5] border-l-2 border-l-[#059669]'
+                        isSelected && 'bg-[#EAF0FF] border-l-2 border-l-[#0B3CFF]'
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -769,12 +782,12 @@ export function SupportPage() {
                         className={cn(
                           'p-4 rounded-[16px] text-sm max-w-[90%]',
                           isStaff
-                            ? 'bg-[#0C1F1A] text-white mr-auto shadow-[0_8px_20px_rgba(16,29,53,0.12)]'
+                            ? 'bg-[#071633] text-white mr-auto shadow-[0_8px_20px_rgba(16,29,53,0.12)]'
                             : 'bg-[#F6F8FF] border border-[#E5EAF2] text-[#172033] ml-auto'
                         )}
                       >
                         <div className="flex items-center justify-between gap-4 text-xs mb-1.5">
-                          <span className={cn('font-semibold', isStaff ? 'text-[#5EEAD4]' : 'text-[#059669]')}>
+                          <span className={cn('font-semibold', isStaff ? 'text-[#5EEAD4]' : 'text-[#0B3CFF]')}>
                             {m.sender?.full_name || 'User'} {isStaff ? '(Support Desk)' : '(You)'}
                           </span>
                           <span className={cn('tabular-nums text-xs', isStaff ? 'text-white/70' : 'text-[#64748B]')}>
@@ -845,7 +858,7 @@ export function SupportPage() {
                     onClick={() => setSelectedTicketId(t.id)}
                     className={cn(
                       'w-full p-4 text-left transition-colors cursor-pointer hover:bg-[#F6F8FF]',
-                      isSelected && 'bg-[#ECFDF5] border-l-2 border-l-[#059669]'
+                      isSelected && 'bg-[#EAF0FF] border-l-2 border-l-[#0B3CFF]'
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -897,12 +910,12 @@ export function SupportPage() {
                       className={cn(
                         'p-4 rounded-[16px] text-sm max-w-[90%]',
                         isStaff
-                          ? 'bg-[#0C1F1A] text-white mr-auto shadow-[0_8px_20px_rgba(16,29,53,0.12)]'
+                          ? 'bg-[#071633] text-white mr-auto shadow-[0_8px_20px_rgba(16,29,53,0.12)]'
                           : 'bg-[#F6F8FF] border border-[#E5EAF2] text-[#172033] ml-auto'
                       )}
                     >
                       <div className="flex items-center justify-between gap-4 text-xs mb-1.5">
-                        <span className={cn('font-semibold', isStaff ? 'text-[#5EEAD4]' : 'text-[#059669]')}>
+                        <span className={cn('font-semibold', isStaff ? 'text-[#5EEAD4]' : 'text-[#0B3CFF]')}>
                           {m.senderName} {isStaff ? '(Support Desk)' : '(You)'}
                         </span>
                         <span className={cn('tabular-nums text-xs', isStaff ? 'text-white/70' : 'text-[#64748B]')}>
@@ -1017,7 +1030,7 @@ export function SupportPage() {
               type="file"
               disabled={isSubmitting}
               onChange={(e) => setAttachmentLabel(e.target.files?.[0]?.name || '')}
-              className="block w-full text-xs text-[#64748B] file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#EAF2FF] file:text-[#059669] hover:file:bg-[#DCE9FF]"
+              className="block w-full text-xs text-[#64748B] file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#EAF0FF] file:text-[#0B3CFF] hover:file:bg-[#DCE6FF]"
             />
           </div>
 
@@ -1036,34 +1049,33 @@ export function SupportPage() {
 }
 
 export function ProfilePage() {
-  const { currentUser } = useAppState();
+  const { currentUser, logout } = useAppState();
   if (!currentUser) return null;
 
-  const settingsPath =
-    currentUser.role === 'reseller'
-      ? '/reseller/settings'
-      : currentUser.role === 'admin' || currentUser.role === 'super_admin'
-      ? '/admin/settings'
-      : '/dashboard/settings';
+  const isReseller = currentUser.role === 'reseller';
+  const isAdmin = currentUser.role === 'admin' || currentUser.role === 'super_admin';
+  const basePrefix = isReseller ? '/reseller' : isAdmin ? '/admin' : '/dashboard';
+  const settingsPath = `${basePrefix}/settings`;
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-4">
-      <Card className="p-4 sm:p-5">
+      <Card className="p-5">
         <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src={currentUser.gender === 'female' ? '/images/avatar-female.png' : '/images/avatar-male.png'}
               alt="Profile avatar"
-              className="h-11 w-11 rounded-[12px] object-cover border border-[#E5E7EB] shrink-0 bg-white"
+              className="h-12 w-12 rounded-full object-cover border border-[#E5E7EB] shrink-0 bg-white"
             />
             <div className="min-w-0">
-              <h2 className="font-sans text-base font-bold text-[#111827] truncate">
+              <h2 className="font-sans text-[18px] font-bold text-[#0A1633] truncate">
                 {currentUser.fullName}
               </h2>
-              <p className="text-[11px] text-[#6B7280] capitalize truncate">
+              <p className="text-[13px] text-[#64748B] truncate">{currentUser.phone || currentUser.email}</p>
+              <span className="mt-1 inline-flex items-center rounded-full bg-[#EAF0FF] text-[#0B3CFF] px-2.5 py-0.5 text-[11px] font-semibold capitalize">
                 {currentUser.role.replace(/_/g, ' ')}
                 {currentUser.resellerLevel ? ` · ${currentUser.resellerLevel}` : ''}
-              </p>
+              </span>
             </div>
           </div>
           <Link to={settingsPath} className="shrink-0">
@@ -1087,13 +1099,6 @@ export function ProfilePage() {
             <dd className="tabular-nums font-semibold text-[#111827]">{currentUser.phone}</dd>
           </div>
           <div className="py-2.5 flex items-center justify-between gap-3">
-            <dt className="text-[#64748B] shrink-0">Account Type</dt>
-            <dd className="capitalize font-semibold text-[#111827] text-right">
-              {currentUser.role.replace(/_/g, ' ')}
-              {currentUser.businessName ? ` (${currentUser.businessName})` : ''}
-            </dd>
-          </div>
-          <div className="py-2.5 flex items-center justify-between gap-3">
             <dt className="text-[#64748B] shrink-0">Joined</dt>
             <dd className="tabular-nums text-xs text-[#111827]">
               {formatShortDate(currentUser.createdAt)}
@@ -1107,6 +1112,92 @@ export function ProfilePage() {
           </div>
         </dl>
       </Card>
+
+      {/* Grouped Account Navigation */}
+      <Card className="p-0 overflow-hidden divide-y divide-[#E5E7EB]">
+        <Link
+          to={settingsPath}
+          className="min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F6F8FF] transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <span className="h-9 w-9 rounded-full bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
+              <ShieldCheck className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-[15px] font-semibold text-[#0A1633]">Account &amp; Security</p>
+              <p className="text-[12px] text-[#64748B]">Edit profile, Transaction PIN &amp; password</p>
+            </div>
+          </div>
+          <span className="text-[#64748B] text-sm">›</span>
+        </Link>
+
+        {!isAdmin && (
+          <>
+            <Link
+              to={`${basePrefix}/notifications`}
+              className="min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F6F8FF] transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <span className="h-9 w-9 rounded-full bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
+                  <Monitor className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-[15px] font-semibold text-[#0A1633]">Notifications</p>
+                  <p className="text-[12px] text-[#64748B]">Platform updates and security alerts</p>
+                </div>
+              </div>
+              <span className="text-[#64748B] text-sm">›</span>
+            </Link>
+
+            {!isReseller && (
+              <Link
+                to="/dashboard/referrals"
+                className="min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F6F8FF] transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="h-9 w-9 rounded-full bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
+                    <Gift className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-[15px] font-semibold text-[#0A1633]">Referrals &amp; Rewards</p>
+                    <p className="text-[12px] text-[#64748B]">Share your code and track commissions</p>
+                  </div>
+                </div>
+                <span className="text-[#64748B] text-sm">›</span>
+              </Link>
+            )}
+
+            <Link
+              to={`${basePrefix}/support`}
+              className="min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F6F8FF] transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <span className="h-9 w-9 rounded-full bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
+                  <HelpCircle className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-[15px] font-semibold text-[#0A1633]">Support &amp; Help</p>
+                  <p className="text-[12px] text-[#64748B]">Contact channels, FAQ &amp; support tickets</p>
+                </div>
+              </div>
+              <span className="text-[#64748B] text-sm">›</span>
+            </Link>
+          </>
+        )}
+      </Card>
+
+      {/* Danger Logout Last */}
+      <div className="pt-1">
+        <Button
+          type="button"
+          variant="danger"
+          size="lg"
+          className="w-full h-12 rounded-[14px]"
+          onClick={() => void logout()}
+        >
+          Sign Out
+        </Button>
+      </div>
     </div>
   );
 }
@@ -1289,8 +1380,8 @@ export function SettingsPage() {
                   className={cn(
                     'rounded-full px-3 py-1 text-xs font-bold border transition-colors cursor-pointer',
                     active
-                      ? 'border-[#059669] bg-[#EAF2FF] text-[#059669]'
-                      : 'border-[#E5EAF2] bg-[#F7F8F7] text-[#64748B] hover:border-[#CBD5E1]'
+                      ? 'border-[#0B3CFF] bg-[#EAF0FF] text-[#0B3CFF]'
+                      : 'border-[#E5EAF2] bg-[#F6F8FF] text-[#64748B] hover:border-[#CBD5E1]'
                   )}
                 >
                   {g === 'female' ? 'Female' : 'Male'}
@@ -1387,7 +1478,7 @@ export function SettingsPage() {
       {/* Change Password */}
       <Card className="p-6">
         <div className="flex items-center gap-2.5 mb-5">
-          <KeyRound className="h-5 w-5 text-[#059669]" />
+          <KeyRound className="h-5 w-5 text-[#0B3CFF]" />
           <h3 className="font-display text-base font-bold text-[#111827]">Change Password</h3>
         </div>
         <form onSubmit={passwordForm.handleSubmit(onChangePassword)} className="space-y-4 max-w-xl" noValidate>
@@ -1435,7 +1526,7 @@ export function SettingsPage() {
                 type="checkbox"
                 checked={currentUser.notificationPrefs[key]}
                 onChange={() => togglePref(key)}
-                className="mt-1 h-4 w-4 rounded border-[#E5EAF2] text-[#059669]"
+                className="mt-1 h-4 w-4 rounded border-[#E5EAF2] text-[#0B3CFF]"
               />
             </label>
           ))}
@@ -1443,7 +1534,7 @@ export function SettingsPage() {
 
         <Card className="p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-[#059669]" />
+            <Lock className="h-4 w-4 text-[#0B3CFF]" />
             <h3 className="font-display text-base font-bold text-[#111827]">Security Settings</h3>
           </div>
           <div className="flex items-center justify-between py-2 border-b border-[#E5EAF2]">
@@ -1497,7 +1588,7 @@ export function SettingsPage() {
         <Card className="p-5 space-y-3">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <Monitor className="h-4 w-4 text-[#059669]" />
+              <Monitor className="h-4 w-4 text-[#0B3CFF]" />
               <h3 className="font-display text-sm font-bold text-[#111827]">Active Sessions (Demo)</h3>
             </div>
             <Button

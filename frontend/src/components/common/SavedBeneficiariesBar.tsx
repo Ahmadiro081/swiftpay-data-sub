@@ -181,7 +181,7 @@ export function SavedBeneficiariesBar({
     <div className="space-y-2 pt-0.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#64748B]">
-          <UserCheck className="h-3.5 w-3.5 text-[#2474E8]" />
+          <UserCheck className="h-3.5 w-3.5 text-[#0B3CFF]" />
           <span>{items.length > 0 ? `Saved (${items.length})` : 'Saved Numbers'}</span>
           {loading && <Spinner size="button" tone="primary" />}
         </div>
@@ -190,7 +190,7 @@ export function SavedBeneficiariesBar({
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2474E8] hover:underline cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0B3CFF] hover:underline cursor-pointer whitespace-nowrap"
           >
             <BookmarkPlus className="h-3.5 w-3.5" />
             Save number
@@ -245,8 +245,8 @@ export function SavedBeneficiariesBar({
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full border pl-3 pr-1.5 py-1 text-xs transition-colors',
                   active
-                    ? 'border-[#2474E8] bg-[#EAF2FF] text-[#101D35]'
-                    : 'border-[#E5EAF2] bg-white text-[#172033] hover:border-[#2474E8]'
+                    ? 'border-[#0B3CFF] bg-[#EAF0FF] text-[#071633]'
+                    : 'border-[#E5E7EB] bg-white text-[#111827] hover:border-[#0B3CFF]'
                 )}
               >
                 <button
