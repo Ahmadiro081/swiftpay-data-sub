@@ -142,9 +142,9 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
 
     const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
     const IDLE_WARNING_MS = 14 * 60 * 1000;
-    const LAST_ACTIVITY_KEY = 'danmusa_last_activity_at';
-    const RESUME_ROUTE_KEY = 'danmusa_idle_resume_route';
-    const RESUME_USER_KEY = 'danmusa_idle_resume_user_id';
+    const LAST_ACTIVITY_KEY = 'swiftpay_last_activity_at';
+    const RESUME_ROUTE_KEY = 'swiftpay_idle_resume_route';
+    const RESUME_USER_KEY = 'swiftpay_idle_resume_user_id';
 
     let warned = false;
     let loggedOut = false;
@@ -293,7 +293,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
       if (pn?.active && pn.id && pn.title && pn.message && portalRole !== 'admin') {
         let alreadyDismissed = false;
         try {
-          alreadyDismissed = localStorage.getItem('danmusa_popup_dismissed_id') === pn.id;
+          alreadyDismissed = localStorage.getItem('swiftpay_popup_dismissed_id') === pn.id;
         } catch {
           alreadyDismissed = false;
         }
@@ -865,7 +865,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
                 type="button"
                 onClick={() => {
                   try {
-                    localStorage.setItem('danmusa_popup_dismissed_id', popupNotice.id);
+                    localStorage.setItem('swiftpay_popup_dismissed_id', popupNotice.id);
                   } catch {
                     // Ignore storage errors.
                   }

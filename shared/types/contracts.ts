@@ -1,5 +1,5 @@
 /**
- * DANMUSA DATA SUB — Canonical Shared API & Domain Data Contracts
+ * SWIFTPAY DATA SUB — Canonical Shared API & Domain Data Contracts
  *
  * MONETARY RULE:
  * All monetary amounts in backend API requests, responses, and database ledgers

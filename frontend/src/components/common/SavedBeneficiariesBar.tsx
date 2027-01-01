@@ -11,7 +11,7 @@ import { toast } from '../../services/notify';
 import { cn } from '../../utils/cn';
 import { Button, Input, Spinner } from '../ui/primitives';
 
-const DEMO_STORAGE_KEY = 'danmusa_demo_beneficiaries_v1';
+const DEMO_STORAGE_KEY = 'swiftpay_demo_beneficiaries_v1';
 
 function readDemoBeneficiaries(service: BeneficiaryServiceType): SavedBeneficiaryItem[] {
   try {

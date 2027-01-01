@@ -1506,7 +1506,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         ticketNumber: `TKT-2026-${Math.floor(4100 + Math.random() * 5800)}`,
         userId: currentUser?.id ?? 'guest',
         userName: currentUser?.fullName ?? 'Guest Customer',
-        userEmail: currentUser?.email ?? 'guest@demo.danmusadatasub.ng',
+        userEmail: currentUser?.email ?? 'guest@demo.swiftpaydatasub.com.ng',
         category: input.category,
         transactionRef: input.transactionRef || undefined,
         subject: input.subject,

@@ -2173,7 +2173,7 @@ export function AdminConsoleDirectoryScreen() {
 
   return (
     <AdminSectionShell
-      eyebrow={`DANMUSA DATA SUB · ${isSuperAdmin ? 'Super Admin Console' : 'Admin Console'}`}
+      eyebrow={`SWIFTPAY DATA SUB · ${isSuperAdmin ? 'Super Admin Console' : 'Admin Console'}`}
       title="All Administrative Sections"
       subtitle={
         isSuperAdmin
@@ -2569,7 +2569,7 @@ export function AdminNotificationCentreScreen() {
   const [latestVersionCode, setLatestVersionCode] = useState('14');
   const [forceAppUpdate, setForceAppUpdate] = useState(false);
   const [appUpdateUrl, setAppUpdateUrl] = useState(
-    'https://play.google.com/store/apps/details?id=ng.danmusadatasub.app'
+    'https://play.google.com/store/apps/details?id=ng.swiftpaydatasub.app'
   );
   const [appUpdateSaving, setAppUpdateSaving] = useState(false);
   const [error, setError] = useState('');
@@ -2813,7 +2813,7 @@ export function AdminNotificationCentreScreen() {
         <FintechInput
           value={appUpdateUrl}
           onChangeText={setAppUpdateUrl}
-          placeholder="https://play.google.com/store/apps/details?id=ng.danmusadatasub.app"
+          placeholder="https://play.google.com/store/apps/details?id=ng.swiftpaydatasub.app"
           autoCapitalize="none"
           style={{ backgroundColor: colors.background, borderColor: colors.border, color: colors.textPrimary }}
         />

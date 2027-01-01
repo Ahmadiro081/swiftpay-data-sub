@@ -213,7 +213,7 @@ export function HomePage() {
                 Fast, reliable data bundles, airtime, and bill payments in Nigeria.
               </h1>
               <p className="text-base sm:text-lg text-[#6B7280] leading-relaxed max-w-2xl">
-                DANMUSA DATA SUB lets individuals and resellers buy MTN, Airtel, Glo, and 9mobile
+                SWIFTPAY DATA SUB lets individuals and resellers buy MTN, Airtel, Glo, and 9mobile
                 data, recharge airtime, pay electricity and cable bills, and purchase exam PINs from
                 one wallet.
               </p>
@@ -256,7 +256,7 @@ export function HomePage() {
               <div className="rounded-[16px] border border-[#E5E7EB] overflow-hidden bg-[#F8FAFC] aspect-[4/3]">
                 <img
                   src="/images/hero-hausa-woman.jpg"
-                  alt="DANMUSA DATA SUB customer using mobile data services"
+                  alt="SWIFTPAY DATA SUB customer using mobile data services"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -423,7 +423,7 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1F4A] tracking-tight">
-              Why DANMUSA DATA SUB
+              Why SWIFTPAY DATA SUB
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[#6B7280]">
               Built for fast everyday purchases and reliable wallet tracking.
@@ -491,7 +491,7 @@ export function HomePage() {
               <div className="rounded-[16px] overflow-hidden border border-white/15 aspect-[4/3] bg-[#162D5E]">
                 <img
                   src="/images/reseller-hausa-partner.jpg"
-                  alt="DANMUSA DATA SUB reseller partner"
+                  alt="SWIFTPAY DATA SUB reseller partner"
                   loading="lazy"
                   className="w-full h-full object-cover"
                 />

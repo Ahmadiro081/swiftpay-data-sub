@@ -323,7 +323,7 @@ function LiveCustomerWalletView() {
           provider: 'monnify',
           environment: 'production',
           account_reference: 'cached',
-          account_name: cachedAcct.account_name || user?.fullName || 'DANMUSA Wallet',
+          account_name: cachedAcct.account_name || user?.fullName || 'SwiftPay Wallet',
           account_number: cachedAcct.account_number,
           bank_name: cachedAcct.bank_name || 'Bank',
           bank_code: null,

@@ -21,7 +21,7 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
   }
 }
 
-rootProject.name = 'DANMUSA DATA SUB'
+rootProject.name = 'SwiftPay Data Sub'
 
 dependencyResolutionManagement {
   versionCatalogs {

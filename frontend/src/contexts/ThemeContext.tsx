@@ -4,7 +4,7 @@ import { cn } from '../utils/cn';
 
 export type DashboardThemeMode = 'light' | 'dark';
 
-const STORAGE_KEY = 'danmusa_dashboard_theme';
+const STORAGE_KEY = 'swiftpay_dashboard_theme';
 
 interface ThemeContextValue {
   mode: DashboardThemeMode;

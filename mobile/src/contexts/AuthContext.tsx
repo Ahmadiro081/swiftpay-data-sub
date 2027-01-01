@@ -228,7 +228,7 @@ export interface RememberedLoginUser {
   gender?: 'male' | 'female' | null;
 }
 
-const REMEMBERED_LOGIN_USER_KEY = 'danmusa_last_login_user_v1';
+const REMEMBERED_LOGIN_USER_KEY = 'swiftpay_last_login_user_v1';
 
 export interface LocalDemoPreferences {
   orderAlertsEnabled: boolean;
@@ -312,7 +312,7 @@ interface MobileAuthContextValue {
 const DEMO_USER: User = {
   id: 'usr-cust-001',
   fullName: 'Ibrahim Musa Danjuma',
-  email: 'ibrahim.musa@demo.danmusadatasub.ng',
+  email: 'ibrahim.musa@demo.swiftpaydatasub.com.ng',
   phone: '08034567891',
   role: 'customer',
   status: 'Active',
@@ -430,8 +430,8 @@ const DEMO_NOTIFICATIONS: NotificationItem[] = [
 
 export const DEMO_RESELLER_USER: Reseller = {
   id: 'usr-res-001',
-  fullName: 'Sadiq Abdullahi Danmusa',
-  email: 'reseller@demo.danmusadatasub.ng',
+  fullName: 'Sadiq Abdullahi',
+  email: 'reseller@demo.swiftpaydatasub.com.ng',
   phone: '08061234567',
   role: 'reseller',
   status: 'Active',
@@ -448,7 +448,7 @@ export const DEMO_RESELLER_USER: Reseller = {
   totalDepositsKobo: nairaToKobo(200000),
   totalSpendingKobo: nairaToKobo(75000),
   resellerLevel: 'Agent',
-  businessName: 'Danmusa Express Communications',
+  businessName: 'SwiftPay Express Communications',
   apiAccessEnabled: false,
 };
 

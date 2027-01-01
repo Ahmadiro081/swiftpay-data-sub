@@ -1,4 +1,4 @@
-# DANMUSA DATA SUB — Android Mobile App (React Native + TypeScript)
+# SWIFTPAY DATA SUB — Android Mobile App (React Native + TypeScript)
 
 > **Environment Limitation Notice:** This directory contains the structured React Native + TypeScript Android application scaffold created inside the AI Studio web workspace. Because this container does not include Android SDK, Gradle, or Expo/Metro native build tooling, dependencies inside `apps/mobile/` are not installed and no native Android APK/AAB build has been executed or tested here.
 

@@ -39,7 +39,7 @@ class PaystackDepositInitializationTest extends TestCase
             'public_key' => 'pk_test_isolated_init',
             'secret_key' => self::FAKE_SECRET,
             'webhook_secret' => 'whsec_test_isolated_init',
-            'callback_url' => 'https://danmusadatasub.ng/wallet/callback',
+            'callback_url' => 'https://swiftpaydatasub.com.ng/wallet/callback',
             'currency' => 'NGN',
             'timeout' => 10,
             'min_deposit_ngn' => 200,

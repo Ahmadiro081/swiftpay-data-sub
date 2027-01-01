@@ -19,7 +19,7 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
       const mod = await importer();
       if (typeof window !== 'undefined') {
         try {
-          window.sessionStorage.removeItem('danmusa_chunk_reload_path');
+          window.sessionStorage.removeItem('swiftpay_chunk_reload_path');
         } catch {
           // Ignore storage errors.
         }
@@ -29,8 +29,8 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
       if (isChunkLoadError(error) && typeof window !== 'undefined') {
         const currentPath = `${window.location.pathname}${window.location.search}`;
         try {
-          if (window.sessionStorage.getItem('danmusa_chunk_reload_path') !== currentPath) {
-            window.sessionStorage.setItem('danmusa_chunk_reload_path', currentPath);
+          if (window.sessionStorage.getItem('swiftpay_chunk_reload_path') !== currentPath) {
+            window.sessionStorage.setItem('swiftpay_chunk_reload_path', currentPath);
             window.location.reload();
             return new Promise<{ default: T }>(() => {});
           }
@@ -184,64 +184,64 @@ const AdminSecurityMonitoringPage = lazyWithRetry(() =>
 );
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/': 'DANMUSA DATA SUB — Nigerian VTU, Data & Airtime Platform',
-  '/about': 'About Us — DANMUSA DATA SUB',
-  '/services': 'Our Services — DANMUSA DATA SUB',
-  '/pricing': 'Pricing Matrix — DANMUSA DATA SUB',
-  '/contact': 'Contact Us — DANMUSA DATA SUB',
-  '/login': 'Sign In — DANMUSA DATA SUB',
-  '/register': 'Create Account — DANMUSA DATA SUB',
-  '/forgot-password': 'Reset Password — DANMUSA DATA SUB',
-  '/verify-email': 'Verify Email — DANMUSA DATA SUB',
-  '/account-verification': 'Account Verification — DANMUSA DATA SUB',
-  '/dashboard': 'Customer Portal — DANMUSA DATA SUB',
-  '/dashboard/buy-data': 'Buy Data — DANMUSA DATA SUB',
-  '/dashboard/buy-airtime': 'Buy Airtime — DANMUSA DATA SUB',
-  '/dashboard/pay-bills': 'Pay Bills — DANMUSA DATA SUB',
-  '/dashboard/wallet': 'Wallet & Funding — DANMUSA DATA SUB',
-  '/dashboard/transactions': 'Transaction History — DANMUSA DATA SUB',
-  '/dashboard/referrals': 'Referrals — DANMUSA DATA SUB',
-  '/dashboard/support': 'Support Centre — DANMUSA DATA SUB',
-  '/dashboard/profile': 'Account Profile — DANMUSA DATA SUB',
-  '/dashboard/settings': 'Account Settings — DANMUSA DATA SUB',
-  '/reseller': 'Reseller Portal — DANMUSA DATA SUB',
-  '/reseller/buy-services': 'Wholesale Quick Vend — DANMUSA DATA SUB',
-  '/reseller/buy-data': 'Reseller Buy Data — DANMUSA DATA SUB',
-  '/reseller/buy-airtime': 'Reseller Buy Airtime — DANMUSA DATA SUB',
-  '/reseller/pay-bills': 'Reseller Pay Bills — DANMUSA DATA SUB',
-  '/reseller/wallet': 'Reseller Wallet — DANMUSA DATA SUB',
-  '/reseller/transactions': 'Reseller Transactions — DANMUSA DATA SUB',
-  '/reseller/customers': 'Reseller Customers — DANMUSA DATA SUB',
-  '/reseller/referrals': 'Reseller Referrals — DANMUSA DATA SUB',
-  '/reseller/commissions': 'Reseller Commissions — DANMUSA DATA SUB',
-  '/reseller/pricing': 'Reseller Pricing — DANMUSA DATA SUB',
-  '/reseller/api-docs': 'Reseller API Docs — DANMUSA DATA SUB',
-  '/reseller/support': 'Reseller Support — DANMUSA DATA SUB',
-  '/reseller/settings': 'Reseller Settings — DANMUSA DATA SUB',
-  '/admin': 'Admin Console — DANMUSA DATA SUB',
-  '/admin/customers': 'Manage Customers — DANMUSA DATA SUB',
-  '/admin/resellers': 'Manage Resellers — DANMUSA DATA SUB',
-  '/admin/transactions': 'Global Transactions — DANMUSA DATA SUB',
-  '/admin/wallet-management': 'Wallet Management — DANMUSA DATA SUB',
-  '/admin/deposits': 'Deposit Queue — DANMUSA DATA SUB',
-  '/admin/withdrawals': 'Withdrawals — DANMUSA DATA SUB',
-  '/admin/data-plans': 'Data Plans — DANMUSA DATA SUB',
-  '/admin/service-providers': 'Service Providers — DANMUSA DATA SUB',
-  '/admin/pricing-management': 'Pricing Management — DANMUSA DATA SUB',
-  '/admin/referral-management': 'Referral Management — DANMUSA DATA SUB',
-  '/admin/support-tickets': 'Support Tickets — DANMUSA DATA SUB',
-  '/admin/reports': 'Financial Reports — DANMUSA DATA SUB',
-  '/admin/audit-logs': 'Audit Logs — DANMUSA DATA SUB',
-  '/admin/staff-management': 'Administrator Roles — DANMUSA DATA SUB',
-  '/admin/settings': 'Account Settings — DANMUSA DATA SUB',
-  '/admin/platform-settings': 'Platform Settings — DANMUSA DATA SUB',
+  '/': 'SWIFTPAY DATA SUB — Fast, Secure & Reliable Digital Services',
+  '/about': 'About Us — SWIFTPAY DATA SUB',
+  '/services': 'Our Services — SWIFTPAY DATA SUB',
+  '/pricing': 'Pricing Matrix — SWIFTPAY DATA SUB',
+  '/contact': 'Contact Us — SWIFTPAY DATA SUB',
+  '/login': 'Sign In — SWIFTPAY DATA SUB',
+  '/register': 'Create Account — SWIFTPAY DATA SUB',
+  '/forgot-password': 'Reset Password — SWIFTPAY DATA SUB',
+  '/verify-email': 'Verify Email — SWIFTPAY DATA SUB',
+  '/account-verification': 'Account Verification — SWIFTPAY DATA SUB',
+  '/dashboard': 'Customer Portal — SWIFTPAY DATA SUB',
+  '/dashboard/buy-data': 'Buy Data — SWIFTPAY DATA SUB',
+  '/dashboard/buy-airtime': 'Buy Airtime — SWIFTPAY DATA SUB',
+  '/dashboard/pay-bills': 'Pay Bills — SWIFTPAY DATA SUB',
+  '/dashboard/wallet': 'Wallet & Funding — SWIFTPAY DATA SUB',
+  '/dashboard/transactions': 'Transaction History — SWIFTPAY DATA SUB',
+  '/dashboard/referrals': 'Referrals — SWIFTPAY DATA SUB',
+  '/dashboard/support': 'Support Centre — SWIFTPAY DATA SUB',
+  '/dashboard/profile': 'Account Profile — SWIFTPAY DATA SUB',
+  '/dashboard/settings': 'Account Settings — SWIFTPAY DATA SUB',
+  '/reseller': 'Reseller Portal — SWIFTPAY DATA SUB',
+  '/reseller/buy-services': 'Wholesale Quick Vend — SWIFTPAY DATA SUB',
+  '/reseller/buy-data': 'Reseller Buy Data — SWIFTPAY DATA SUB',
+  '/reseller/buy-airtime': 'Reseller Buy Airtime — SWIFTPAY DATA SUB',
+  '/reseller/pay-bills': 'Reseller Pay Bills — SWIFTPAY DATA SUB',
+  '/reseller/wallet': 'Reseller Wallet — SWIFTPAY DATA SUB',
+  '/reseller/transactions': 'Reseller Transactions — SWIFTPAY DATA SUB',
+  '/reseller/customers': 'Reseller Customers — SWIFTPAY DATA SUB',
+  '/reseller/referrals': 'Reseller Referrals — SWIFTPAY DATA SUB',
+  '/reseller/commissions': 'Reseller Commissions — SWIFTPAY DATA SUB',
+  '/reseller/pricing': 'Reseller Pricing — SWIFTPAY DATA SUB',
+  '/reseller/api-docs': 'Reseller API Docs — SWIFTPAY DATA SUB',
+  '/reseller/support': 'Reseller Support — SWIFTPAY DATA SUB',
+  '/reseller/settings': 'Reseller Settings — SWIFTPAY DATA SUB',
+  '/admin': 'Admin Console — SWIFTPAY DATA SUB',
+  '/admin/customers': 'Manage Customers — SWIFTPAY DATA SUB',
+  '/admin/resellers': 'Manage Resellers — SWIFTPAY DATA SUB',
+  '/admin/transactions': 'Global Transactions — SWIFTPAY DATA SUB',
+  '/admin/wallet-management': 'Wallet Management — SWIFTPAY DATA SUB',
+  '/admin/deposits': 'Deposit Queue — SWIFTPAY DATA SUB',
+  '/admin/withdrawals': 'Withdrawals — SWIFTPAY DATA SUB',
+  '/admin/data-plans': 'Data Plans — SWIFTPAY DATA SUB',
+  '/admin/service-providers': 'Service Providers — SWIFTPAY DATA SUB',
+  '/admin/pricing-management': 'Pricing Management — SWIFTPAY DATA SUB',
+  '/admin/referral-management': 'Referral Management — SWIFTPAY DATA SUB',
+  '/admin/support-tickets': 'Support Tickets — SWIFTPAY DATA SUB',
+  '/admin/reports': 'Financial Reports — SWIFTPAY DATA SUB',
+  '/admin/audit-logs': 'Audit Logs — SWIFTPAY DATA SUB',
+  '/admin/staff-management': 'Administrator Roles — SWIFTPAY DATA SUB',
+  '/admin/settings': 'Account Settings — SWIFTPAY DATA SUB',
+  '/admin/platform-settings': 'Platform Settings — SWIFTPAY DATA SUB',
 };
 
 function ScrollToTop() {
   const { pathname } = useLocation();
   React.useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = ROUTE_TITLES[pathname] || 'DANMUSA DATA SUB — Nigerian VTU & Data Platform';
+    document.title = ROUTE_TITLES[pathname] || 'SWIFTPAY DATA SUB — Nigerian VTU & Data Platform';
   }, [pathname]);
   return null;
 }

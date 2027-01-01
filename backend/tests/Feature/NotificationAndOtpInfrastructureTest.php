@@ -718,6 +718,6 @@ class NotificationAndOtpInfrastructureTest extends TestCase
         $this->assertSame(Deposit::STATUS_APPROVED, $deposit->fresh()->status);
 
         // Verify transactional notification content does not expose raw secrets or sensitive PINs.
-        $this->assertStringContainsString('Sign in to the DANMUSA app', (string) ($receiptOutbox->payload['text_body'] ?? ''));
+        $this->assertStringContainsString('Sign in to the SwiftPay app', (string) ($receiptOutbox->payload['text_body'] ?? ''));
     }
 }

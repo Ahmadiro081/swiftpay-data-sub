@@ -72,7 +72,7 @@ export function AdminNotificationsPage() {
   const [latestVersionCode, setLatestVersionCode] = useState('14');
   const [forceAppUpdate, setForceAppUpdate] = useState(false);
   const [appUpdateUrl, setAppUpdateUrl] = useState(
-    'https://play.google.com/store/apps/details?id=ng.danmusadatasub.app'
+    'https://play.google.com/store/apps/details?id=ng.swiftpaydatasub.app'
   );
   const [appUpdateSaving, setAppUpdateSaving] = useState(false);
 
@@ -403,7 +403,7 @@ export function AdminNotificationsPage() {
               type="url"
               value={appUpdateUrl}
               onChange={(e) => setAppUpdateUrl(e.target.value)}
-              placeholder="https://play.google.com/store/apps/details?id=ng.danmusadatasub.app"
+              placeholder="https://play.google.com/store/apps/details?id=ng.swiftpaydatasub.app"
             />
           </div>
           <div className="md:col-span-3 flex items-center justify-between gap-3 rounded-xl border border-[#E5EAF2] px-3 py-2.5">
@@ -661,18 +661,18 @@ export function AdminNotificationsPage() {
             <div className="flex items-center gap-2.5 bg-white px-6 py-5 border-b border-[#E5E7EB]">
               <img
                 src="/images/danmusa-logo-3-icon.png"
-                alt="DANMUSA DATA SUB"
+                alt="SWIFTPAY DATA SUB"
                 className="h-6 w-6 shrink-0 rounded-[6px] object-contain"
               />
               <span className="text-[20px] font-bold tracking-tight text-[#0B1F4A]">
-                DANMUSA DATA SUB
+                SWIFTPAY DATA SUB
               </span>
             </div>
 
             {/* Body */}
             <div className="p-6 sm:p-8 text-[15px] leading-[1.6] text-[#111827] space-y-3.5">
               <h4 className="text-[22px] font-bold leading-snug text-[#0B1F4A]">
-                {title.trim() || 'What changed on DANMUSA DATA SUB'}
+                {title.trim() || 'What changed on SWIFTPAY DATA SUB'}
               </h4>
               <p className="font-semibold">
                 Hello{' '}
@@ -699,21 +699,21 @@ export function AdminNotificationsPage() {
               )}
 
               <p className="pt-2 text-sm font-semibold text-[#111827]">
-                DANMUSA DATA SUB Support
+                SWIFTPAY DATA SUB Support
               </p>
             </div>
 
             {/* Footer */}
             <div className="border-t border-[#E5E7EB] bg-[#F8FAFC] px-6 py-5 text-xs text-[#6B7280] space-y-1.5">
-              <p className="font-bold text-[#0B1F4A]">DANMUSA DATA SUB</p>
+              <p className="font-bold text-[#0B1F4A]">SWIFTPAY DATA SUB</p>
               <p>
                 Support:{' '}
-                <span className="text-[#2563EB]">support@danmusadatasub.ng</span> · WhatsApp:{' '}
+                <span className="text-[#2563EB]">support@swiftpaydatasub.com.ng</span> · WhatsApp:{' '}
                 <span className="text-[#2563EB]">08111335568</span> ·{' '}
                 <span className="text-[#2563EB]">Privacy Policy</span>
               </p>
               <p className="text-[11px]">
-                You received this email because you have an account on DANMUSA DATA SUB.
+                You received this email because you have an account on SWIFTPAY DATA SUB.
               </p>
             </div>
           </div>

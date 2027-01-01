@@ -1,4 +1,4 @@
-package ng.danmusadatasub.app
+package ng.swiftpaydatasub.app
 
 import android.os.Build
 import android.os.Bundle

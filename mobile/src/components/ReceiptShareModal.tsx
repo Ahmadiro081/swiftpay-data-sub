@@ -79,7 +79,7 @@ export function ReceiptShareModal({ visible, receipt, onClose }: ReceiptShareMod
       });
       await Sharing.shareAsync(uri, {
         mimeType: 'image/png',
-        dialogTitle: `DANMUSA Receipt - ${receipt.reference}`,
+        dialogTitle: `SwiftPay Receipt - ${receipt.reference}`,
         UTI: 'public.png',
       });
     } catch {

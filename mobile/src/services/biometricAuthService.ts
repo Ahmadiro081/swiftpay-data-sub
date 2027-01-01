@@ -322,7 +322,7 @@ export async function authenticateAndRetrieveBiometricToken(
   }
 
   const prompt = await promptBiometricAuthentication(
-    'Verify your fingerprint to sign in to DANMUSA DATA SUB',
+    'Verify your fingerprint to sign in to SWIFTPAY DATA SUB',
     deps
   );
   if (!prompt.success) {

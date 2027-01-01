@@ -428,7 +428,7 @@ class NotificationOutboxService
             ? sprintf('%s %s: %s (₦%s)', $safeService, strtolower($safeStatus), $safeTargetRecipient, $amountNgn)
             : sprintf('%s %s: ₦%s', $safeService, strtolower($safeStatus), $amountNgn);
         $text = sprintf(
-            'Hello %s, your %s transaction (Ref: %s) for ₦%s is %s. Sign in to the DANMUSA app to view full receipt details.',
+            'Hello %s, your %s transaction (Ref: %s) for ₦%s is %s. Sign in to the SwiftPay app to view full receipt details.',
             $user->full_name,
             $serviceDisplay,
             $safeRef,
@@ -555,13 +555,13 @@ class NotificationOutboxService
             }
 
             $text = sprintf(
-                "Hello %s,\n\n%s\n\nIf you did not expect this update, please contact DANMUSA DATA SUB support immediately.",
+                "Hello %s,\n\n%s\n\nIf you did not expect this update, please contact SWIFTPAY DATA SUB support immediately.",
                 $user->full_name ?: 'Customer',
                 trim($summary),
             );
 
             $htmlBody = BrandedEmailTemplate::render([
-                'heading' => trim(str_replace('DANMUSA DATA SUB —', '', $subject)) ?: 'Account update',
+                'heading' => trim(str_replace('SWIFTPAY DATA SUB —', '', $subject)) ?: 'Account update',
                 'preheader' => trim($summary),
                 'greeting' => 'Hello ' . ($user->full_name ?: 'Customer') . ',',
                 'paragraphs' => [trim($summary)],
@@ -614,21 +614,21 @@ class NotificationOutboxService
                 $options = [
                     'reference' => $snapshot['reference'],
                     'event_type' => $snapshot['event_type'],
-                    'sender_id' => config('services.sms.sender_id', 'DANMUSA'),
+                    'sender_id' => config('services.sms.sender_id', 'SWIFTPAY'),
                 ];
 
                 $raw = $category === SmsProviderInterface::CATEGORY_OTP
                     ? $this->smsProvider->sendOtp($snapshot['recipient'], $message, $options)
                     : $this->smsProvider->send($snapshot['recipient'], $message, $options);
             } else {
-                $subject = (string) ($snapshot['subject'] ?? 'DANMUSA DATA SUB Notification');
+                $subject = (string) ($snapshot['subject'] ?? 'SWIFTPAY DATA SUB Notification');
                 $textBody = (string) ($payload['text_body'] ?? '');
                 $htmlBody = isset($payload['html_body']) && is_string($payload['html_body']) ? $payload['html_body'] : null;
                 $options = [
                     'reference' => $snapshot['reference'],
                     'event_type' => $snapshot['event_type'],
                     'from_address' => config('services.email_notifications.from_address'),
-                    'from_name' => config('services.email_notifications.from_name', 'DANMUSA DATA SUB'),
+                    'from_name' => config('services.email_notifications.from_name', 'SWIFTPAY DATA SUB'),
                     'reply_to' => config('services.email_notifications.reply_to'),
                 ];
 

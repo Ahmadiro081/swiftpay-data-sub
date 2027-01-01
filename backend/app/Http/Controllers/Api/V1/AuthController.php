@@ -191,7 +191,7 @@ class AuthController extends Controller
             if (is_string($newUser->email) && trim($newUser->email) !== '') {
                 $frontendOrigin = BrandedEmailTemplate::frontendOrigin();
                 $welcomeHtml = BrandedEmailTemplate::render([
-                    'heading' => 'Your DANMUSA DATA SUB account is ready',
+                    'heading' => 'Your SWIFTPAY DATA SUB account is ready',
                     'preheader' => 'Account created. Fund your wallet to start buying data, airtime, and bills.',
                     'greeting' => 'Hello ' . ($newUser->full_name ?: 'Customer') . ',',
                     'paragraphs' => [
@@ -203,19 +203,19 @@ class AuthController extends Controller
                     ],
                     'ctaLabel' => 'Fund Wallet',
                     'ctaUrl' => "{$frontendOrigin}/dashboard/wallet",
-                    'signOff' => 'DANMUSA DATA SUB Support',
+                    'signOff' => 'SWIFTPAY DATA SUB Support',
                 ]);
                 app(NotificationOutboxService::class)->enqueue(
                     channel: NotificationOutbox::CHANNEL_EMAIL,
                     eventType: 'account_welcome',
                     recipient: trim((string) $newUser->email),
                     payload: [
-                        'text_body' => "Hello {$newUser->full_name}, your DANMUSA DATA SUB account is ready. Fund your wallet to start buying data, airtime, and bills.",
+                        'text_body' => "Hello {$newUser->full_name}, your SWIFTPAY DATA SUB account is ready. Fund your wallet to start buying data, airtime, and bills.",
                         'html_body' => $welcomeHtml,
                     ],
                     idempotencyKey: 'ntf:email:welcome:' . $newUser->id,
                     user: $newUser,
-                    subject: 'Welcome to DANMUSA DATA SUB',
+                    subject: 'Welcome to SWIFTPAY DATA SUB',
                     relatedEntityType: 'user',
                     relatedEntityId: (string) $newUser->id,
                 );

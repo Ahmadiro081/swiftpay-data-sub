@@ -1,4 +1,4 @@
-# DANMUSA DATA SUB — Design System
+# SWIFTPAY DATA SUB — Design System
 
 Version: 1.0 (Phase 1 Foundation)  
 Target: Nigerian Fintech Web App (Customer, Reseller, Admin) — modeled after OPay, PalmPay, Paystack, and Stripe.

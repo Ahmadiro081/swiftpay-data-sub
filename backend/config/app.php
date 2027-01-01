@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'SwiftPay Data Sub'),
 
     /*
     |--------------------------------------------------------------------------
@@ -54,9 +54,9 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'http://localhost'),
+    'url' => env('APP_URL', 'https://api.swiftpaydatasub.com.ng'),
 
-    'frontend_url' => env('FRONTEND_URL', 'https://danmusadatasub.com.ng'),
+    'frontend_url' => env('FRONTEND_URL', 'https://swiftpaydatasub.com.ng'),
 
     /*
     |--------------------------------------------------------------------------

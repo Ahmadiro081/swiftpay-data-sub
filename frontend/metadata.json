@@ -1,6 +1,6 @@
 {
-  "name": "DANMUSA DATA SUB",
-  "description": "DANMUSA DATA SUB — Nigerian VTU, Airtime & Data Subscription Platform. Seamless mobile data subscriptions, airtime recharge, wallet funding, reseller portal, and administrative control panel.",
+  "name": "SWIFTPAY DATA SUB",
+  "description": "SWIFTPAY DATA SUB — Fast, Secure & Reliable Digital Services. Seamless mobile data subscriptions, airtime recharge, wallet funding, reseller portal, and administrative control panel.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

@@ -101,7 +101,7 @@ class PaystackServiceTest extends TestCase
             'base_url' => 'https://api.paystack.co',
             'secret_key' => 'sk_test_fake_unit_only',
             'currency' => 'NGN',
-            'callback_url' => 'https://danmusadatasub.ng/wallet/callback',
+            'callback_url' => 'https://swiftpaydatasub.com.ng/wallet/callback',
             'timeout' => 10,
         ]);
 
@@ -124,7 +124,7 @@ class PaystackServiceTest extends TestCase
                 && $request['amount'] === 250000
                 && $request['reference'] === 'DMS-DEP-1001'
                 && $request['currency'] === 'NGN'
-                && $request['callback_url'] === 'https://danmusadatasub.ng/wallet/callback'
+                && $request['callback_url'] === 'https://swiftpaydatasub.com.ng/wallet/callback'
                 && $request['metadata'] === ['deposit_id' => 'dep-uuid-1'];
         });
     }

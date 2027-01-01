@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Http;
 class BrevoEmailNotificationProvider implements EmailNotificationProviderInterface
 {
     private const DEFAULT_BASE_URL = 'https://api.brevo.com/v3';
-    private const DEFAULT_FROM_ADDRESS = 'noreply@danmusadatasub.com.ng';
-    private const DEFAULT_FROM_NAME = 'DANMUSA DATA SUB';
+    private const DEFAULT_FROM_ADDRESS = 'noreply@swiftpaydatasub.com.ng';
+    private const DEFAULT_FROM_NAME = 'SWIFTPAY DATA SUB';
 
     private readonly string $apiKey;
     private readonly string $baseUrl;

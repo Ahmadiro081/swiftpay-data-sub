@@ -32,10 +32,10 @@ export function AboutPage() {
         <Card className="p-6 sm:p-8">
           <div className="max-w-3xl space-y-3">
             <h1 className="text-2xl sm:text-4xl font-bold text-[#0B1F4A] tracking-tight">
-              About DANMUSA DATA SUB
+              About SWIFTPAY DATA SUB
             </h1>
             <p className="text-sm sm:text-base text-[#6B7280] leading-relaxed">
-              DANMUSA DATA SUB is a Nigerian VTU and digital services platform built for individuals,
+              SWIFTPAY DATA SUB is a Nigerian VTU and digital services platform built for individuals,
               small businesses, and resellers to purchase mobile data, airtime, electricity tokens,
               cable TV renewals, and exam PINs from a single wallet.
             </p>
@@ -45,7 +45,7 @@ export function AboutPage() {
         <div className="rounded-[16px] overflow-hidden border border-[#E5E7EB] bg-white h-64 sm:h-88">
           <img
             src="/images/about-arewa-illustration.jpg"
-            alt="DANMUSA DATA SUB digital services"
+            alt="SWIFTPAY DATA SUB digital services"
             loading="lazy"
             className="w-full h-full object-cover"
           />
@@ -371,7 +371,7 @@ export function PricingPage() {
           <div className="space-y-1">
             <h2 className="text-xl font-bold text-white">Ready to get started?</h2>
             <p className="text-sm text-[#CBD5E1]">
-              Create a DANMUSA DATA SUB account to buy data at customer or wholesale reseller rates.
+              Create a SWIFTPAY DATA SUB account to buy data at customer or wholesale reseller rates.
             </p>
           </div>
           <Link
@@ -447,7 +447,7 @@ export function ContactPage() {
                 Contact Support
               </h1>
               <p className="text-sm sm:text-base text-[#6B7280] leading-relaxed">
-                Reach DANMUSA DATA SUB support for transaction assistance, reseller onboarding, or
+                Reach SWIFTPAY DATA SUB support for transaction assistance, reseller onboarding, or
                 API enquiries.
               </p>
             </div>
@@ -460,10 +460,10 @@ export function ContactPage() {
                 <div className="space-y-1">
                   <p className="font-semibold text-[#111827]">Support Email</p>
                   <a
-                    href="mailto:support@danmusadatasub.ng"
+                    href="mailto:support@swiftpaydatasub.com.ng"
                     className="text-[#2563EB] hover:underline"
                   >
-                    support@danmusadatasub.ng
+                    support@swiftpaydatasub.com.ng
                   </a>
                 </div>
               </div>
@@ -512,7 +512,7 @@ export function ContactPage() {
                     Reference: {sentReference}
                   </p>
                   <p className="text-sm text-[#6B7280] max-w-md mx-auto">
-                    Thank you for contacting DANMUSA DATA SUB. Our support team has received your
+                    Thank you for contacting SWIFTPAY DATA SUB. Our support team has received your
                     message and will respond via email or phone.
                   </p>
                   <Button variant="secondary" onClick={() => setSentReference(null)}>
@@ -629,7 +629,7 @@ export function PrivacyPolicyPage() {
             Privacy Policy
           </h1>
           <p className="text-sm text-[#6B7280]">
-            Effective Date: 23 December 2026 · Applies to danmusadatasub.com.ng and the DANMUSA
+            Effective Date: 23 December 2026 · Applies to swiftpaydatasub.com.ng and the SwiftPay
             DATA SUB mobile application.
           </p>
         </Card>
@@ -638,7 +638,7 @@ export function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-semibold text-[#111827]">1. Information We Collect</h2>
             <p>
-              When you register or use DANMUSA DATA SUB, we collect your full name, email address,
+              When you register or use SWIFTPAY DATA SUB, we collect your full name, email address,
               phone number, and transaction/wallet history required to fulfill mobile data,
               airtime, electricity, cable TV, and exam PIN orders. Optional biometric unlock
               (fingerprint/Face ID) stays strictly on your device and is never transmitted to our
@@ -677,10 +677,10 @@ export function PrivacyPolicyPage() {
               You may request deletion of your account and personal profile data at any time by
               emailing{' '}
               <a
-                href="mailto:support@danmusadatasub.ng"
+                href="mailto:support@swiftpaydatasub.com.ng"
                 className="font-semibold text-[#2563EB] hover:underline"
               >
-                support@danmusadatasub.ng
+                support@swiftpaydatasub.com.ng
               </a>{' '}
               or contacting Support via WhatsApp on <strong>08111335568</strong> from your
               registered email or phone number. Financial ledger records required by Nigerian

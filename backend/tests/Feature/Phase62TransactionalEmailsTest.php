@@ -301,7 +301,7 @@ class Phase62TransactionalEmailsTest extends TestCase
             ->where('event_type', 'account_welcome')
             ->first();
         $this->assertNotNull($welcome);
-        $this->assertSame('Welcome to DANMUSA DATA SUB', $welcome->subject);
+        $this->assertSame('Welcome to SWIFTPAY DATA SUB', $welcome->subject);
         $this->assertStringContainsString('Fund wallet', (string) ($welcome->payload['html_body'] ?? ''));
 
         $customer = User::query()->where('email', 'welcome@danmusa.test')->firstOrFail();

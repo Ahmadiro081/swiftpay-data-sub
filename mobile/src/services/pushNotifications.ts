@@ -17,7 +17,7 @@ let lastRegisteredExpoPushToken: string | null = null;
 const presentedNotificationIds = new Set<string>();
 let syncInFlight = false;
 
-const SHADE_STORE_PREFIX = 'danmusa_shade_notifs_';
+const SHADE_STORE_PREFIX = 'swiftpay_shade_notifs_';
 const MAX_STORED_SHADE_IDS = 80;
 
 function sanitizeStoreKey(userId: string): string {
@@ -64,8 +64,8 @@ Notifications.addNotificationReceivedListener((notification) => {
 
 async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync('danmusa_default', {
-    name: 'DANMUSA Alerts & Announcements',
+  await Notifications.setNotificationChannelAsync('swiftpay_default', {
+    name: 'SwiftPay Alerts & Announcements',
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 150, 250],
     lightColor: '#2474E8',
@@ -192,7 +192,7 @@ export async function syncUnreadNotificationsToDeviceShade(userId: string): Prom
       presentedNotificationIds.add(item.id);
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: item.title || 'DANMUSA DATA SUB',
+          title: item.title || 'SWIFTPAY DATA SUB',
           body: item.message || '',
           sound: 'default',
           priority: Notifications.AndroidNotificationPriority.MAX,

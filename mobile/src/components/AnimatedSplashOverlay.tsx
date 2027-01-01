@@ -69,7 +69,7 @@ export function AnimatedSplashOverlay({ onFinish }: { onFinish: () => void }) {
     <Animated.View
       style={[styles.overlay, { opacity: containerOpacity }]}
       pointerEvents="auto"
-      accessibilityLabel="DANMUSA DATA SUB"
+      accessibilityLabel="SWIFTPAY DATA SUB"
     >
       <StatusBar barStyle="dark-content" backgroundColor={THEME.colors.background} translucent={false} />
       <View style={styles.stage}>

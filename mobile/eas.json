@@ -19,7 +19,7 @@
     },
     "production": {
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://api.danmusadatasub.com.ng",
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.swiftpaydatasub.com.ng",
         "EXPO_PUBLIC_APP_ENV": "production"
       },
       "android": {

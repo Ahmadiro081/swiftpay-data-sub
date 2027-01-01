@@ -141,7 +141,7 @@ export function DashboardScreen() {
       if (pn?.active && pn.id && pn.title && pn.message) {
         let dismissedId: string | null = null;
         try {
-          dismissedId = await SecureStore.getItemAsync('danmusa_popup_dismissed_id');
+          dismissedId = await SecureStore.getItemAsync('swiftpay_popup_dismissed_id');
         } catch {
           dismissedId = null;
         }
@@ -439,12 +439,12 @@ export function DashboardScreen() {
           </View>
         ) : null}
 
-        {/* Virtual Account Action Banner / Card (DANMUSA Colors) */}
+        {/* Virtual Account Action Banner / Card (SwiftPay Colors) */}
         {depositAccount?.account_number ? (
           <Pressable
             onPress={() =>
               void Share.share({
-                message: `Fund my DANMUSA DATA SUB wallet:\nBank: ${depositAccount.bank_name || 'Bank'}\nAccount: ${depositAccount.account_number}\nName: ${depositAccount.account_name || user?.fullName || ''}`,
+                message: `Fund my SWIFTPAY DATA SUB wallet:\nBank: ${depositAccount.bank_name || 'Bank'}\nAccount: ${depositAccount.account_number}\nName: ${depositAccount.account_name || user?.fullName || ''}`,
               })
             }
             style={({ pressed }) => [styles.virtualAcctCard, pressed && styles.pressed]}
@@ -454,7 +454,7 @@ export function DashboardScreen() {
             </Text>
             <View style={styles.virtualAcctBottom}>
               <Text style={styles.virtualAcctOwner} numberOfLines={1}>
-                {depositAccount.account_name || user?.fullName || 'DANMUSA Wallet'}
+                {depositAccount.account_name || user?.fullName || 'SwiftPay Wallet'}
               </Text>
               <View style={styles.virtualAcctNumRow}>
                 <Text style={styles.virtualAcctNum}>{depositAccount.account_number}</Text>
@@ -557,7 +557,7 @@ export function DashboardScreen() {
           <Pressable
             onPress={() =>
               void Share.share({
-                message: `Buy cheap MTN, Airtel, Glo & 9mobile data on DANMUSA DATA SUB! Use my referral code ${user.referralCode} when signing up.`,
+                message: `Buy cheap MTN, Airtel, Glo & 9mobile data on SWIFTPAY DATA SUB! Use my referral code ${user.referralCode} when signing up.`,
               })
             }
             style={({ pressed }) => [
@@ -756,7 +756,7 @@ export function DashboardScreen() {
         animationType="fade"
         onRequestClose={() => {
           if (popupNotice) {
-            void SecureStore.setItemAsync('danmusa_popup_dismissed_id', popupNotice.id).catch(() => {});
+            void SecureStore.setItemAsync('swiftpay_popup_dismissed_id', popupNotice.id).catch(() => {});
           }
           setPopupNotice(null);
         }}
@@ -797,7 +797,7 @@ export function DashboardScreen() {
               <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 18 }}>
                 <Pressable
                   onPress={() => {
-                    void SecureStore.setItemAsync('danmusa_popup_dismissed_id', popupNotice.id).catch(() => {});
+                    void SecureStore.setItemAsync('swiftpay_popup_dismissed_id', popupNotice.id).catch(() => {});
                     setPopupNotice(null);
                   }}
                   style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 }}
@@ -1084,7 +1084,7 @@ export function DashboardScreen() {
     <Pressable
       onPress={() => {
         const url = `${BUSINESS_IDENTITY.whatsappUrl}?text=${encodeURIComponent(
-          'Hello DANMUSA Support, I need help with my account.'
+          'Hello SwiftPay Support, I need help with my account.'
         )}`;
         void Linking.openURL(url).catch(() => {
           mobileNotify.error('Could not open WhatsApp on this device.');

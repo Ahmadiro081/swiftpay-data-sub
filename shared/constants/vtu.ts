@@ -1,9 +1,9 @@
 import type { KoboAmount, NetworkId, ResellerLevel } from '../types/contracts';
 
 export const BUSINESS_IDENTITY = {
-  name: 'DANMUSA DATA SUB',
+  name: 'SWIFTPAY DATA SUB',
   shortCode: 'DDS',
-  supportEmail: 'support@danmusadatasub.ng',
+  supportEmail: 'support@swiftpaydatasub.com.ng',
   supportPhone: '08111335568 / +234 812 778 8790',
   whatsappNumber: '08111335568',
   whatsappUrl: 'https://wa.me/2348111335568',
@@ -447,7 +447,7 @@ export function buildBrandedReceiptHtml(input: ShareableReceiptInput): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DANMUSA DATA SUB Receipt - ${safeRef}</title>
+<title>SWIFTPAY DATA SUB Receipt - ${safeRef}</title>
 <style>
   @page { size: A4; margin: 12mm; }
   * { box-sizing: border-box; }
@@ -616,7 +616,7 @@ export function buildBrandedReceiptHtml(input: ShareableReceiptInput): string {
   <div class="sheet">
     <div class="header">
       <div class="brand">
-        <img class="logo" src="${DANMUSA_RECEIPT_LOGO_DATA_URI}" alt="DANMUSA DATA SUB" />
+        <img class="logo" src="${DANMUSA_RECEIPT_LOGO_DATA_URI}" alt="SWIFTPAY DATA SUB" />
         <p class="brand-name">${escapeReceiptHtml(BUSINESS_IDENTITY.name)}</p>
       </div>
       <span class="status-pill">${safeStatus}</span>

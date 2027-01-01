@@ -5,7 +5,7 @@ interface AppErrorBoundaryState {
   errorMessage?: string;
 }
 
-const CHUNK_RELOAD_KEY = 'danmusa_chunk_reload_path';
+const CHUNK_RELOAD_KEY = 'swiftpay_chunk_reload_path';
 
 export function isChunkLoadError(error: unknown): boolean {
   const message =
@@ -64,7 +64,7 @@ export class AppErrorBoundary extends React.Component<
       <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-6 font-sans">
         <div className="max-w-md w-full rounded-[16px] border border-[#E5E7EB] bg-white p-6 text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-            DANMUSA DATA SUB
+            SWIFTPAY DATA SUB
           </p>
           <h1 className="mt-2 text-lg font-bold text-[#0B1F4A]">
             Something went wrong

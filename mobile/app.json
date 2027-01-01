@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "DANMUSA DATA SUB",
-    "slug": "ahmadcybro",
+    "name": "SwiftPay Data Sub",
+    "slug": "swiftpay-data-sub",
     "version": "1.0.15",
     "orientation": "portrait",
-    "scheme": "danmusadatasub",
+    "scheme": "swiftpaydatasub",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F6F8FF",
     "primaryColor": "#2474E8",
@@ -15,7 +15,7 @@
       "resizeMode": "contain"
     },
     "android": {
-      "package": "ng.danmusadatasub.app",
+      "package": "ng.swiftpaydatasub.app",
       "versionCode": 17,
       "permissions": [
         "android.permission.USE_BIOMETRIC",
@@ -32,7 +32,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Allow DANMUSA DATA SUB to use biometric authentication for secure sign-in."
+          "faceIDPermission": "Allow SwiftPay Data Sub to use biometric authentication for secure sign-in."
         }
       ],
       "expo-secure-store",
@@ -48,7 +48,7 @@
       [
         "expo-contacts",
         {
-          "contactsPermission": "Allow DANMUSA DATA SUB to access your contacts so you can select phone numbers for data and airtime purchases."
+          "contactsPermission": "Allow SwiftPay Data Sub to access your contacts so you can select phone numbers for data and airtime purchases."
         }
       ],
       [
@@ -61,12 +61,6 @@
           }
         }
       ]
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "d00d065c-eb38-4fe8-802f-2c37167d3ccb"
-      }
-    },
-    "owner": "ahmadcybro01s-team"
+    ]
   }
 }

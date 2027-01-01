@@ -49,7 +49,7 @@ export const INITIAL_USERS: UserProfile[] = [
   {
     id: 'usr-cust-001',
     fullName: 'Ibrahim Musa Danjuma',
-    email: 'ibrahim.musa@demo.danmusadatasub.ng',
+    email: 'ibrahim.musa@demo.swiftpaydatasub.com.ng',
     phone: '08034567891',
     role: 'customer',
     status: 'Active',
@@ -74,7 +74,7 @@ export const INITIAL_USERS: UserProfile[] = [
   {
     id: 'usr-res-001',
     fullName: 'Aminu Bello Kaita',
-    email: 'aminu.bello@demo.danmusadatasub.ng',
+    email: 'aminu.bello@demo.swiftpaydatasub.com.ng',
     phone: '08062348910',
     role: 'reseller',
     status: 'Active',
@@ -101,7 +101,7 @@ export const INITIAL_USERS: UserProfile[] = [
   {
     id: 'usr-adm-001',
     fullName: 'Fatima Garba Sani',
-    email: 'admin@demo.danmusadatasub.ng',
+    email: 'admin@demo.swiftpaydatasub.com.ng',
     phone: '08091122334',
     role: 'admin',
     status: 'Active',
@@ -111,7 +111,7 @@ export const INITIAL_USERS: UserProfile[] = [
     totalDeposits: 0,
     totalSpending: 0,
     referralCode: 'DDS-OPS01',
-    businessName: 'DANMUSA DATA SUB HQ',
+    businessName: 'SWIFTPAY DATA SUB HQ',
     state: 'Katsina',
     createdAt: '2025-08-01T08:00:00.000Z',
     lastLoginAt: '2026-11-24T10:05:00.000Z',
@@ -127,7 +127,7 @@ export const INITIAL_USERS: UserProfile[] = [
   {
     id: 'usr-cust-002',
     fullName: 'Zainab Abdullahi Lawal',
-    email: 'zainab.lawal@demo.danmusadatasub.ng',
+    email: 'zainab.lawal@demo.swiftpaydatasub.com.ng',
     phone: '08023349012',
     role: 'customer',
     status: 'Active',
@@ -153,7 +153,7 @@ export const INITIAL_USERS: UserProfile[] = [
   {
     id: 'usr-cust-003',
     fullName: 'Chukwudi Okafor',
-    email: 'chukwudi.okafor@demo.danmusadatasub.ng',
+    email: 'chukwudi.okafor@demo.swiftpaydatasub.com.ng',
     phone: '08057781234',
     role: 'customer',
     status: 'Pending Verification',
@@ -178,7 +178,7 @@ export const INITIAL_USERS: UserProfile[] = [
   {
     id: 'usr-res-002',
     fullName: 'Sadiq Umar Daura',
-    email: 'sadiq.daura@demo.danmusadatasub.ng',
+    email: 'sadiq.daura@demo.swiftpaydatasub.com.ng',
     phone: '08134459901',
     role: 'reseller',
     status: 'Active',
@@ -205,7 +205,7 @@ export const INITIAL_USERS: UserProfile[] = [
   {
     id: 'usr-res-003',
     fullName: 'Aisha Mohammed Funtua',
-    email: 'aisha.funtua@demo.danmusadatasub.ng',
+    email: 'aisha.funtua@demo.swiftpaydatasub.com.ng',
     phone: '09038817720',
     role: 'reseller',
     status: 'Active',
@@ -695,7 +695,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     userRole: 'customer',
     service: 'Education PIN',
     provider: 'WAEC',
-    recipient: 'ibrahim.musa@demo.danmusadatasub.ng',
+    recipient: 'ibrahim.musa@demo.swiftpaydatasub.com.ng',
     planName: 'WAEC Result Checker PIN',
     amount: 3850,
     fee: 0,
@@ -1024,7 +1024,7 @@ export const INITIAL_REFERRALS: ReferralRecord[] = [
     id: 'ref-01',
     referrerId: 'usr-cust-001',
     referredName: 'Zainab Abdullahi Lawal',
-    referredEmail: 'zainab.lawal@demo.danmusadatasub.ng',
+    referredEmail: 'zainab.lawal@demo.swiftpaydatasub.com.ng',
     accountType: 'Customer',
     status: 'Active',
     totalTransactions: 34,
@@ -1057,7 +1057,7 @@ export const INITIAL_REFERRALS: ReferralRecord[] = [
     id: 'ref-04',
     referrerId: 'usr-res-001',
     referredName: 'Sadiq Umar Daura',
-    referredEmail: 'sadiq.daura@demo.danmusadatasub.ng',
+    referredEmail: 'sadiq.daura@demo.swiftpaydatasub.com.ng',
     accountType: 'Reseller',
     status: 'Active',
     totalTransactions: 214,
@@ -1131,7 +1131,7 @@ export const INITIAL_TICKETS: SupportTicket[] = [
     ticketNumber: 'TKT-2026-4082',
     userId: 'usr-cust-001',
     userName: 'Ibrahim Musa Danjuma',
-    userEmail: 'ibrahim.musa@demo.danmusadatasub.ng',
+    userEmail: 'ibrahim.musa@demo.swiftpaydatasub.com.ng',
     category: 'Delayed Delivery',
     transactionRef: 'DDS-7M1V3X-2190',
     subject: 'Airtel ₦2,000 VTU airtime still pending',
@@ -1151,7 +1151,7 @@ export const INITIAL_TICKETS: SupportTicket[] = [
         id: 'msg-2',
         senderName: 'Fatima Garba Sani',
         senderRole: 'admin',
-        message: 'Thank you for contacting DANMUSA DATA SUB. Our Katsina operations desk has logged your reference DDS-7M1V3X-2190 and is verifying delivery status with the Airtel gateway.',
+        message: 'Thank you for contacting SWIFTPAY DATA SUB. Our Katsina operations desk has logged your reference DDS-7M1V3X-2190 and is verifying delivery status with the Airtel gateway.',
         createdAt: '2026-11-23T12:10:00.000Z',
       },
     ],
@@ -1161,7 +1161,7 @@ export const INITIAL_TICKETS: SupportTicket[] = [
     ticketNumber: 'TKT-2026-4051',
     userId: 'usr-res-001',
     userName: 'Aminu Bello Kaita',
-    userEmail: 'aminu.bello@demo.danmusadatasub.ng',
+    userEmail: 'aminu.bello@demo.swiftpaydatasub.com.ng',
     category: 'Reseller & API',
     subject: 'Webhook URL update for Kaita Digital Telecom Hub',
     status: 'Open',
@@ -1183,7 +1183,7 @@ export const INITIAL_TICKETS: SupportTicket[] = [
     ticketNumber: 'TKT-2026-3990',
     userId: 'usr-cust-001',
     userName: 'Ibrahim Musa Danjuma',
-    userEmail: 'ibrahim.musa@demo.danmusadatasub.ng',
+    userEmail: 'ibrahim.musa@demo.swiftpaydatasub.com.ng',
     category: 'Failed Transaction',
     transactionRef: 'DDS-4C3T9P-7741',
     subject: 'WAEC PIN reversal confirmation',
@@ -1315,7 +1315,7 @@ export const INITIAL_STAFF: StaffMember[] = [
   {
     id: 'stf-01',
     fullName: 'Fatima Garba Sani',
-    email: 'admin@demo.danmusadatasub.ng',
+    email: 'admin@demo.swiftpaydatasub.com.ng',
     role: 'Super Admin',
     location: 'Katsina HQ',
     status: 'Active',
@@ -1324,7 +1324,7 @@ export const INITIAL_STAFF: StaffMember[] = [
   {
     id: 'stf-02',
     fullName: 'Bashir Lawal Katsina',
-    email: 'bashir.ops@demo.danmusadatasub.ng',
+    email: 'bashir.ops@demo.swiftpaydatasub.com.ng',
     role: 'Operations Lead',
     location: 'Katsina HQ',
     status: 'Active',
@@ -1333,7 +1333,7 @@ export const INITIAL_STAFF: StaffMember[] = [
   {
     id: 'stf-03',
     fullName: 'Ngozi Eze',
-    email: 'ngozi.finance@demo.danmusadatasub.ng',
+    email: 'ngozi.finance@demo.swiftpaydatasub.com.ng',
     role: 'Finance Auditor',
     location: 'Abuja Office',
     status: 'Active',
@@ -1342,7 +1342,7 @@ export const INITIAL_STAFF: StaffMember[] = [
   {
     id: 'stf-04',
     fullName: 'Abdulrahman Musa',
-    email: 'support.lead@demo.danmusadatasub.ng',
+    email: 'support.lead@demo.swiftpaydatasub.com.ng',
     role: 'Support Specialist',
     location: 'Katsina HQ',
     status: 'Active',
@@ -1351,8 +1351,8 @@ export const INITIAL_STAFF: StaffMember[] = [
 ];
 
 export const INITIAL_PLATFORM_SETTINGS: PlatformSettings = {
-  platformName: 'DANMUSA DATA SUB',
-  supportEmail: 'support@danmusadatasub.ng',
+  platformName: 'SWIFTPAY DATA SUB',
+  supportEmail: 'support@swiftpaydatasub.com.ng',
   supportPhone: '08146557980 / +234 812 778 8790',
   officeAddress: 'Suite 14, IBB Way Commercial Complex, Katsina State, Nigeria',
   maintenanceMode: false,
@@ -1443,7 +1443,7 @@ export const DEMO_TESTIMONIALS = [
     name: 'Alhaji Sani Abdullahi',
     role: 'Retail Agent · Katsina Central Market',
     quote:
-      'Before switching to a structured reseller wallet, reconciling daily MTN and Airtel customer orders took hours. With DANMUSA DATA SUB, every receipt and wholesale margin is clearly logged in one place.',
+      'Before switching to a structured reseller wallet, reconciling daily MTN and Airtel customer orders took hours. With SWIFTPAY DATA SUB, every receipt and wholesale margin is clearly logged in one place.',
     metric: 'Illustrative Demo Review',
   },
   {
@@ -1471,7 +1471,7 @@ export const PUBLIC_FAQS = [
   {
     question: 'Which Nigerian mobile networks and utility services are supported?',
     answer:
-      'DANMUSA DATA SUB supports MTN, Airtel, Glo, and 9mobile data plans (Daily, Weekly, Monthly, SME, Corporate, and Special), VTU airtime recharge, Nigerian electricity DisCos (including KEDCO, AEDC, IKEDC, and EKEDC), Cable TV (DStv, GOtv, Startimes), and Educational PINs (WAEC, NECO, NABTEB, JAMB).',
+      'SWIFTPAY DATA SUB supports MTN, Airtel, Glo, and 9mobile data plans (Daily, Weekly, Monthly, SME, Corporate, and Special), VTU airtime recharge, Nigerian electricity DisCos (including KEDCO, AEDC, IKEDC, and EKEDC), Cable TV (DStv, GOtv, Startimes), and Educational PINs (WAEC, NECO, NABTEB, JAMB).',
   },
   {
     question: 'How does the Reseller Program work?',
@@ -1479,9 +1479,9 @@ export const PUBLIC_FAQS = [
       'Approved resellers operate from a dedicated Reseller Portal with wholesale pricing tiers (Standard, Agent, Premium Agent, and Enterprise), sub-customer directories, profit tracking, commission payouts, and future REST API integration.',
   },
   {
-    question: 'Where is DANMUSA DATA SUB based?',
+    question: 'Where is SWIFTPAY DATA SUB based?',
     answer:
-      'DANMUSA DATA SUB operates from Katsina State, Nigeria, and is built to serve individual customers, agents, and businesses nationwide across all 36 states and the FCT.',
+      'SWIFTPAY DATA SUB operates from Katsina State, Nigeria, and is built to serve individual customers, agents, and businesses nationwide across all 36 states and the FCT.',
   },
   {
     question: 'How will real wallet funding and security work in production?',

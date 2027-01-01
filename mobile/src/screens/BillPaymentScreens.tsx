@@ -743,7 +743,7 @@ export function BuyElectricityScreen() {
                 style={[styles.secondaryBtn, styles.receiptActionBtn]}
                 onPress={() =>
                   void Share.share({
-                    message: `DANMUSA Electricity Receipt\nRef: ${liveReceipt.reference}\nDisCo: ${liveReceipt.provider}\nMeter: ${liveReceipt.recipient}\nAmount: ${formatKobo(liveReceipt.totalChargedKobo)}${liveReceipt.token ? `\nToken: ${liveReceipt.token}` : ''}`,
+                    message: `SwiftPay Electricity Receipt\nRef: ${liveReceipt.reference}\nDisCo: ${liveReceipt.provider}\nMeter: ${liveReceipt.recipient}\nAmount: ${formatKobo(liveReceipt.totalChargedKobo)}${liveReceipt.token ? `\nToken: ${liveReceipt.token}` : ''}`,
                   })
                 }
               >
@@ -1376,7 +1376,7 @@ export function BuyCableTvScreen() {
                 style={[styles.secondaryBtn, styles.receiptActionBtn]}
                 onPress={() =>
                   void Share.share({
-                    message: `DANMUSA Cable TV Receipt\nRef: ${liveReceipt.reference}\nProvider: ${liveReceipt.provider}\nPlan: ${liveReceipt.productName}\nSmartcard: ${liveReceipt.recipient}\nTotal: ${formatKobo(liveReceipt.totalChargedKobo)}`,
+                    message: `SwiftPay Cable TV Receipt\nRef: ${liveReceipt.reference}\nProvider: ${liveReceipt.provider}\nPlan: ${liveReceipt.productName}\nSmartcard: ${liveReceipt.recipient}\nTotal: ${formatKobo(liveReceipt.totalChargedKobo)}`,
                   })
                 }
               >
@@ -1819,7 +1819,7 @@ export function BuyEducationPinScreen() {
                     style={[styles.secondaryBtn, styles.receiptActionBtn]}
                     onPress={() =>
                       void Share.share({
-                        message: `DANMUSA Education PIN Receipt\nRef: ${receipt.reference}\nProduct: ${receipt.productName}\nTotal: ${formatKobo(receipt.totalChargedKobo)}${receipt.pin ? `\nPIN: ${receipt.pin}` : ''}${receipt.serialNumber ? `\nSerial: ${receipt.serialNumber}` : ''}`,
+                        message: `SwiftPay Education PIN Receipt\nRef: ${receipt.reference}\nProduct: ${receipt.productName}\nTotal: ${formatKobo(receipt.totalChargedKobo)}${receipt.pin ? `\nPIN: ${receipt.pin}` : ''}${receipt.serialNumber ? `\nSerial: ${receipt.serialNumber}` : ''}`,
                       })
                     }
                   >

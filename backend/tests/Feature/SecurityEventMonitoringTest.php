@@ -31,7 +31,7 @@ class SecurityEventMonitoringTest extends TestCase
             'public_key' => 'pk_test_security_events',
             'secret_key' => 'sk_test_security_events_secret',
             'webhook_secret' => 'whsec_test_security_events_key',
-            'callback_url' => 'https://danmusadatasub.ng/wallet/callback',
+            'callback_url' => 'https://swiftpaydatasub.com.ng/wallet/callback',
             'currency' => 'NGN',
             'timeout' => 10,
             'min_deposit_ngn' => 500,

@@ -40,7 +40,7 @@ export function BrandLogo({
           inverted ? 'text-white' : 'text-[#101D35]'
         )}
       >
-        DANMUSA DATA SUB
+        SWIFTPAY DATA SUB
       </span>
     </span>
   );
@@ -76,7 +76,7 @@ export function DanmusaWelcomeLoader({
         <span className="danmusa-logo-pop relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-[#2563EB] shadow-lg shadow-[#2563EB]/25">
           <img
             src="/images/danmusa-logo-landing.png"
-            alt="DANMUSA DATA SUB"
+            alt="SWIFTPAY DATA SUB"
             className="h-full w-full object-cover"
           />
         </span>
@@ -329,7 +329,7 @@ export function ReceiptModal({
       title="Transaction Receipt"
       subtitle={
         isLiveRecord
-          ? 'DANMUSA DATA SUB — Official Transaction Receipt'
+          ? 'SWIFTPAY DATA SUB — Official Transaction Receipt'
           : 'Simulated Demo Record — No real funds were processed'
       }
       maxWidth="max-w-lg"

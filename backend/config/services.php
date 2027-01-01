@@ -37,7 +37,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | DANMUSA DATA SUB — Backend-Only Service Integrations
+    | SWIFTPAY DATA SUB — Backend-Only Service Integrations
     |--------------------------------------------------------------------------
     |
     | All provider credentials must remain strictly backend-only via .env and
@@ -188,7 +188,7 @@ return [
         'base_url' => env('SMS_PROVIDER_BASE_URL'),
         'api_key' => env('SMS_PROVIDER_API_KEY'),
         'secret_key' => env('SMS_PROVIDER_SECRET_KEY'),
-        'sender_id' => env('SMS_SENDER_ID', 'DANMUSA'),
+        'sender_id' => env('SMS_SENDER_ID', 'SWIFTPAY'),
         'timeout' => (int) env('SMS_PROVIDER_TIMEOUT', 15),
     ],
 
@@ -205,7 +205,7 @@ return [
         'timeout' => (int) env('EMAIL_NOTIFICATION_PROVIDER_TIMEOUT', 15),
         'mailer' => env('TRANSACTIONAL_MAIL_MAILER', env('MAIL_MAILER', 'log')),
         'from_address' => env('TRANSACTIONAL_MAIL_FROM_ADDRESS', env('MAIL_FROM_ADDRESS')),
-        'from_name' => env('TRANSACTIONAL_MAIL_FROM_NAME', env('MAIL_FROM_NAME', 'DANMUSA DATA SUB')),
+        'from_name' => env('TRANSACTIONAL_MAIL_FROM_NAME', env('MAIL_FROM_NAME', 'SWIFTPAY DATA SUB')),
         'reply_to' => env('TRANSACTIONAL_MAIL_REPLY_TO'),
         'support_whatsapp' => env('SUPPORT_WHATSAPP_NUMBER', '08111335568'),
     ],

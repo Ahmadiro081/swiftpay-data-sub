@@ -506,7 +506,7 @@ export function ResellerOverviewPage() {
             </div>
             <p className="mt-2 font-display text-xl font-extrabold text-[#2563EB]">{currentTier}</p>
             <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
-              Tier permissions are assigned by DANMUSA DATA SUB administrators based on verified
+              Tier permissions are assigned by SWIFTPAY DATA SUB administrators based on verified
               monthly volume.
             </p>
 

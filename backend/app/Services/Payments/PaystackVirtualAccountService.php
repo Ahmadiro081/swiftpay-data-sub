@@ -354,7 +354,7 @@ class PaystackVirtualAccountService
                 ->lockForUpdate()
                 ->first();
 
-            $resolvedName = $accountName !== '' ? $accountName : (trim((string) $lockedUser->full_name) ?: 'DANMUSA Customer');
+            $resolvedName = $accountName !== '' ? $accountName : (trim((string) $lockedUser->full_name) ?: 'SwiftPay Customer');
 
             if ($account === null) {
                 $account = VirtualAccount::create([
@@ -540,7 +540,7 @@ class PaystackVirtualAccountService
         $parts = array_values(array_filter($parts, static fn (string $p): bool => $p !== ''));
 
         if ($parts === []) {
-            return ['DANMUSA', 'Customer'];
+            return ['SwiftPay', 'Customer'];
         }
 
         if (count($parts) === 1) {

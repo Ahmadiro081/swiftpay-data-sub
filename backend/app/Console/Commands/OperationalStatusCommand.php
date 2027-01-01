@@ -26,7 +26,7 @@ class OperationalStatusCommand extends Command
         $notifications = $snapshot['notifications'];
         $backlog = $snapshot['maintenance_backlog'];
 
-        $this->info('DANMUSA DATA SUB — Operational Status (' . $snapshot['generated_at'] . ')');
+        $this->info('SWIFTPAY DATA SUB — Operational Status (' . $snapshot['generated_at'] . ')');
         $this->line(sprintf(
             'Pending Transactions: total=%d reconciliation_required=%d (paystack=%d, vtu=%d/%d, electricity=%d/%d, cable_tv=%d/%d, education_pin=%d/%d)',
             $pending['total_pending'],

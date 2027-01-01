@@ -154,7 +154,7 @@ export function DanmusaWelcomeLoader({
             source={LANDING_LOGO}
             style={styles.welcomeLoaderLogo}
             resizeMode="cover"
-            accessibilityLabel="DANMUSA DATA SUB"
+            accessibilityLabel="SWIFTPAY DATA SUB"
           />
         </View>
       </View>
@@ -183,7 +183,7 @@ export function BrandMark({
         source={inverted ? LOGO_3_SYMBOL_LIGHT : LOGO_3_SYMBOL}
         style={{ width: size, height: size, borderRadius: Math.round(size * 0.24) }}
         resizeMode="cover"
-        accessibilityLabel="DANMUSA DATA SUB logo"
+        accessibilityLabel="SWIFTPAY DATA SUB logo"
       />
     </View>
   );
@@ -202,7 +202,7 @@ export function BrandHeader({
         <BrandMark size={42} inverted={inverted} />
         <View>
           <Text style={[styles.brandName, inverted && styles.brandNameInverted]}>
-            DANMUSA <Text style={styles.brandHighlight}>DATA SUB</Text>
+            SWIFTPAY <Text style={styles.brandHighlight}>DATA SUB</Text>
           </Text>
           {subtitle ? (
             <Text style={[styles.brandSubtitle, inverted && styles.brandSubtitleInverted]}>

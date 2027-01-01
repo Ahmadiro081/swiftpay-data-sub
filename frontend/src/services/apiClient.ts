@@ -1,5 +1,5 @@
 /**
- * DANMUSA DATA SUB — PHP Laravel API Integration Boundary & HTTP Client Layer
+ * SWIFTPAY DATA SUB — PHP Laravel API Integration Boundary & HTTP Client Layer
  *
  * SECURITY ARCHITECTURE NOTE:
  * - Frontend demo stage uses browser localStorage for simulated persistence.
@@ -40,7 +40,7 @@ export interface ApiResult<T> {
   simulated: boolean;
 }
 
-const WEB_AUTH_TOKEN_STORAGE_KEY = 'danmusa_web_sanctum_token';
+const WEB_AUTH_TOKEN_STORAGE_KEY = 'swiftpay_web_sanctum_token';
 
 export function getStoredWebAuthToken(): string | null {
   if (typeof window === 'undefined') return null;

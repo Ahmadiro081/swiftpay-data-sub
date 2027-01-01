@@ -61,7 +61,7 @@ class PlatformMaintenanceModeTest extends TestCase
         // 2. Customer cannot change platform settings.
         Sanctum::actingAs($customer);
         $this->patchJson('/api/v1/admin/settings', [
-            'support_email' => 'support@danmusadatasub.ng',
+            'support_email' => 'support@swiftpaydatasub.com.ng',
             'support_phone' => '08146557980 / +234 812 778 8790',
             'electricity_service_fee' => 100,
             'cable_tv_service_fee' => 100,
@@ -71,7 +71,7 @@ class PlatformMaintenanceModeTest extends TestCase
         // 3. Super Admin enables maintenance mode with custom message.
         Sanctum::actingAs($superAdmin);
         $this->patchJson('/api/v1/admin/settings', [
-            'support_email' => 'support@danmusadatasub.ng',
+            'support_email' => 'support@swiftpaydatasub.com.ng',
             'support_phone' => '08146557980 / +234 812 778 8790',
             'electricity_service_fee' => 100,
             'cable_tv_service_fee' => 100,
@@ -145,7 +145,7 @@ class PlatformMaintenanceModeTest extends TestCase
         // 6. Super Admin can still disable maintenance mode.
         Sanctum::actingAs($superAdmin);
         $this->patchJson('/api/v1/admin/settings', [
-            'support_email' => 'support@danmusadatasub.ng',
+            'support_email' => 'support@swiftpaydatasub.com.ng',
             'support_phone' => '08146557980 / +234 812 778 8790',
             'electricity_service_fee' => 100,
             'cable_tv_service_fee' => 100,

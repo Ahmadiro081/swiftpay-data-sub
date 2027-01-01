@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 
 export const THEME = {
   colors: {
-    // Official DANMUSA DATA SUB palette
+    // Official SWIFTPAY DATA SUB palette
     deepNavy: '#101D35',
     navy: '#0F172A',
     heroBg: '#06204E',

@@ -867,7 +867,7 @@ class AdminUserController extends Controller
                 app(NotificationOutboxService::class)->sendAccountUpdateNotification(
                     user: $notifiedUser,
                     subject: 'Account role updated',
-                    summary: "Your account role on DANMUSA DATA SUB has been updated to {$roleLabel}. Please sign in again to access your updated portal.",
+                    summary: "Your account role on SWIFTPAY DATA SUB has been updated to {$roleLabel}. Please sign in again to access your updated portal.",
                     eventType: 'account_role_updated',
                 );
             }

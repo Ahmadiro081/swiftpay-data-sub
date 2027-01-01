@@ -272,7 +272,7 @@ function CustomerTabs() {
               <View style={styles.headerBrandRow}>
                 <BrandMark size={26} />
                 <Text style={[styles.headerBrandTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-                  DANMUSA <Text style={[styles.headerBrandAccent, isDark && { color: '#60A5FA' }]}>DATA SUB</Text>
+                  SWIFTPAY <Text style={[styles.headerBrandAccent, isDark && { color: '#60A5FA' }]}>DATA SUB</Text>
                 </Text>
               </View>
             ),
@@ -291,7 +291,7 @@ function CustomerTabs() {
                 <View style={styles.headerBrandRow}>
                   <BrandMark size={28} />
                   <Text style={[styles.headerBrandTitle, { color: colors.textPrimary }]}>
-                    DANMUSA <Text style={[styles.headerBrandAccent, isDark && { color: '#60A5FA' }]}>{isSuperAdmin ? 'SUPER ADMIN' : 'ADMIN'}</Text>
+                    SWIFTPAY <Text style={[styles.headerBrandAccent, isDark && { color: '#60A5FA' }]}>{isSuperAdmin ? 'SUPER ADMIN' : 'ADMIN'}</Text>
                   </Text>
                 </View>
               ),
@@ -477,7 +477,7 @@ export function AppNavigator() {
           <MainStack.Screen name="AccountDetails" component={AccountDetailsScreen} options={{ title: 'Account Details' }} />
           <MainStack.Screen name="SecuritySettings" component={SecuritySettingsScreen} options={{ title: 'Security' }} />
           <MainStack.Screen name="Preferences" component={PreferencesScreen} options={{ title: 'Preferences' }} />
-          <MainStack.Screen name="AboutApp" component={AboutAppScreen} options={{ title: 'About DANMUSA' }} />
+          <MainStack.Screen name="AboutApp" component={AboutAppScreen} options={{ title: 'About SwiftPay' }} />
           <MainStack.Screen name="Notifications" component={NotificationsScreen} options={{ title: 'Notifications' }} />
           <MainStack.Screen name="Referrals" component={ReferralsScreen} options={{ title: 'Referrals & Rewards' }} />
           <MainStack.Screen name="Support" component={SupportScreen} options={{ title: 'Support Desk' }} />

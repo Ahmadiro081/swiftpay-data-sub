@@ -85,7 +85,7 @@ interface PricingDraft {
   resellerPrice: string;
 }
 
-const SEEN_PROVIDER_COSTS_KEY = 'danmusa_admin_seen_provider_costs_v1';
+const SEEN_PROVIDER_COSTS_KEY = 'swiftpay_admin_seen_provider_costs_v1';
 
 function readSeenProviderCosts(): Record<string, number> {
   try {
@@ -568,7 +568,7 @@ export function AdminDataPlansPricingPage({ title }: { title: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-[#6B7280]">
-          Review provider costs and manage DANMUSA customer and reseller selling prices.
+          Review provider costs and manage SwiftPay customer and reseller selling prices.
         </p>
         {isLiveAdmin ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -3475,7 +3475,7 @@ export function AdminPlatformSettingsPage() {
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = `danmusa-test-records-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                    a.download = `swiftpay-test-records-backup-${new Date().toISOString().slice(0, 10)}.json`;
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);

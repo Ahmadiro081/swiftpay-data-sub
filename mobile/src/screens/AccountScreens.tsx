@@ -107,7 +107,7 @@ export function ProfileScreen() {
     if (signingOut) return;
     showConfirmDialog({
       title: 'Sign Out?',
-      description: 'You will be signed out of your DANMUSA DATA SUB session on this device.',
+      description: 'You will be signed out of your SWIFTPAY DATA SUB session on this device.',
       confirmLabel: 'Sign Out',
       variant: 'danger',
       onConfirm: () => {
@@ -135,7 +135,7 @@ export function ProfileScreen() {
           </View>
           <View style={styles.profileHeroTextCol}>
             <Text style={styles.heroName} numberOfLines={1}>
-              {user?.fullName || 'DANMUSA User'}
+              {user?.fullName || 'SwiftPay User'}
             </Text>
             <Text style={styles.heroMeta} numberOfLines={1}>
               {user?.email || 'No email available'}
@@ -247,7 +247,7 @@ export function ProfileScreen() {
           {
             route: 'AboutApp',
             icon: 'information-circle-outline',
-            title: 'About DANMUSA',
+            title: 'About SwiftPay',
             sub: 'App version, headquarters & contact',
           },
         ]}

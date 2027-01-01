@@ -21,7 +21,7 @@ class PlatformSettingsService
     public function defaults(): array
     {
         return [
-            'support_email' => 'support@danmusadatasub.ng',
+            'support_email' => 'support@swiftpaydatasub.com.ng',
             'support_phone' => '08146557980 / +234 812 778 8790',
             'electricity_service_fee' => 100,
             'cable_tv_service_fee' => 100,
@@ -33,7 +33,7 @@ class PlatformSettingsService
             'referral_commission_percent' => 1.0,
             'referral_min_payout_ngn' => 500,
             'latest_android_version_code' => 7,
-            'android_update_url' => 'https://play.google.com/store/apps/details?id=ng.danmusadatasub.app',
+            'android_update_url' => 'https://play.google.com/store/apps/details?id=ng.swiftpaydatasub.app',
             'android_force_update' => false,
             'popup_notice_active' => false,
             'popup_notice_id' => '',

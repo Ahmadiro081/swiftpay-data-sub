@@ -87,12 +87,12 @@ class User extends Authenticatable
         if (is_callable($callback)) {
             $resetUrl = (string) $callback($this, (string) $token);
         } else {
-            $configured = trim((string) config('app.frontend_url', 'https://danmusadatasub.com.ng'));
+            $configured = trim((string) config('app.frontend_url', 'https://swiftpaydatasub.com.ng'));
             if (
                 $configured === ''
                 || (app()->environment('production') && preg_match('/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/|$)/i', $configured) === 1)
             ) {
-                $configured = 'https://danmusadatasub.com.ng';
+                $configured = 'https://swiftpaydatasub.com.ng';
             }
             $resetUrl = rtrim($configured, '/')
                 . '/forgot-password?token=' . urlencode((string) $token)
@@ -103,11 +103,11 @@ class User extends Authenticatable
         $recipientName = trim((string) ($this->full_name ?? 'Customer')) ?: 'Customer';
 
         $textBody = "Hello {$recipientName},\n\n"
-            . "We received a request to reset your DANMUSA DATA SUB password.\n\n"
+            . "We received a request to reset your SWIFTPAY DATA SUB password.\n\n"
             . "Reset your password using this link:\n{$resetUrl}\n\n"
             . "This link expires in {$expireMinutes} minutes and can only be used once.\n"
             . "If you did not request a password reset, please ignore this email.\n\n"
-            . 'DANMUSA DATA SUB';
+            . 'SWIFTPAY DATA SUB';
 
         $htmlBody = BrandedEmailTemplate::render([
             'heading' => 'Reset your password',

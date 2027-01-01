@@ -472,10 +472,10 @@ export function LoginPage() {
   // Role is always taken from the authenticated account, never from user selection.
   const redirectForRole = (role: UserRole, userId?: string) => {
     try {
-      const savedRoute = localStorage.getItem('danmusa_idle_resume_route') || '';
-      const savedUserId = localStorage.getItem('danmusa_idle_resume_user_id') || '';
-      localStorage.removeItem('danmusa_idle_resume_route');
-      localStorage.removeItem('danmusa_idle_resume_user_id');
+      const savedRoute = localStorage.getItem('swiftpay_idle_resume_route') || '';
+      const savedUserId = localStorage.getItem('swiftpay_idle_resume_user_id') || '';
+      localStorage.removeItem('swiftpay_idle_resume_route');
+      localStorage.removeItem('swiftpay_idle_resume_user_id');
 
       if (savedRoute && (!userId || !savedUserId || savedUserId === String(userId))) {
         const allowedPrefix = isAdminRole(role)
@@ -835,7 +835,7 @@ export function RegisterPage() {
         'warningMessage' in res && typeof res.warningMessage === 'string'
           ? res.warningMessage
           : undefined;
-      toast.success('Account created! Welcome to DANMUSA DATA SUB.');
+      toast.success('Account created! Welcome to SWIFTPAY DATA SUB.');
       if (useLaravel && res.user) {
         if (isAdminRole(res.user.role)) {
           navigate('/admin');

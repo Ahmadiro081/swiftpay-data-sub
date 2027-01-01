@@ -693,7 +693,7 @@ function LiveWalletPage() {
         Need help?{' '}
         <a
           href={`${BUSINESS_IDENTITY.whatsappUrl}?text=${encodeURIComponent(
-            'Hello DANMUSA Support, I need help funding my wallet.'
+            'Hello SwiftPay Support, I need help funding my wallet.'
           )}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -1085,7 +1085,7 @@ export function WalletPage() {
               <div className="flex justify-between gap-3">
                 <span className="text-[#64748B] shrink-0">Account Name</span>
                 <span className="font-semibold text-[#101D35] text-right">
-                  DANMUSA DATA SUB / {currentUser?.fullName.split(' ')[0]}
+                  SWIFTPAY DATA SUB / {currentUser?.fullName.split(' ')[0]}
                 </span>
               </div>
             </div>
@@ -1166,7 +1166,7 @@ export function WalletPage() {
         <div className="space-y-5">
           <div className="p-4 rounded-[12px] bg-[#0B1F4A] text-white flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs text-white/85 font-semibold">DANMUSA DATA SUB</p>
+              <p className="text-xs text-white/85 font-semibold">SWIFTPAY DATA SUB</p>
               <p className="text-xs text-white/70 mt-0.5 truncate">{currentUser?.email}</p>
             </div>
             <p className="text-xl font-bold tabular-nums text-[#4ADE80] shrink-0">

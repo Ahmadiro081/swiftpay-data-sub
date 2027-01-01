@@ -133,12 +133,12 @@ class AppServiceProvider extends ServiceProvider
         });
 
         ResetPassword::createUrlUsing(function (object $notifiable, string $token): string {
-            $configured = trim((string) config('app.frontend_url', 'https://danmusadatasub.com.ng'));
+            $configured = trim((string) config('app.frontend_url', 'https://swiftpaydatasub.com.ng'));
             if (
                 $configured === ''
                 || (app()->environment('production') && preg_match('/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/|$)/i', $configured) === 1)
             ) {
-                $configured = 'https://danmusadatasub.com.ng';
+                $configured = 'https://swiftpaydatasub.com.ng';
             }
             $frontendBase = rtrim($configured, '/');
             $email = method_exists($notifiable, 'getEmailForPasswordReset')

@@ -436,7 +436,7 @@ class OtpService
     {
         $label = str_replace('_', ' ', $purpose);
         $message = sprintf(
-            'Your DANMUSA DATA SUB %s code is %s. It expires in %d minutes. Never share this code with anyone.',
+            'Your SWIFTPAY DATA SUB %s code is %s. It expires in %d minutes. Never share this code with anyone.',
             $label,
             $plainOtp,
             $expiresMinutes,

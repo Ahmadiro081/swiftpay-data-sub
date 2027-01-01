@@ -231,8 +231,8 @@ export function PublicLayout() {
               <ul className="space-y-2.5 text-sm text-[#E2E8F0]">
                 <li className="flex items-center gap-2">
                   <Mail className="h-4 w-4 text-[#94A3B8] shrink-0" strokeWidth={DS_ICON_STROKE} />
-                  <a href="mailto:support@danmusadatasub.ng" className="hover:text-white transition-colors">
-                    support@danmusadatasub.ng
+                  <a href="mailto:support@swiftpaydatasub.com.ng" className="hover:text-white transition-colors">
+                    support@swiftpaydatasub.com.ng
                   </a>
                 </li>
                 <li className="flex items-center gap-2">
@@ -251,7 +251,7 @@ export function PublicLayout() {
           </div>
 
           <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#94A3B8]">
-            <p>&copy; {currentYear} DANMUSA DATA SUB. All rights reserved.</p>
+            <p>&copy; {currentYear} SWIFTPAY DATA SUB. All rights reserved.</p>
             <p className="text-[#CBD5E1]">
               Developed by Ahmad Ibrahim ·{' '}
               <a href="tel:08146557980" className="hover:text-white transition-colors">

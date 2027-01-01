@@ -1,5 +1,5 @@
 /**
- * DANMUSA DATA SUB — Canonical PHP Laravel REST API Route Map
+ * SWIFTPAY DATA SUB — Canonical PHP Laravel REST API Route Map
  * Shared across React Web, Admin Dashboard, and React Native Android.
  */
 

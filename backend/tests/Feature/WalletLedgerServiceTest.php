@@ -37,7 +37,7 @@ class WalletLedgerServiceTest extends TestCase
             'public_key' => 'pk_test_isolated_unit_only',
             'secret_key' => 'sk_test_isolated_unit_only',
             'webhook_secret' => 'whsec_test_isolated_unit_only',
-            'callback_url' => 'https://danmusadatasub.ng/wallet/callback',
+            'callback_url' => 'https://swiftpaydatasub.com.ng/wallet/callback',
             'currency' => 'NGN',
             'timeout' => 10,
         ]);

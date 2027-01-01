@@ -9,7 +9,7 @@ class ApplyDataSnapPricingPolicy extends Command
 {
     protected $signature = 'vtu:apply-datasnap-pricing {--dry-run : Preview pricing without saving changes}';
 
-    protected $description = 'Apply approved DANMUSA customer and reseller pricing policy to local DataSnap data plans';
+    protected $description = 'Apply approved SwiftPay customer and reseller pricing policy to local DataSnap data plans';
 
     public function handle(DataSnapPricingPolicyService $policyService): int
     {

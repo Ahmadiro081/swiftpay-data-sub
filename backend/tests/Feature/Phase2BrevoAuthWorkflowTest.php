@@ -24,8 +24,8 @@ class Phase2BrevoAuthWorkflowTest extends TestCase
             'services.email_notifications.driver' => 'brevo',
             'services.email_notifications.brevo_api_key' => $apiKey,
             'services.email_notifications.brevo_base_url' => 'https://api.brevo.com/v3',
-            'services.email_notifications.from_address' => 'noreply@danmusadatasub.com.ng',
-            'services.email_notifications.from_name' => 'DANMUSA DATA SUB',
+            'services.email_notifications.from_address' => 'noreply@swiftpaydatasub.com.ng',
+            'services.email_notifications.from_name' => 'SWIFTPAY DATA SUB',
         ]);
         $this->app->forgetInstance(EmailNotificationProviderInterface::class);
     }
@@ -194,12 +194,12 @@ class Phase2BrevoAuthWorkflowTest extends TestCase
         Http::assertSent(function (HttpClientRequest $request) use ($user): bool {
             return $request->url() === 'https://api.brevo.com/v3/smtp/email'
                 && $request->hasHeader('api-key', 'xkeysib-phase2-test-key')
-                && $request['sender']['email'] === 'noreply@danmusadatasub.com.ng'
+                && $request['sender']['email'] === 'noreply@swiftpaydatasub.com.ng'
                 && $request['to'][0]['email'] === $user->email
                 && str_contains((string) $request['subject'], 'Verification Code');
         });
 
-        $this->assertStringContainsString('DANMUSA DATA SUB', $capturedHtml);
+        $this->assertStringContainsString('SWIFTPAY DATA SUB', $capturedHtml);
         $this->assertStringContainsString('password reset', strtolower($capturedHtml));
 
         preg_match('/\b(\d{6})\b/', strip_tags($capturedHtml), $matches);
@@ -252,7 +252,7 @@ class Phase2BrevoAuthWorkflowTest extends TestCase
         $this->enableBrevo();
         config([
             'app.url' => 'http://localhost:8000',
-            'app.frontend_url' => 'https://danmusadatasub.com.ng',
+            'app.frontend_url' => 'https://swiftpaydatasub.com.ng',
         ]);
 
         $user = User::query()->create([

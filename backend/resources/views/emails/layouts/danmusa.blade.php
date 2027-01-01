@@ -55,12 +55,12 @@
                       <tr>
                         @if (! empty($logoUrl))
                           <td valign="middle" style="padding-right:10px;">
-                            <img src="{{ $logoUrl }}" width="24" height="24" alt="DANMUSA DATA SUB" style="display:block;width:24px;height:24px;border-radius:6px;" />
+                            <img src="{{ $logoUrl }}" width="24" height="24" alt="SWIFTPAY DATA SUB" style="display:block;width:24px;height:24px;border-radius:6px;" />
                           </td>
                         @endif
                         <td valign="middle">
                           <span style="font-size:20px;line-height:1.2;font-weight:700;color:#0B1F4A;letter-spacing:-0.01em;">
-                            DANMUSA DATA SUB
+                            SWIFTPAY DATA SUB
                           </span>
                         </td>
                       </tr>
@@ -85,18 +85,18 @@
           <tr>
             <td bgcolor="#F8FAFC" class="email-footer" style="background-color:#F8FAFC;padding:20px 32px;border-top:1px solid #E5E7EB;color:#6B7280;">
               <p style="margin:0;font-size:12px;font-weight:700;color:#0B1F4A;">
-                DANMUSA DATA SUB
+                SWIFTPAY DATA SUB
               </p>
               <p style="margin:6px 0 0;font-size:12px;line-height:1.5;color:#6B7280;">
                 Support:
-                <a href="mailto:{{ $supportEmail ?? 'support@danmusadatasub.ng' }}" style="color:#2563EB;text-decoration:none;">{{ $supportEmail ?? 'support@danmusadatasub.ng' }}</a>
+                <a href="mailto:{{ $supportEmail ?? 'support@swiftpaydatasub.com.ng' }}" style="color:#2563EB;text-decoration:none;">{{ $supportEmail ?? 'support@swiftpaydatasub.com.ng' }}</a>
                 &middot; WhatsApp:
                 <a href="{{ $supportWhatsappUrl ?? 'https://wa.me/2348111335568' }}" style="color:#2563EB;text-decoration:none;">{{ $supportWhatsappDisplay ?? '08111335568' }}</a>
                 &middot;
-                <a href="{{ $privacyUrl ?? 'https://danmusadatasub.com.ng/privacy-policy' }}" style="color:#2563EB;text-decoration:none;">Privacy Policy</a>
+                <a href="{{ $privacyUrl ?? 'https://swiftpaydatasub.com.ng/privacy-policy' }}" style="color:#2563EB;text-decoration:none;">Privacy Policy</a>
               </p>
               <p style="margin:8px 0 0;font-size:11px;line-height:1.5;color:#6B7280;">
-                You received this email because you have an account on DANMUSA DATA SUB.
+                You received this email because you have an account on SWIFTPAY DATA SUB.
               </p>
             </td>
           </tr>

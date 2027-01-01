@@ -42,7 +42,7 @@ class PaystackVerificationAndWebhookTest extends TestCase
             'public_key' => 'pk_test_phase4',
             'secret_key' => self::FAKE_SECRET,
             'webhook_secret' => self::FAKE_WEBHOOK_SECRET,
-            'callback_url' => 'https://danmusadatasub.ng/wallet/callback',
+            'callback_url' => 'https://swiftpaydatasub.com.ng/wallet/callback',
             'currency' => 'NGN',
             'timeout' => 10,
             'min_deposit_ngn' => 500,

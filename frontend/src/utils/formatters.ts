@@ -90,7 +90,7 @@ export function downloadBrandedPdfReceipt(tx: Transaction): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `DANMUSA-DATA-SUB-Receipt-${tx.reference}.html`;
+  link.download = `SWIFTPAY-DATA-SUB-Receipt-${tx.reference}.html`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -213,7 +213,7 @@ export async function shareBrandedReceiptImage(tx: Transaction): Promise<'shared
   });
 
   ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
-  const brandTitle = 'DANMUSA DATA SUB';
+  const brandTitle = 'SWIFTPAY DATA SUB';
   const titleWidth = ctx.measureText(brandTitle).width;
   const logoSize = logoImg ? 48 : 0;
   const logoGap = logoImg ? 14 : 0;
@@ -301,7 +301,7 @@ export async function shareBrandedReceiptImage(tx: Transaction): Promise<'shared
   ctx.fillStyle = '#94A3B8';
   ctx.font = '500 16px system-ui, -apple-system, sans-serif';
   ctx.fillText(
-    'DANMUSA DATA SUB · VTU, Airtime & Bills · Katsina State, Nigeria',
+    'SWIFTPAY DATA SUB · VTU, Airtime & Bills · Katsina State, Nigeria',
     width / 2,
     cardY + cardH - 34
   );
@@ -313,7 +313,7 @@ export async function shareBrandedReceiptImage(tx: Transaction): Promise<'shared
     throw new Error('Could not generate receipt image');
   }
 
-  const filename = `DANMUSA-Receipt-${tx.reference}.png`;
+  const filename = `SwiftPay-Receipt-${tx.reference}.png`;
   const file = new File([blob], filename, { type: 'image/png' });
 
   if (
@@ -324,7 +324,7 @@ export async function shareBrandedReceiptImage(tx: Transaction): Promise<'shared
   ) {
     await navigator.share({
       files: [file],
-      title: `DANMUSA Receipt (${tx.reference})`,
+      title: `SwiftPay Receipt (${tx.reference})`,
     });
     return 'shared';
   }
@@ -346,7 +346,7 @@ export function sanitizeCsvCell(value: unknown): string {
   return `"${formulaSafe.replace(/"/g, '""')}"`;
 }
 
-export function exportTransactionsCsv(transactions: Transaction[], filename = 'danmusa-data-sub-transactions.csv'): void {
+export function exportTransactionsCsv(transactions: Transaction[], filename = 'swiftpay-data-sub-transactions.csv'): void {
   const headers = ['Reference', 'Date', 'User', 'Service', 'Network/Provider', 'Package', 'Recipient', 'Amount (NGN)', 'Fee (NGN)', 'Total (NGN)', 'Status', 'Mode'];
   const rows = transactions.map((t) => [
     t.reference,

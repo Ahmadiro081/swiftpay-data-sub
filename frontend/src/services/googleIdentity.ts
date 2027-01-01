@@ -1,5 +1,5 @@
 /**
- * DANMUSA DATA SUB — Google Identity Services (GIS) Web Loader & Helper
+ * SWIFTPAY DATA SUB — Google Identity Services (GIS) Web Loader & Helper
  *
  * Loads https://accounts.google.com/gsi/client at most once per page session
  * and exposes typed helpers for obtaining a Google OIDC ID token (credential)
@@ -7,7 +7,7 @@
  */
 
 export const GOOGLE_GSI_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
-const GOOGLE_GSI_SCRIPT_ID = 'danmusa-google-gsi-script';
+const GOOGLE_GSI_SCRIPT_ID = 'swiftpay-google-gsi-script';
 
 export interface GoogleCredentialResponse {
   credential?: string;

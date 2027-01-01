@@ -115,7 +115,7 @@ class FirstDepositBonusTest extends TestCase
         Sanctum::actingAs($superAdmin);
 
         $this->patchJson('/api/v1/admin/settings', [
-            'support_email' => 'support@danmusadatasub.ng',
+            'support_email' => 'support@swiftpaydatasub.com.ng',
             'support_phone' => '08146557980 / +234 812 778 8790',
             'electricity_service_fee' => 100,
             'cable_tv_service_fee' => 100,

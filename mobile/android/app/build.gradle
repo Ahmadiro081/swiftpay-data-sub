@@ -86,9 +86,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'ng.danmusadatasub.app'
+    namespace 'ng.swiftpaydatasub.app'
     defaultConfig {
-        applicationId 'ng.danmusadatasub.app'
+        applicationId 'ng.swiftpaydatasub.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 17

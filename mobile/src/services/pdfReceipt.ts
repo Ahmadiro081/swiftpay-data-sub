@@ -19,7 +19,7 @@ export async function shareBrandedReceiptPdf(input: ShareableReceiptInput): Prom
     }
     await Sharing.shareAsync(uri, {
       mimeType: 'application/pdf',
-      dialogTitle: `DANMUSA Receipt - ${input.reference}`,
+      dialogTitle: `SwiftPay Receipt - ${input.reference}`,
       UTI: 'com.adobe.pdf',
     });
   } catch {

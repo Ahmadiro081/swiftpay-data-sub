@@ -80,7 +80,7 @@ class MonnifyDepositService
         }
 
         $accountReference = 'DMS-VA-' . strtoupper(substr(str_replace('-', '', (string) $user->id), 0, 12));
-        $accountName = trim((string) $user->full_name) ?: ('DANMUSA ' . $accountReference);
+        $accountName = trim((string) $user->full_name) ?: ('SWIFTPAY ' . $accountReference);
 
         // External API call happens outside DB::transaction so row locks are never held across HTTP I/O.
         $reserved = $this->monnifyService->reserveVirtualAccount(

@@ -1,5 +1,5 @@
 {
-  "name": "@danmusa-data-sub/mobile",
+  "name": "@swiftpay-data-sub/mobile",
   "version": "0.1.0",
   "private": true,
   "main": "src/index.ts",

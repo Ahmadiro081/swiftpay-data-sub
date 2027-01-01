@@ -6,7 +6,7 @@ use App\Services\Operations\PlatformSettingsService;
 
 class BrandedEmailTemplate
 {
-    private const DEFAULT_PUBLIC_ORIGIN = 'https://danmusadatasub.com.ng';
+    private const DEFAULT_PUBLIC_ORIGIN = 'https://swiftpaydatasub.com.ng';
 
     public static function frontendOrigin(): string
     {
@@ -23,7 +23,7 @@ class BrandedEmailTemplate
 
     public static function supportContacts(): array
     {
-        $supportEmail = 'support@danmusadatasub.ng';
+        $supportEmail = 'support@swiftpaydatasub.com.ng';
         try {
             $settings = app(PlatformSettingsService::class)->get();
             if (! empty($settings['support_email']) && is_string($settings['support_email'])) {
@@ -56,7 +56,7 @@ class BrandedEmailTemplate
     }
 
     /**
-     * Render a DANMUSA DATA SUB HTML email.
+     * Render a SWIFTPAY DATA SUB HTML email.
      *
      * @param  array{
      *     heading: string,
@@ -151,7 +151,7 @@ class BrandedEmailTemplate
 
     public static function wrapPlainText(string $subject, string $textBody): string
     {
-        $cleanHeading = trim(str_replace('DANMUSA DATA SUB —', '', $subject));
+        $cleanHeading = trim(str_replace('SWIFTPAY DATA SUB —', '', $subject));
         if ($cleanHeading === '') {
             $cleanHeading = 'Account Notification';
         }

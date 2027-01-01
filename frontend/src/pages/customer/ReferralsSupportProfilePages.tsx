@@ -134,7 +134,7 @@ export function ReferralsPage() {
   };
 
   const shareOnWhatsApp = () => {
-    const text = `Join me on DANMUSA DATA SUB for fast data, airtime & bill payments! Register with my referral code ${referralCode}: ${referralLink}`;
+    const text = `Join me on SWIFTPAY DATA SUB for fast data, airtime & bill payments! Register with my referral code ${referralCode}: ${referralLink}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 

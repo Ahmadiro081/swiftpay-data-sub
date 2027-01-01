@@ -1,5 +1,5 @@
 /**
- * DANMUSA DATA SUB — Unified Notification Design Tokens & Taxonomy
+ * SWIFTPAY DATA SUB — Unified Notification Design Tokens & Taxonomy
  * Shared across React Web and React Native Android so headings,
  * colors, durations, and status badges remain consistent.
  */

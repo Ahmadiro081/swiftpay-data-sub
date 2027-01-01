@@ -54,7 +54,7 @@ const DARK_COLORS: AppThemeColors = {
   headerBg: '#0F172A',
 };
 
-const THEME_STORAGE_KEY = 'danmusa_mobile_theme_mode';
+const THEME_STORAGE_KEY = 'swiftpay_mobile_theme_mode';
 
 interface ThemeContextValue {
   mode: AppThemeMode;

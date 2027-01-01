@@ -14,4 +14,4 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://danmusadatasub.com.ng/sitemap.xml
+Sitemap: https://swiftpaydatasub.com.ng/sitemap.xml

@@ -30,7 +30,7 @@ class AppErrorBoundary extends Component<
     if (this.state.errorMessage) {
       return (
         <View style={styles.errorContainer}>
-          <Text style={styles.errorTitle}>Unable to start DANMUSA DATA SUB</Text>
+          <Text style={styles.errorTitle}>Unable to start SWIFTPAY DATA SUB</Text>
           <Text style={styles.errorBody}>{this.state.errorMessage}</Text>
           <Pressable
             style={styles.retryButton}
@@ -51,7 +51,7 @@ export default function App() {
   const [showSplash, setShowSplash] = useState(true);
 
   if (!fontsLoaded && !fontError) {
-    return <DanmusaWelcomeLoader message="Starting DANMUSA DATA SUB..." />;
+    return <DanmusaWelcomeLoader message="Starting SWIFTPAY DATA SUB..." />;
   }
 
   return (

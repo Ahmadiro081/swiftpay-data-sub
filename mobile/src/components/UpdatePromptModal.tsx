@@ -16,8 +16,8 @@ import { mobileApiRequest } from '../services/mobileApiClient';
 import { THEME } from '../theme/tokens';
 
 const DEFAULT_PLAY_STORE_URL =
-  'https://play.google.com/store/apps/details?id=ng.danmusadatasub.app';
-const DISMISS_KEY = 'danmusa_update_dismissed_v1';
+  'https://play.google.com/store/apps/details?id=ng.swiftpaydatasub.app';
+const DISMISS_KEY = 'swiftpay_update_dismissed_v1';
 const DISMISS_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 interface PlatformStatusPayload {
@@ -128,7 +128,7 @@ export function UpdatePromptModal() {
 
           <Text style={[styles.title, { color: colors.textPrimary }]}>Update Available</Text>
           <Text style={[styles.body, { color: colors.textSecondary }]}>
-            A newer version of DANMUSA DATA SUB is available on Google Play with the latest fixes
+            A newer version of SWIFTPAY DATA SUB is available on Google Play with the latest fixes
             and improvements.
           </Text>
 

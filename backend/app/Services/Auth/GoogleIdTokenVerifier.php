@@ -90,7 +90,7 @@ class GoogleIdTokenVerifier
 
         $name = trim((string) ($payload['name'] ?? ''));
         if ($name === '') {
-            $name = strstr($email, '@', true) ?: 'DANMUSA User';
+            $name = strstr($email, '@', true) ?: 'SwiftPay User';
         }
 
         return [
