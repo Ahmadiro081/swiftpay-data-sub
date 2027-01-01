@@ -320,14 +320,14 @@ export function ResellerOverviewPage() {
         <div className="flex items-center gap-2">
           <Link
             to="/reseller/buy-services"
-            className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold px-3.5 py-2 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold px-3.5 py-2 transition-colors"
           >
             <Wifi className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
             <span>Buy Services</span>
           </Link>
           <Link
             to="/reseller/wallet"
-            className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#D1D5DB] bg-white hover:bg-[#F8FAFC] text-[#111827] text-xs font-semibold px-3.5 py-2 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#D1D5DB] bg-white hover:bg-[#F7F8F7] text-[#111827] text-xs font-semibold px-3.5 py-2 transition-colors"
           >
             <Wallet className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
             <span>Fund Wallet</span>
@@ -337,7 +337,7 @@ export function ResellerOverviewPage() {
 
       {/* Reseller KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="rounded-[16px] bg-[#0B1F4A] text-white p-4 flex flex-col justify-between">
+        <div className="rounded-[16px] bg-[#0C1F1A] text-white p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-slate-300 font-medium">Wallet Balance</p>
@@ -410,10 +410,10 @@ export function ResellerOverviewPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link
           to="/reseller/buy-services"
-          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#2563EB] transition-colors flex items-center justify-between gap-3"
+          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#059669] transition-colors flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
               <Wifi className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
             </div>
             <div>
@@ -426,10 +426,10 @@ export function ResellerOverviewPage() {
 
         <Link
           to="/reseller/commissions"
-          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#2563EB] transition-colors flex items-center justify-between gap-3"
+          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#059669] transition-colors flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
               <Award className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
             </div>
             <div>
@@ -442,10 +442,10 @@ export function ResellerOverviewPage() {
 
         <Link
           to="/reseller/wallet"
-          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#2563EB] transition-colors flex items-center justify-between gap-3"
+          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#059669] transition-colors flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
               <Wallet className="h-4 w-4" />
             </div>
             <div>
@@ -469,13 +469,13 @@ export function ResellerOverviewPage() {
             </p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-4">
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-4">
               <p className="text-[11px] font-semibold text-[#64748B]">7-Day Sales</p>
               <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#111827]">
                 {formatNaira(salesSummary.sevenDaySales)}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-4">
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-4">
               <p className="text-[11px] font-semibold text-[#64748B]">
                 {isLiveSession ? 'Commissions' : 'Est. Profit'}
               </p>
@@ -483,13 +483,13 @@ export function ResellerOverviewPage() {
                 {formatNaira(totalProfit ?? 0)}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-4">
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-4">
               <p className="text-[11px] font-semibold text-[#64748B]">Orders (7 Days)</p>
-              <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#2563EB]">
+              <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#059669]">
                 {salesSummary.sevenDayOrders}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-4">
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-4">
               <p className="text-[11px] font-semibold text-[#64748B]">Top Network</p>
               <p className="mt-1 font-display text-base font-bold text-[#111827]">
                 {salesSummary.topNetwork}
@@ -504,7 +504,7 @@ export function ResellerOverviewPage() {
               <h3 className="font-display font-bold text-base text-[#111827]">Account Level</h3>
               <Lock className="h-4 w-4 text-[#64748B]" />
             </div>
-            <p className="mt-2 font-display text-xl font-extrabold text-[#2563EB]">{currentTier}</p>
+            <p className="mt-2 font-display text-xl font-extrabold text-[#059669]">{currentTier}</p>
             <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
               Tier permissions are assigned by SWIFTPAY DATA SUB administrators based on verified
               monthly volume.
@@ -517,7 +517,7 @@ export function ResellerOverviewPage() {
                   className={cn(
                     'p-2.5 rounded-xl border flex items-center justify-between',
                     t.level === currentTier
-                      ? 'border-[#2563EB] bg-[#EFF6FF] font-semibold text-[#111827]'
+                      ? 'border-[#059669] bg-[#ECFDF5] font-semibold text-[#111827]'
                       : 'border-[#E5EAF2] text-[#64748B]'
                   )}
                 >
@@ -528,7 +528,7 @@ export function ResellerOverviewPage() {
             </div>
           </div>
 
-          <Link to="/reseller/pricing" className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1">
+          <Link to="/reseller/pricing" className="text-xs font-semibold text-[#059669] hover:underline inline-flex items-center gap-1">
             Compare full wholesale tariffs <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </Card>
@@ -539,7 +539,7 @@ export function ResellerOverviewPage() {
         <Card className="lg:col-span-8 overflow-hidden">
           <div className="px-6 py-4 border-b border-[#E5EAF2] flex items-center justify-between">
             <h3 className="font-display font-bold text-base text-[#111827]">Recent Reseller Orders</h3>
-            <Link to="/reseller/transactions" className="text-xs font-semibold text-[#2563EB] hover:underline">
+            <Link to="/reseller/transactions" className="text-xs font-semibold text-[#059669] hover:underline">
               View All
             </Link>
           </div>
@@ -584,7 +584,7 @@ export function ResellerOverviewPage() {
         <Card className="lg:col-span-4 overflow-hidden">
           <div className="px-6 py-4 border-b border-[#E5EAF2] flex items-center justify-between">
             <h3 className="font-display font-bold text-base text-[#111827]">Recent Commissions</h3>
-            <Link to="/reseller/commissions" className="text-xs font-semibold text-[#2563EB] hover:underline">
+            <Link to="/reseller/commissions" className="text-xs font-semibold text-[#059669] hover:underline">
               All
             </Link>
           </div>
@@ -861,7 +861,7 @@ export function ResellerBuyServicesPage() {
                   className={cn(
                     'p-3.5 rounded-xl border flex items-center gap-2.5 cursor-pointer transition-all disabled:opacity-50',
                     network === n
-                      ? 'border-[#2563EB] bg-[#EFF6FF]'
+                      ? 'border-[#059669] bg-[#ECFDF5]'
                       : 'border-[#E5EAF2] hover:bg-[#F6F8FF] hover:border-slate-300'
                   )}
                 >
@@ -1211,7 +1211,7 @@ export function ResellerCommissionsPage() {
           <StatCard
             label="Commission Rate"
             value={
-              <span className="text-[#2563EB]">
+              <span className="text-[#059669]">
                 {liveOverview && typeof liveOverview.commission_percent === 'number'
                   ? `${liveOverview.commission_percent}%`
                   : '—'}
@@ -1292,7 +1292,7 @@ export function ResellerCommissionsPage() {
         />
         <StatCard
           label="Commission Rate"
-          value={<span className="text-[#2563EB]">{state.settings.referralCommissionPercent}%</span>}
+          value={<span className="text-[#059669]">{state.settings.referralCommissionPercent}%</span>}
         />
       </div>
 
@@ -1376,8 +1376,8 @@ export function ResellerPricingPage() {
               className={cn(
                 'px-3 py-1.5 text-xs font-semibold rounded-[8px] cursor-pointer transition-colors',
                 netFilter === n
-                  ? 'bg-[#2563EB] text-white'
-                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F8FAFC]'
+                  ? 'bg-[#059669] text-white'
+                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F8F7]'
               )}
             >
               {n === 'ALL' ? 'All' : n}
@@ -1424,7 +1424,7 @@ export function ResellerPricingPage() {
                       {formatNaira(p.customerPrice)}
                     </td>
                     {isLiveSession ? (
-                      <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#2563EB]">
+                      <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#059669]">
                         {formatNaira(p.resellerPrices[activeTier])}
                       </td>
                     ) : (
@@ -1435,7 +1435,7 @@ export function ResellerPricingPage() {
                         <td className="py-3 px-4 text-right tabular-nums tabular-nums text-[#172033]">
                           {formatNaira(p.resellerPrices.Agent)}
                         </td>
-                        <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#2563EB]">
+                        <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#059669]">
                           {formatNaira(p.resellerPrices['Premium Agent'])}
                         </td>
                         <td className="py-3 px-4 text-right tabular-nums tabular-nums font-semibold text-[#111827]">
@@ -1501,7 +1501,7 @@ export function ResellerApiDocsPage() {
 
       <Card className="p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <Code2 className="h-5 w-5 text-[#2563EB]" />
+          <Code2 className="h-5 w-5 text-[#059669]" />
           <h3 className="font-display text-base font-bold text-[#111827]">Core Endpoints (Planned v1)</h3>
         </div>
         <div className="divide-y divide-[#E5EAF2] text-sm tabular-nums">
@@ -1514,7 +1514,7 @@ export function ResellerApiDocsPage() {
           ].map(([method, path, desc]) => (
             <div key={path} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <span className={cn('text-xs font-bold', method === 'POST' ? 'text-[#2563EB]' : 'text-[#16A34A]')}>
+                <span className={cn('text-xs font-bold', method === 'POST' ? 'text-[#059669]' : 'text-[#16A34A]')}>
                   {method}
                 </span>
                 <span className="text-[#111827]">{path}</span>
@@ -1532,7 +1532,7 @@ export function ResellerApiDocsPage() {
             <button
               type="button"
               onClick={() => copySnippet(samplePayload, 'Request JSON')}
-              className="text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1 cursor-pointer hover:underline"
+              className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1 cursor-pointer hover:underline"
             >
               <Copy className="h-3.5 w-3.5" /> Copy
             </button>
@@ -1548,12 +1548,12 @@ export function ResellerApiDocsPage() {
             <button
               type="button"
               onClick={() => copySnippet(sampleResponse, 'Response JSON')}
-              className="text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1 cursor-pointer hover:underline"
+              className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1 cursor-pointer hover:underline"
             >
               <Copy className="h-3.5 w-3.5" /> Copy
             </button>
           </div>
-          <pre className="p-4 rounded-[12px] bg-[#0B1F4A] text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
+          <pre className="p-4 rounded-[12px] bg-[#0C1F1A] text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
             {sampleResponse}
           </pre>
         </Card>

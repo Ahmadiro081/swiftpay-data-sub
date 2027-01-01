@@ -459,7 +459,7 @@ function LiveWalletPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-5 space-y-4">
       {/* Flat Deep Navy Wallet Balance Card */}
-      <div className="rounded-[16px] bg-[#0B1F4A] text-white p-4 space-y-2">
+      <div className="rounded-[16px] bg-[#0C1F1A] text-white p-4 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-slate-300 font-medium">Wallet Balance</p>
           <button
@@ -509,7 +509,7 @@ function LiveWalletPage() {
             <InlineLoading size="inline" label="Loading account..." />
           </div>
         ) : virtualAccount && assignmentStatus === 'active' ? (
-          <div className="rounded-[12px] border border-[#E5EAF2] bg-[#F8FAFC] p-3.5 space-y-3">
+          <div className="rounded-[12px] border border-[#E5EAF2] bg-[#F7F8F7] p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[11px] font-medium text-[#64748B]">Account Number</p>
@@ -523,7 +523,7 @@ function LiveWalletPage() {
                   navigator.clipboard?.writeText(virtualAccount.account_number);
                   toast.success('Account number copied.');
                 }}
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-[10px] bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-[10px] bg-[#059669] hover:bg-[#047857] active:bg-[#1E40AF] text-white px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Copy className="h-3.5 w-3.5" />
                 <span>Copy</span>
@@ -544,7 +544,7 @@ function LiveWalletPage() {
             </div>
           </div>
         ) : assignmentStatus === 'pending' ? (
-          <div className="rounded-[12px] border border-[#BFDBFE] bg-[#EFF6FF] p-3.5 space-y-2.5">
+          <div className="rounded-[12px] border border-[#BFDBFE] bg-[#ECFDF5] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-bold text-[#0F172A]">Assignment in Progress</p>
               <Badge status="Pending" />
@@ -566,7 +566,7 @@ function LiveWalletPage() {
             </Button>
           </div>
         ) : configured ? (
-          <div className="rounded-[12px] border border-[#E5EAF2] bg-[#F8FAFC] p-3.5 space-y-3">
+          <div className="rounded-[12px] border border-[#E5EAF2] bg-[#F7F8F7] p-3.5 space-y-3">
             {(assignmentStatus === 'failed' || assignmentStatus === 'identification_failed') && (
               <div className="rounded-[12px] border border-red-200 bg-red-50 p-3 text-xs text-[#DC2626]">
                 <p className="font-semibold">
@@ -646,7 +646,7 @@ function LiveWalletPage() {
             </Button>
           </div>
         ) : loading && provider === null ? (
-          <div className="rounded-[12px] border border-[#E5EAF2] bg-[#F8FAFC] p-3.5 text-xs text-[#64748B]">
+          <div className="rounded-[12px] border border-[#E5EAF2] bg-[#F7F8F7] p-3.5 text-xs text-[#64748B]">
             Checking bank account status...
           </div>
         ) : accountError || provider === null ? (
@@ -697,7 +697,7 @@ function LiveWalletPage() {
           )}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-[#2563EB] hover:underline"
+          className="font-semibold text-[#059669] hover:underline"
         >
           Chat on WhatsApp
         </a>
@@ -722,7 +722,7 @@ function LiveWalletPage() {
         ) : (
           <div className="divide-y divide-[#E5EAF2]/80">
             {deposits.map((dep) => (
-              <div key={dep.id} className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F8FAFC]">
+              <div key={dep.id} className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F7F8F7]">
                 <div className="min-w-0">
                   <p className="font-sans font-semibold text-xs text-[#111827] capitalize truncate">
                     {dep.channel.replace(/_/g, ' ')}
@@ -742,7 +742,7 @@ function LiveWalletPage() {
                         type="button"
                         disabled={verifyingRef === dep.reference}
                         onClick={() => void handleVerifyDeposit(dep.reference)}
-                        className="text-[11px] font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-[#059669] hover:underline cursor-pointer"
                       >
                         {verifyingRef === dep.reference ? 'Checking...' : 'Check'}
                       </button>
@@ -777,7 +777,7 @@ function LiveWalletPage() {
             {activities.map((act) => {
               const isCredit = act.direction === 'credit';
               return (
-                <div key={act.id} className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFC]">
+                <div key={act.id} className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F7F8F7]">
                   <div className="min-w-0">
                     <p className="font-sans font-semibold text-xs text-[#111827] truncate">
                       {act.description || act.source.replace(/_/g, ' ')}
@@ -943,7 +943,7 @@ export function WalletPage() {
 
       {/* Top Wallet KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-[16px] bg-[#0B1F4A] text-white p-5">
+        <div className="rounded-[16px] bg-[#0C1F1A] text-white p-5">
           <div>
             <p className="text-xs text-slate-300 font-medium">Available Demo Balance</p>
             <p className="mt-2 font-sans text-3xl font-bold tabular-nums text-white">
@@ -989,11 +989,11 @@ export function WalletPage() {
                 className={cn(
                   'p-4 rounded-2xl border text-left transition-all cursor-pointer',
                   method === 'Paystack'
-                    ? 'border-[#2563EB] bg-[#EFF6FF]'
-                    : 'border-[#E5E7EB] hover:bg-[#F8FAFC]'
+                    ? 'border-[#059669] bg-[#ECFDF5]'
+                    : 'border-[#E5E7EB] hover:bg-[#F7F8F7]'
                 )}
               >
-                <CreditCard className="h-5 w-5 text-[#2563EB] mb-2" />
+                <CreditCard className="h-5 w-5 text-[#059669] mb-2" />
                 <p className="font-sans font-bold text-sm text-[#111827]">Paystack Checkout</p>
                 <p className="text-xs text-[#6B7280] mt-0.5">Card, USSD, or Bank (Demo)</p>
               </button>
@@ -1005,11 +1005,11 @@ export function WalletPage() {
                 className={cn(
                   'p-4 rounded-[12px] border text-left transition-colors cursor-pointer',
                   method === 'Bank Transfer'
-                    ? 'border-[#2563EB] bg-[#EFF6FF]'
-                    : 'border-[#E5E7EB] hover:bg-[#F8FAFC]'
+                    ? 'border-[#059669] bg-[#ECFDF5]'
+                    : 'border-[#E5E7EB] hover:bg-[#F7F8F7]'
                 )}
               >
-                <Building className="h-5 w-5 text-[#2563EB] mb-2" />
+                <Building className="h-5 w-5 text-[#059669] mb-2" />
                 <p className="font-sans font-bold text-sm text-[#111827]">Bank Transfer</p>
                 <p className="text-xs text-[#6B7280] mt-0.5">Dedicated demo virtual account</p>
               </button>
@@ -1035,7 +1035,7 @@ export function WalletPage() {
                     type="button"
                     disabled={processingFunding}
                     onClick={() => setValue('amount', preset, { shouldValidate: true })}
-                    className="px-3.5 py-1.5 rounded-[8px] text-xs tabular-nums font-semibold bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB] transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-[8px] text-xs tabular-nums font-semibold bg-[#F7F8F7] border border-[#E5E7EB] text-[#111827] hover:border-[#059669] hover:bg-[#ECFDF5] hover:text-[#059669] transition-colors cursor-pointer"
                   >
                     +₦{preset.toLocaleString()}
                   </button>
@@ -1076,7 +1076,7 @@ export function WalletPage() {
                 <button
                   type="button"
                   onClick={handleCopyAccount}
-                  className="inline-flex items-center gap-1.5 tabular-nums font-bold text-[#2563EB] hover:underline cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 tabular-nums font-bold text-[#059669] hover:underline cursor-pointer shrink-0"
                 >
                   <span>{virtualAccountNumber}</span>
                   <Copy className="h-3.5 w-3.5" />
@@ -1116,7 +1116,7 @@ export function WalletPage() {
         ) : (
           <div className="divide-y divide-[#E5EAF2]/80">
             {activities.map((act) => (
-              <div key={act.id} className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFC]">
+              <div key={act.id} className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F7F8F7]">
                 <div className="min-w-0 flex items-center gap-2.5">
                   {act.type === 'Credit' ? (
                     <ArrowDownLeft className="h-4 w-4 text-[#16A34A] shrink-0" />
@@ -1164,7 +1164,7 @@ export function WalletPage() {
         maxWidth="max-w-md"
       >
         <div className="space-y-5">
-          <div className="p-4 rounded-[12px] bg-[#0B1F4A] text-white flex items-center justify-between gap-3">
+          <div className="p-4 rounded-[12px] bg-[#0C1F1A] text-white flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs text-white/85 font-semibold">SWIFTPAY DATA SUB</p>
               <p className="text-xs text-white/70 mt-0.5 truncate">{currentUser?.email}</p>
@@ -1596,7 +1596,7 @@ export function TransactionsPage({ scope = 'user' }: { scope?: 'user' | 'reselle
             <div>
               {groupedPaginated.map((group) => (
                 <div key={group.label}>
-                  <div className="px-4 py-1.5 bg-[#F8FAFC] border-y border-[#E5EAF2]/80 text-[11px] font-bold text-[#64748B]">
+                  <div className="px-4 py-1.5 bg-[#F7F8F7] border-y border-[#E5EAF2]/80 text-[11px] font-bold text-[#64748B]">
                     {group.label}
                   </div>
                   <div className="divide-y divide-[#E5EAF2]/70">
@@ -1616,9 +1616,9 @@ export function TransactionsPage({ scope = 'user' }: { scope?: 'user' | 'reselle
                       const iconBg = isCredit
                         ? 'bg-[#DCFCE7] text-[#16A34A]'
                         : tx.service === 'Data'
-                          ? 'bg-[#EFF6FF] text-[#2563EB]'
+                          ? 'bg-[#ECFDF5] text-[#059669]'
                           : tx.service === 'Airtime'
-                            ? 'bg-[#EFF6FF] text-[#2563EB]'
+                            ? 'bg-[#ECFDF5] text-[#059669]'
                             : 'bg-[#FFEDD5] text-[#EA580C]';
                       const statusCls =
                         tx.status === 'Successful'
@@ -1634,7 +1634,7 @@ export function TransactionsPage({ scope = 'user' }: { scope?: 'user' | 'reselle
                           key={tx.id}
                           type="button"
                           onClick={() => setSelectedTx(tx)}
-                          className="w-full text-left px-4 py-2.5 hover:bg-[#F8FAFC] transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                          className="w-full text-left px-4 py-2.5 hover:bg-[#F7F8F7] transition-colors flex items-center justify-between gap-3 cursor-pointer"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <span className={cn('h-9 w-9 rounded-[12px] flex items-center justify-center shrink-0', iconBg)}>

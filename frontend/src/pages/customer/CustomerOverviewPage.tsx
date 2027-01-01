@@ -373,11 +373,11 @@ export function CustomerOverviewPage() {
       )}
 
       {isLiveSession && currentUser && !currentUser.emailVerified && (
-        <div className="rounded-[12px] border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#111827]">
+        <div className="rounded-[12px] border border-[#BFDBFE] bg-[#ECFDF5] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#111827]">
           <span>Verify your email with your 6-digit OTP code.</span>
           <Link
             to="/verify-email"
-            className="inline-flex items-center rounded-[8px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold px-3 py-1.5 transition-colors shrink-0"
+            className="inline-flex items-center rounded-[8px] bg-[#059669] hover:bg-[#047857] text-white font-semibold px-3 py-1.5 transition-colors shrink-0"
           >
             Verify Email
           </Link>
@@ -388,7 +388,7 @@ export function CustomerOverviewPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-5 space-y-4">
       {/* Flat Deep Navy Balance Card */}
-      <div className="rounded-[16px] bg-[#0B1F4A] text-white p-4 space-y-4">
+      <div className="rounded-[16px] bg-[#0C1F1A] text-white p-4 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs text-slate-300">Welcome back,</p>
@@ -443,14 +443,14 @@ export function CustomerOverviewPage() {
         <div className="grid grid-cols-2 gap-2.5">
           <Link
             to="/dashboard/wallet"
-            className="inline-flex items-center justify-center gap-1.5 rounded-[12px] bg-white hover:bg-slate-100 text-[#0B1F4A] font-semibold text-xs h-10 px-3 transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-[12px] bg-white hover:bg-slate-100 text-[#0C1F1A] font-semibold text-xs h-10 px-3 transition-colors"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
             <span>Fund Wallet</span>
           </Link>
           <Link
             to="/dashboard/buy-data"
-            className="inline-flex items-center justify-center gap-1.5 rounded-[12px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs h-10 px-3 transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white font-semibold text-xs h-10 px-3 transition-colors"
           >
             <Wifi className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
             <span>Buy Data</span>
@@ -462,7 +462,7 @@ export function CustomerOverviewPage() {
         <button
           type="button"
           onClick={() => copyText(depositAccount.account_number!, 'Account number')}
-          className="w-full text-left rounded-[16px] bg-white border border-[#E5E7EB] px-4 py-3 flex items-center justify-between gap-2 hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+          className="w-full text-left rounded-[16px] bg-white border border-[#E5E7EB] px-4 py-3 flex items-center justify-between gap-2 hover:bg-[#F7F8F7] transition-colors cursor-pointer"
         >
           <div className="min-w-0">
             <p className="text-[11px] font-medium text-[#6B7280] truncate">
@@ -472,7 +472,7 @@ export function CustomerOverviewPage() {
               {depositAccount.account_number}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#EFF6FF] text-[#2563EB] px-2.5 py-1.5 text-xs font-semibold shrink-0">
+          <span className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#ECFDF5] text-[#059669] px-2.5 py-1.5 text-xs font-semibold shrink-0">
             <Copy className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
             <span>Copy</span>
           </span>
@@ -481,7 +481,7 @@ export function CustomerOverviewPage() {
         <button
           type="button"
           onClick={() => setSetupModalOpen(true)}
-          className="w-full rounded-[12px] bg-[#EFF6FF] border border-[#BFDBFE] hover:bg-[#DBEAFE] text-[#2563EB] text-xs font-semibold text-center py-2.5 px-3 transition-colors cursor-pointer"
+          className="w-full rounded-[12px] bg-[#ECFDF5] border border-[#BFDBFE] hover:bg-[#DBEAFE] text-[#059669] text-xs font-semibold text-center py-2.5 px-3 transition-colors cursor-pointer"
         >
           Get Your Dedicated Bank Account Number
         </button>
@@ -521,9 +521,9 @@ export function CustomerOverviewPage() {
               <Link
                 key={action.label}
                 to={action.to}
-                className="flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-[12px] hover:bg-[#F8FAFC] transition-colors"
+                className="flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-[12px] hover:bg-[#F7F8F7] transition-colors"
               >
-                <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+                <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
                   <Icon className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
                 </div>
                 <span className="text-[11px] font-medium text-[#111827] text-center truncate w-full">
@@ -538,13 +538,13 @@ export function CustomerOverviewPage() {
           <button
             type="button"
             onClick={() => copyText(currentUser.referralCode, 'Referral code')}
-            className="w-full rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB] hover:border-[#2563EB]/40 px-3 py-2 flex items-center justify-between text-xs cursor-pointer transition-colors"
+            className="w-full rounded-[12px] bg-[#F7F8F7] border border-[#E5E7EB] hover:border-[#059669]/40 px-3 py-2 flex items-center justify-between text-xs cursor-pointer transition-colors"
           >
             <span className="text-[#6B7280]">
               Referral Code:{' '}
               <span className="font-semibold text-[#111827]">{currentUser.referralCode}</span>
             </span>
-            <Copy className="h-3.5 w-3.5 text-[#2563EB]" strokeWidth={DS_ICON_STROKE} />
+            <Copy className="h-3.5 w-3.5 text-[#059669]" strokeWidth={DS_ICON_STROKE} />
           </button>
         )}
       </Card>
@@ -564,10 +564,10 @@ export function CustomerOverviewPage() {
               <Link
                 key={b.id}
                 to={targetUrl}
-                className="shrink-0 bg-white rounded-[12px] border border-[#E5E7EB] px-3 py-2 hover:border-[#2563EB]/50 transition-colors flex items-center gap-2 text-xs"
+                className="shrink-0 bg-white rounded-[12px] border border-[#E5E7EB] px-3 py-2 hover:border-[#059669]/50 transition-colors flex items-center gap-2 text-xs"
               >
                 <span className="font-semibold text-[#111827]">{b.label || b.recipient || 'Saved'}</span>
-                <span className="tabular-nums text-[#2563EB]">{b.recipient || ''}</span>
+                <span className="tabular-nums text-[#059669]">{b.recipient || ''}</span>
               </Link>
             );
           })}
@@ -580,7 +580,7 @@ export function CustomerOverviewPage() {
           <h3 className="font-sans font-semibold text-sm text-[#111827]">Recent Transactions</h3>
           <Link
             to="/dashboard/transactions"
-            className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1 whitespace-nowrap"
+            className="text-xs font-semibold text-[#059669] hover:underline inline-flex items-center gap-1 whitespace-nowrap"
           >
             <span>See All</span>
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
@@ -601,7 +601,7 @@ export function CustomerOverviewPage() {
             action={
               <Link
                 to="/dashboard/buy-data"
-                className="inline-flex items-center justify-center rounded-[12px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold px-4 py-2"
+                className="inline-flex items-center justify-center rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold px-4 py-2"
               >
                 Buy Data
               </Link>
@@ -643,7 +643,7 @@ export function CustomerOverviewPage() {
           ].map((item) => (
             <div
               key={item.label}
-              className="flex items-center justify-between rounded-[12px] border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-2.5"
+              className="flex items-center justify-between rounded-[12px] border border-[#E5E7EB] bg-[#F7F8F7] px-3 py-2.5"
             >
               <span className="text-xs font-medium text-[#111827]">{item.label}</span>
               <MoneyText amountNaira={item.value} className="text-xs font-bold text-[#111827]" />
@@ -672,7 +672,7 @@ export function CustomerOverviewPage() {
       >
         <div className="space-y-4">
           {/* Step 1: Transaction PIN */}
-          <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-3.5 space-y-2.5">
+          <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <p className="font-sans text-xs font-bold text-[#111827]">
                 1. 4-Digit Transaction PIN
@@ -737,7 +737,7 @@ export function CustomerOverviewPage() {
           </div>
 
           {/* Step 2: Dedicated Virtual Account */}
-          <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-3.5 space-y-2.5">
+          <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <p className="font-sans text-xs font-bold text-[#111827]">
                 2. Dedicated Bank Account (DVA)
@@ -756,14 +756,14 @@ export function CustomerOverviewPage() {
                   <p className="font-semibold text-[#111827] truncate">
                     {depositAccount.bank_name || 'Bank Account'}
                   </p>
-                  <p className="tabular-nums font-bold text-[#2563EB]">
+                  <p className="tabular-nums font-bold text-[#059669]">
                     {depositAccount.account_number}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => copyText(depositAccount.account_number!, 'Account number')}
-                  className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[#059669] hover:underline cursor-pointer"
                 >
                   Copy
                 </button>

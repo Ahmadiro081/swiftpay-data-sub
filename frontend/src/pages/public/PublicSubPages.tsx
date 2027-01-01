@@ -27,11 +27,11 @@ import { Button, Card, DS_ICON_STROKE, formatNaira } from '../../design-system';
 
 export function AboutPage() {
   return (
-    <div className="bg-[#F8FAFC] min-h-[calc(100vh-4rem)] font-sans">
+    <div className="bg-[#F7F8F7] min-h-[calc(100vh-4rem)] font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
         <Card className="p-6 sm:p-8">
           <div className="max-w-3xl space-y-3">
-            <h1 className="text-2xl sm:text-4xl font-bold text-[#0B1F4A] tracking-tight">
+            <h1 className="text-2xl sm:text-4xl font-bold text-[#0C1F1A] tracking-tight">
               About SWIFTPAY DATA SUB
             </h1>
             <p className="text-sm sm:text-base text-[#6B7280] leading-relaxed">
@@ -100,10 +100,10 @@ export function ServicesPage() {
   };
 
   return (
-    <div className="bg-[#F8FAFC] min-h-[calc(100vh-4rem)] font-sans">
+    <div className="bg-[#F7F8F7] min-h-[calc(100vh-4rem)] font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
         <div className="max-w-3xl space-y-2">
-          <h1 className="text-2xl sm:text-4xl font-bold text-[#0B1F4A] tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-bold text-[#0C1F1A] tracking-tight">
             Services
           </h1>
           <p className="text-sm sm:text-base text-[#6B7280]">
@@ -115,7 +115,7 @@ export function ServicesPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Card className="p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+              <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
                 <Wifi className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
               </div>
               <h2 className="text-lg font-semibold text-[#111827]">Mobile Data Subscriptions</h2>
@@ -137,7 +137,7 @@ export function ServicesPage() {
 
           <Card className="p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+              <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
                 <Smartphone className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
               </div>
               <h2 className="text-lg font-semibold text-[#111827]">Airtime Recharge</h2>
@@ -154,7 +154,7 @@ export function ServicesPage() {
 
           <Card className="p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+              <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
                 <Zap className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
               </div>
               <h2 className="text-lg font-semibold text-[#111827]">Electricity Bill Payments</h2>
@@ -171,7 +171,7 @@ export function ServicesPage() {
 
           <Card className="p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+              <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
                 <Tv className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
               </div>
               <h2 className="text-lg font-semibold text-[#111827]">Cable TV &amp; Exam PINs</h2>
@@ -274,11 +274,11 @@ export function PricingPage() {
   );
 
   return (
-    <div className="bg-[#F8FAFC] min-h-[calc(100vh-4rem)] font-sans">
+    <div className="bg-[#F7F8F7] min-h-[calc(100vh-4rem)] font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1.5">
-            <h1 className="text-2xl sm:text-4xl font-bold text-[#0B1F4A] tracking-tight">
+            <h1 className="text-2xl sm:text-4xl font-bold text-[#0C1F1A] tracking-tight">
               Data Pricing
             </h1>
             <p className="text-sm text-[#6B7280]">
@@ -297,7 +297,7 @@ export function PricingPage() {
                 className={cn(
                   'px-3.5 py-2 text-xs font-semibold rounded-[8px] transition-colors cursor-pointer whitespace-nowrap',
                   networkFilter === net
-                    ? 'bg-[#0B1F4A] text-white'
+                    ? 'bg-[#0C1F1A] text-white'
                     : 'text-[#6B7280] hover:text-[#111827]'
                 )}
               >
@@ -324,7 +324,7 @@ export function PricingPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-semibold text-[#6B7280]">
+                  <tr className="border-b border-[#E5E7EB] bg-[#F7F8F7] text-xs font-semibold text-[#6B7280]">
                     <th className="py-3.5 px-4">Network</th>
                     <th className="py-3.5 px-4">Plan Name</th>
                     <th className="py-3.5 px-4">Category</th>
@@ -337,7 +337,7 @@ export function PricingPage() {
                 </thead>
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {plans.map((p) => (
-                    <tr key={p.id} className="hover:bg-[#F8FAFC]">
+                    <tr key={p.id} className="hover:bg-[#F7F8F7]">
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
                           <NetworkMark network={p.network} size="sm" />
@@ -347,13 +347,13 @@ export function PricingPage() {
                       <td className="py-3 px-4 font-semibold text-[#111827]">{p.name}</td>
                       <td className="py-3 px-4 text-[#6B7280]">{p.category}</td>
                       <td className="py-3 px-4 text-[#6B7280]">{p.validityLabel}</td>
-                      <td className="py-3 px-4 text-right tabular-nums font-semibold text-[#0B1F4A]">
+                      <td className="py-3 px-4 text-right tabular-nums font-semibold text-[#0C1F1A]">
                         {formatNaira(p.customerPrice)}
                       </td>
                       <td className="py-3 px-4 text-right tabular-nums text-[#6B7280]">
                         {formatNaira(p.resellerPrices.Standard)}
                       </td>
-                      <td className="py-3 px-4 text-right tabular-nums text-[#2563EB] font-semibold">
+                      <td className="py-3 px-4 text-right tabular-nums text-[#059669] font-semibold">
                         {formatNaira(p.resellerPrices['Premium Agent'])}
                       </td>
                       <td className="py-3 px-4 text-right tabular-nums text-[#16A34A] font-semibold">
@@ -367,7 +367,7 @@ export function PricingPage() {
           </Card>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-4 p-6 sm:p-8 rounded-[16px] bg-[#0B1F4A] text-white">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-6 sm:p-8 rounded-[16px] bg-[#0C1F1A] text-white">
           <div className="space-y-1">
             <h2 className="text-xl font-bold text-white">Ready to get started?</h2>
             <p className="text-sm text-[#CBD5E1]">
@@ -376,7 +376,7 @@ export function PricingPage() {
           </div>
           <Link
             to="/register"
-            className="inline-flex items-center justify-center h-12 px-6 rounded-[12px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors"
+            className="inline-flex items-center justify-center h-12 px-6 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold transition-colors"
           >
             Create Account
           </Link>
@@ -387,7 +387,7 @@ export function PricingPage() {
 }
 
 const inputBaseClass =
-  'w-full h-12 px-4 rounded-[12px] border border-[#D1D5DB] bg-white text-[15px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15';
+  'w-full h-12 px-4 rounded-[12px] border border-[#D1D5DB] bg-white text-[15px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/15';
 
 export function ContactPage() {
   const [sentReference, setSentReference] = useState<string | null>(null);
@@ -438,12 +438,12 @@ export function ContactPage() {
   };
 
   return (
-    <div className="bg-[#F8FAFC] min-h-[calc(100vh-4rem)] font-sans">
+    <div className="bg-[#F7F8F7] min-h-[calc(100vh-4rem)] font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-2">
-              <h1 className="text-2xl sm:text-4xl font-bold text-[#0B1F4A] tracking-tight">
+              <h1 className="text-2xl sm:text-4xl font-bold text-[#0C1F1A] tracking-tight">
                 Contact Support
               </h1>
               <p className="text-sm sm:text-base text-[#6B7280] leading-relaxed">
@@ -454,14 +454,14 @@ export function ContactPage() {
 
             <Card className="p-6 space-y-5 text-sm">
               <div className="flex items-start gap-3">
-                <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+                <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
                   <Mail className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
                 </div>
                 <div className="space-y-1">
                   <p className="font-semibold text-[#111827]">Support Email</p>
                   <a
                     href="mailto:support@swiftpaydatasub.com.ng"
-                    className="text-[#2563EB] hover:underline"
+                    className="text-[#059669] hover:underline"
                   >
                     support@swiftpaydatasub.com.ng
                   </a>
@@ -469,7 +469,7 @@ export function ContactPage() {
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+                <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
                   <MessageCircle className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
                 </div>
                 <div className="space-y-2">
@@ -487,7 +487,7 @@ export function ContactPage() {
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="h-10 w-10 rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB] text-[#0B1F4A] flex items-center justify-center shrink-0">
+                <div className="h-10 w-10 rounded-[12px] bg-[#F7F8F7] border border-[#E5E7EB] text-[#0C1F1A] flex items-center justify-center shrink-0">
                   <ShieldCheck className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
                 </div>
                 <div className="space-y-1">
@@ -508,7 +508,7 @@ export function ContactPage() {
                     <CheckCircle2 className="h-6 w-6" strokeWidth={DS_ICON_STROKE} />
                   </div>
                   <h2 className="text-xl font-semibold text-[#111827]">Inquiry Submitted</h2>
-                  <p className="text-xs font-semibold text-[#0B1F4A] bg-[#EFF6FF] inline-block px-3 py-1 rounded-[8px]">
+                  <p className="text-xs font-semibold text-[#0C1F1A] bg-[#ECFDF5] inline-block px-3 py-1 rounded-[8px]">
                     Reference: {sentReference}
                   </p>
                   <p className="text-sm text-[#6B7280] max-w-md mx-auto">
@@ -597,7 +597,7 @@ export function ContactPage() {
                       rows={5}
                       placeholder="Describe how we can assist you..."
                       className={cn(
-                        'w-full px-4 py-3 rounded-[12px] border border-[#D1D5DB] bg-white text-[15px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15',
+                        'w-full px-4 py-3 rounded-[12px] border border-[#D1D5DB] bg-white text-[15px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/15',
                         errors.message && 'border-[#DC2626]'
                       )}
                       {...register('message')}
@@ -622,10 +622,10 @@ export function ContactPage() {
 
 export function PrivacyPolicyPage() {
   return (
-    <div className="bg-[#F8FAFC] min-h-[calc(100vh-4rem)] font-sans">
+    <div className="bg-[#F7F8F7] min-h-[calc(100vh-4rem)] font-sans">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
         <Card className="p-6 sm:p-8 space-y-2">
-          <h1 className="text-2xl sm:text-4xl font-bold text-[#0B1F4A] tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-bold text-[#0C1F1A] tracking-tight">
             Privacy Policy
           </h1>
           <p className="text-sm text-[#6B7280]">
@@ -678,7 +678,7 @@ export function PrivacyPolicyPage() {
               emailing{' '}
               <a
                 href="mailto:support@swiftpaydatasub.com.ng"
-                className="font-semibold text-[#2563EB] hover:underline"
+                className="font-semibold text-[#059669] hover:underline"
               >
                 support@swiftpaydatasub.com.ng
               </a>{' '}

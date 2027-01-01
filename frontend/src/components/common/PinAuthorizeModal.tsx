@@ -100,7 +100,7 @@ export function PinAuthorizeModal({
                   className={cn(
                     'h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-all',
                     filled
-                      ? 'border-[#101D35] bg-[#F8FAFC]'
+                      ? 'border-[#101D35] bg-[#F7F8F7]'
                       : active
                       ? 'border-[#2474E8] bg-[#EAF2FF]/45 ring-2 ring-[#2474E8]/15'
                       : 'border-[#E5EAF2] bg-white'

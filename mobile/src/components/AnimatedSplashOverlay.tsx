@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, StatusBar, StyleSheet, View } from 'react-native';
 import { THEME } from '../theme/tokens';
 
-const LANDING_LOGO = require('../../assets/brand/danmusa-logo-landing.png');
+const LANDING_LOGO = require('../../assets/brand/swiftpay-logo-icon.png');
 
 export function AnimatedSplashOverlay({ onFinish }: { onFinish: () => void }) {
   const containerOpacity = useRef(new Animated.Value(1)).current;

@@ -80,7 +80,7 @@ export function ButtonLoadingContent({
   );
 }
 
-const LANDING_LOGO = require('../../assets/brand/danmusa-logo-landing.png');
+const LANDING_LOGO = require('../../assets/brand/swiftpay-logo-icon.png');
 
 export function DanmusaWelcomeLoader({
   message = 'Preparing your dashboard...',
@@ -162,8 +162,8 @@ export function DanmusaWelcomeLoader({
   );
 }
 
-const LOGO_3_SYMBOL = require('../../assets/brand/danmusa-logo-3-symbol.png');
-const LOGO_3_SYMBOL_LIGHT = require('../../assets/brand/danmusa-logo-3-symbol-light.png');
+const LOGO_3_SYMBOL = require('../../assets/brand/swiftpay-logo-icon.png');
+const LOGO_3_SYMBOL_LIGHT = require('../../assets/brand/swiftpay-logo-icon.png');
 
 export function BrandMark({
   size = 36,

@@ -286,7 +286,7 @@ function methodBadgeClass(method: string): string {
     case 'PUT':
       return 'bg-amber-50 text-amber-800 border-amber-200';
     default:
-      return 'bg-[#EAF2FF] text-[#2563EB] border-[#BFDBFE]';
+      return 'bg-[#EAF2FF] text-[#059669] border-[#BFDBFE]';
   }
 }
 
@@ -727,7 +727,7 @@ export function AdminSecurityMonitoringPage() {
         <div className="flex flex-wrap items-center gap-2">
           {lastUpdatedAt ? (
             <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs text-[#6B7280]">
-              <Clock className="h-3.5 w-3.5 text-[#2563EB]" />
+              <Clock className="h-3.5 w-3.5 text-[#059669]" />
               {formatDateTime(lastUpdatedAt)} · Auto 60s
             </span>
           ) : null}
@@ -748,7 +748,7 @@ export function AdminSecurityMonitoringPage() {
       </div>
 
       {/* Flat Deep Navy Security Summary */}
-      <div className="rounded-[16px] bg-[#0B1F4A] text-white p-5">
+      <div className="rounded-[16px] bg-[#0C1F1A] text-white p-5">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 rounded-[8px] border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white">
@@ -885,7 +885,7 @@ export function AdminSecurityMonitoringPage() {
                     'inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer',
                     isActive
                       ? 'bg-[#111827] text-white shadow-sm'
-                      : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#111827]'
+                      : 'text-[#64748B] hover:bg-[#F7F8F7] hover:text-[#111827]'
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -972,7 +972,7 @@ export function AdminSecurityMonitoringPage() {
                       return (
                         <div
                           key={label}
-                          className="rounded-[16px] border border-[#E5EAF2] bg-[#F8FAFC] p-4"
+                          className="rounded-[16px] border border-[#E5EAF2] bg-[#F7F8F7] p-4"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-bold text-[#111827]">{label}</span>
@@ -1019,7 +1019,7 @@ export function AdminSecurityMonitoringPage() {
                   </div>
 
                   <div className="mt-4 space-y-3 text-xs">
-                    <div className="flex items-center justify-between gap-4 rounded-[16px] border border-[#E5EAF2] bg-[#F8FAFC] px-4 py-3">
+                    <div className="flex items-center justify-between gap-4 rounded-[16px] border border-[#E5EAF2] bg-[#F7F8F7] px-4 py-3">
                       <span className="font-medium text-[#475569]">Last Order Reconciliation</span>
                       <span className="font-semibold text-[#111827] whitespace-nowrap">
                         {performanceData?.operations.last_runs?.reconciliation?.recorded_at
@@ -1027,7 +1027,7 @@ export function AdminSecurityMonitoringPage() {
                           : 'Not run yet'}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-4 rounded-[16px] border border-[#E5EAF2] bg-[#F8FAFC] px-4 py-3">
+                    <div className="flex items-center justify-between gap-4 rounded-[16px] border border-[#E5EAF2] bg-[#F7F8F7] px-4 py-3">
                       <span className="font-medium text-[#475569]">Last Cleanup Maintenance</span>
                       <span className="font-semibold text-[#111827] whitespace-nowrap">
                         {performanceData?.operations.last_runs?.maintenance?.recorded_at
@@ -1035,7 +1035,7 @@ export function AdminSecurityMonitoringPage() {
                           : 'Not run yet'}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-4 rounded-[16px] border border-[#E5EAF2] bg-[#F8FAFC] px-4 py-3">
+                    <div className="flex items-center justify-between gap-4 rounded-[16px] border border-[#E5EAF2] bg-[#F7F8F7] px-4 py-3">
                       <span className="font-medium text-[#475569]">Orders Needing Reconciliation</span>
                       <span className="font-mono font-bold text-[#111827]">
                         {performanceData?.operations.pending_transactions?.total_reconciliation_required ?? 0}
@@ -1083,7 +1083,7 @@ export function AdminSecurityMonitoringPage() {
                         {performanceData.api.routes.map((row) => {
                           const { method, path } = splitRouteParts(row.route);
                           return (
-                            <tr key={row.route} className="hover:bg-[#F8FAFC]">
+                            <tr key={row.route} className="hover:bg-[#F7F8F7]">
                               <td className="py-3 pr-6 whitespace-nowrap">
                                 <div className="flex items-center gap-2.5">
                                   <span
@@ -1188,7 +1188,7 @@ export function AdminSecurityMonitoringPage() {
                       </thead>
                       <tbody className="divide-y divide-[#F1F5F9]">
                         {securityData.items.map((ev) => (
-                          <tr key={ev.id} className="hover:bg-[#F8FAFC]">
+                          <tr key={ev.id} className="hover:bg-[#F7F8F7]">
                             <td className="whitespace-nowrap py-3 pr-4 text-[#64748B]">
                               {ev.created_at ? formatDateTime(ev.created_at) : '—'}
                             </td>
@@ -1325,10 +1325,10 @@ export function AdminSecurityMonitoringPage() {
                       </thead>
                       <tbody className="divide-y divide-[#F1F5F9]">
                         {sessionsData.items.map((session) => (
-                          <tr key={session.id} className="hover:bg-[#F8FAFC]">
+                          <tr key={session.id} className="hover:bg-[#F7F8F7]">
                             <td className="py-3 pr-4">
                               <div className="flex items-center gap-2.5">
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF2FF] text-[11px] font-bold text-[#2563EB]">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF2FF] text-[11px] font-bold text-[#059669]">
                                   {userInitials(session.user.full_name)}
                                 </span>
                                 <div className="flex flex-wrap items-center gap-1.5">
@@ -1336,8 +1336,8 @@ export function AdminSecurityMonitoringPage() {
                                     {session.user.full_name}
                                   </span>
                                   {session.is_current ? (
-                                    <span className="inline-flex items-center gap-1 rounded-full border border-[#2563EB]/30 bg-[#EAF2FF] px-2 py-0.5 text-[10px] font-bold uppercase text-[#2563EB]">
-                                      <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
+                                    <span className="inline-flex items-center gap-1 rounded-full border border-[#059669]/30 bg-[#EAF2FF] px-2 py-0.5 text-[10px] font-bold uppercase text-[#059669]">
+                                      <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
                                       Current
                                     </span>
                                   ) : null}
@@ -1460,7 +1460,7 @@ export function AdminSecurityMonitoringPage() {
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-[16px] border border-[#E5EAF2] bg-[#F8FAFC] p-3.5"
+                    className="rounded-[16px] border border-[#E5EAF2] bg-[#F7F8F7] p-3.5"
                   >
                     <div className="text-xs font-semibold text-[#64748B]">{stat.label}</div>
                     <div className="mt-1 font-display text-xl font-extrabold text-[#111827] tabular-nums">
@@ -1471,7 +1471,7 @@ export function AdminSecurityMonitoringPage() {
               </div>
 
               {/* Controlled IP Block Form */}
-              <div className="mb-6 rounded-[16px] border border-[#E5EAF2] bg-[#F8FAFC] p-4 sm:p-5">
+              <div className="mb-6 rounded-[16px] border border-[#E5EAF2] bg-[#F7F8F7] p-4 sm:p-5">
                 <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <h4 className="text-sm font-bold text-[#111827]">Block Suspicious IP Address</h4>
@@ -1534,7 +1534,7 @@ export function AdminSecurityMonitoringPage() {
                           className={cn(
                             'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
                             selected
-                              ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-xs'
+                              ? 'border-[#059669] bg-[#059669] text-white shadow-xs'
                               : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#CBD5E1] hover:text-[#111827]'
                           )}
                         >
@@ -1601,7 +1601,7 @@ export function AdminSecurityMonitoringPage() {
                       </thead>
                       <tbody className="divide-y divide-[#F1F5F9]">
                         {filteredIpItems.map((row) => (
-                          <tr key={row.id} className="hover:bg-[#F8FAFC]">
+                          <tr key={row.id} className="hover:bg-[#F7F8F7]">
                             <td className="whitespace-nowrap py-3 pr-4 font-mono font-semibold text-[#111827]">
                               {row.ip_masked}
                             </td>
@@ -1690,7 +1690,7 @@ export function AdminSecurityMonitoringPage() {
                     {ipData.suspicious_activity_24h.slice(0, 8).map((item) => (
                       <div
                         key={item.ip_masked}
-                        className="rounded-[16px] border border-[#E5EAF2] bg-[#F8FAFC] px-3.5 py-3 text-xs"
+                        className="rounded-[16px] border border-[#E5EAF2] bg-[#F7F8F7] px-3.5 py-3 text-xs"
                       >
                         <div className="font-mono font-bold text-[#111827]">{item.ip_masked}</div>
                         <div className="mt-1 text-[#64748B]">

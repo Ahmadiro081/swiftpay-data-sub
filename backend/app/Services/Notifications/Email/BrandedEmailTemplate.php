@@ -52,7 +52,12 @@ class BrandedEmailTemplate
 
     public static function logoUrl(): string
     {
-        return self::frontendOrigin() . '/images/danmusa-logo-3-icon.png';
+        $configured = trim((string) config('services.email_notifications.logo_url', ''));
+        if ($configured !== '' && preg_match('/^https:\/\//i', $configured) === 1) {
+            return $configured;
+        }
+
+        return self::frontendOrigin() . '/images/swiftpay-email-logo.png';
     }
 
     /**

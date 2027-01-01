@@ -379,7 +379,7 @@ export function AdminNotificationsPage() {
               Users on older Android builds see an automatic prompt linking directly to Google Play Store.
             </p>
           </div>
-          <span className="rounded-full bg-[#EAF2FF] px-2.5 py-0.5 text-xs font-bold text-[#2563EB]">
+          <span className="rounded-full bg-[#EAF2FF] px-2.5 py-0.5 text-xs font-bold text-[#059669]">
             Target Build: {latestVersionCode || '—'}
           </span>
         </div>
@@ -415,7 +415,7 @@ export function AdminNotificationsPage() {
               type="checkbox"
               checked={forceAppUpdate}
               onChange={(e) => setForceAppUpdate(e.target.checked)}
-              className="h-4 w-4 accent-[#2563EB] cursor-pointer"
+              className="h-4 w-4 accent-[#059669] cursor-pointer"
             />
           </div>
         </div>
@@ -469,7 +469,7 @@ export function AdminNotificationsPage() {
                     className={cn(
                       'px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer',
                       audience === 'user'
-                        ? 'border-[#2563EB] bg-[#EAF2FF] text-[#2563EB]'
+                        ? 'border-[#059669] bg-[#EAF2FF] text-[#059669]'
                         : 'border-[#E5EAF2] text-[#64748B]'
                     )}
                   >
@@ -481,7 +481,7 @@ export function AdminNotificationsPage() {
                     className={cn(
                       'px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer',
                       audience === 'group'
-                        ? 'border-[#2563EB] bg-[#EAF2FF] text-[#2563EB]'
+                        ? 'border-[#059669] bg-[#EAF2FF] text-[#059669]'
                         : 'border-[#E5EAF2] text-[#64748B]'
                     )}
                   >
@@ -495,7 +495,7 @@ export function AdminNotificationsPage() {
                       'px-3 py-2 rounded-xl border text-xs font-semibold',
                       !canAnnounce ? 'opacity-45 cursor-not-allowed border-[#E5EAF2]' : 'cursor-pointer',
                       audience === 'announcement'
-                        ? 'border-[#2563EB] bg-[#EAF2FF] text-[#2563EB]'
+                        ? 'border-[#059669] bg-[#EAF2FF] text-[#059669]'
                         : 'border-[#E5EAF2] text-[#64748B]'
                     )}
                   >
@@ -573,7 +573,7 @@ export function AdminNotificationsPage() {
                 />
               </div>
 
-              <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-3.5 space-y-2.5 text-xs">
+              <div className="rounded-xl border border-[#E5EAF2] bg-[#F7F8F7] p-3.5 space-y-2.5 text-xs">
                 <p className="font-semibold text-[#111827]">Delivery Channels</p>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -581,7 +581,7 @@ export function AdminNotificationsPage() {
                     checked={sendPush}
                     onChange={(e) => setSendPush(e.target.checked)}
                   />
-                  <Smartphone className="h-3.5 w-3.5 text-[#2563EB]" />
+                  <Smartphone className="h-3.5 w-3.5 text-[#059669]" />
                   <span>Android Push Notification (Expo Push)</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
@@ -590,7 +590,7 @@ export function AdminNotificationsPage() {
                     checked={sendEmail}
                     onChange={(e) => setSendEmail(e.target.checked)}
                   />
-                  <Mail className="h-3.5 w-3.5 text-[#2563EB]" />
+                  <Mail className="h-3.5 w-3.5 text-[#059669]" />
                   <span>
                     Branded Email Notification (Driver: <span className="font-mono">{emailProvider}</span>)
                   </span>
@@ -632,7 +632,7 @@ export function AdminNotificationsPage() {
                 <div key={item.id} className="p-4 space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-semibold text-sm text-[#111827]">{item.title}</p>
-                    <span className="rounded-full bg-[#EAF2FF] px-2 py-0.5 text-xs font-bold text-[#2563EB] uppercase">
+                    <span className="rounded-full bg-[#EAF2FF] px-2 py-0.5 text-xs font-bold text-[#059669] uppercase">
                       {item.audience}
                     </span>
                   </div>
@@ -655,23 +655,23 @@ export function AdminNotificationsPage() {
         subtitle="Light-mode email layout preview"
         maxWidth="max-w-2xl"
       >
-        <div className="rounded-[16px] bg-[#F8FAFC] p-3 sm:p-6 border border-[#E5E7EB]">
+        <div className="rounded-[16px] bg-[#F7F8F7] p-3 sm:p-6 border border-[#E5E7EB]">
           <div className="mx-auto max-w-[600px] overflow-hidden rounded-[16px] border border-[#E5E7EB] bg-white">
             {/* Header: Small logo/wordmark left only */}
             <div className="flex items-center gap-2.5 bg-white px-6 py-5 border-b border-[#E5E7EB]">
               <img
-                src="/images/danmusa-logo-3-icon.png"
+                src="/images/swiftpay-email-logo.png"
                 alt="SWIFTPAY DATA SUB"
                 className="h-6 w-6 shrink-0 rounded-[6px] object-contain"
               />
-              <span className="text-[20px] font-bold tracking-tight text-[#0B1F4A]">
+              <span className="text-[20px] font-bold tracking-tight text-[#0C1F1A]">
                 SWIFTPAY DATA SUB
               </span>
             </div>
 
             {/* Body */}
             <div className="p-6 sm:p-8 text-[15px] leading-[1.6] text-[#111827] space-y-3.5">
-              <h4 className="text-[22px] font-bold leading-snug text-[#0B1F4A]">
+              <h4 className="text-[22px] font-bold leading-snug text-[#0C1F1A]">
                 {title.trim() || 'What changed on SWIFTPAY DATA SUB'}
               </h4>
               <p className="font-semibold">
@@ -692,7 +692,7 @@ export function AdminNotificationsPage() {
 
               {actionUrl.trim() !== '' && (
                 <div className="pt-2">
-                  <span className="inline-block rounded-[12px] bg-[#2563EB] px-6 py-3 text-[15px] font-semibold text-white">
+                  <span className="inline-block rounded-[12px] bg-[#059669] px-6 py-3 text-[15px] font-semibold text-white">
                     Open Dashboard
                   </span>
                 </div>
@@ -704,13 +704,13 @@ export function AdminNotificationsPage() {
             </div>
 
             {/* Footer */}
-            <div className="border-t border-[#E5E7EB] bg-[#F8FAFC] px-6 py-5 text-xs text-[#6B7280] space-y-1.5">
-              <p className="font-bold text-[#0B1F4A]">SWIFTPAY DATA SUB</p>
+            <div className="border-t border-[#E5E7EB] bg-[#F7F8F7] px-6 py-5 text-xs text-[#6B7280] space-y-1.5">
+              <p className="font-bold text-[#0C1F1A]">SWIFTPAY DATA SUB</p>
               <p>
                 Support:{' '}
-                <span className="text-[#2563EB]">support@swiftpaydatasub.com.ng</span> · WhatsApp:{' '}
-                <span className="text-[#2563EB]">08111335568</span> ·{' '}
-                <span className="text-[#2563EB]">Privacy Policy</span>
+                <span className="text-[#059669]">support@swiftpaydatasub.com.ng</span> · WhatsApp:{' '}
+                <span className="text-[#059669]">08111335568</span> ·{' '}
+                <span className="text-[#059669]">Privacy Policy</span>
               </p>
               <p className="text-[11px]">
                 You received this email because you have an account on SWIFTPAY DATA SUB.

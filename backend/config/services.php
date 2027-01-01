@@ -206,6 +206,7 @@ return [
         'mailer' => env('TRANSACTIONAL_MAIL_MAILER', env('MAIL_MAILER', 'log')),
         'from_address' => env('TRANSACTIONAL_MAIL_FROM_ADDRESS', env('MAIL_FROM_ADDRESS')),
         'from_name' => env('TRANSACTIONAL_MAIL_FROM_NAME', env('MAIL_FROM_NAME', 'SWIFTPAY DATA SUB')),
+        'logo_url' => env('EMAIL_BRAND_LOGO_URL', 'https://swiftpaydatasub.com.ng/images/swiftpay-email-logo.png'),
         'reply_to' => env('TRANSACTIONAL_MAIL_REPLY_TO'),
         'support_whatsapp' => env('SUPPORT_WHATSAPP_NUMBER', '08111335568'),
     ],

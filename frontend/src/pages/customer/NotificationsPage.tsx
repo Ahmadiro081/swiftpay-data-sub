@@ -186,8 +186,8 @@ export function NotificationsPage() {
                 }
               }}
               className={cn(
-                'px-4 py-3 flex items-start justify-between gap-3 transition-colors cursor-pointer hover:bg-[#F8FAFC]',
-                !item.read && 'bg-[#EFF6FF]/60'
+                'px-4 py-3 flex items-start justify-between gap-3 transition-colors cursor-pointer hover:bg-[#F7F8F7]',
+                !item.read && 'bg-[#ECFDF5]/60'
               )}
             >
               <div className="flex items-start gap-3 min-w-0">
@@ -195,7 +195,7 @@ export function NotificationsPage() {
                   className={cn(
                     'h-8 w-8 rounded-[8px] flex items-center justify-center shrink-0 mt-0.5',
                     !item.read
-                      ? 'bg-[#EFF6FF] text-[#2563EB]'
+                      ? 'bg-[#ECFDF5] text-[#059669]'
                       : 'bg-[#F3F4F6] text-[#6B7280]'
                   )}
                 >
@@ -208,7 +208,7 @@ export function NotificationsPage() {
                     </span>
                     {!item.read && (
                       <span
-                        className="h-1.5 w-1.5 rounded-full bg-[#2563EB] shrink-0"
+                        className="h-1.5 w-1.5 rounded-full bg-[#059669] shrink-0"
                         aria-label="Unread notification"
                       />
                     )}
@@ -221,7 +221,7 @@ export function NotificationsPage() {
               </div>
 
               {item.action_url && (
-                <ExternalLink className="h-3.5 w-3.5 text-[#2563EB] shrink-0 mt-1" strokeWidth={DS_ICON_STROKE} />
+                <ExternalLink className="h-3.5 w-3.5 text-[#059669] shrink-0 mt-1" strokeWidth={DS_ICON_STROKE} />
               )}
             </div>
           ))

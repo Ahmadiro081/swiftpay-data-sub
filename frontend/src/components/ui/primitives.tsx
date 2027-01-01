@@ -19,7 +19,7 @@ const buttonVariants = cva(
         violet:
           'bg-[#101D35] text-white hover:bg-[#1A2B4C] shadow-[0_4px_14px_rgba(16,29,53,0.18)]',
         navy: 'bg-[#101D35] text-white hover:bg-[#1A2B4C] shadow-[0_4px_14px_rgba(16,29,53,0.18)]',
-        secondary: 'bg-white text-[#101D35] border border-[#E2E8F0] hover:bg-[#F8FAFC] hover:border-slate-300',
+        secondary: 'bg-white text-[#101D35] border border-[#E2E8F0] hover:bg-[#F7F8F7] hover:border-slate-300',
         soft: 'bg-[#EAF2FF] text-[#2474E8] hover:bg-[#DCEAFE]',
         ghost: 'text-[#101D35] hover:bg-[#F1F5F9]',
         danger: 'bg-[#DC2626] text-white hover:bg-red-700',
@@ -128,7 +128,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'w-full h-10 rounded-xl border bg-white px-3 text-sm text-[#101D35] placeholder:text-[#64748B]/70 transition-colors focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
+      'w-full h-10 rounded-xl border bg-white px-3 text-sm text-[#101D35] placeholder:text-[#64748B]/70 transition-colors focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-[#059669]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
       error ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-red-100' : 'border-[#E5EAF2]',
       className
     )}
@@ -144,7 +144,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      'w-full h-10 rounded-xl border bg-white px-3 text-sm text-[#101D35] transition-colors focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
+      'w-full h-10 rounded-xl border bg-white px-3 text-sm text-[#101D35] transition-colors focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-[#059669]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
       error ? 'border-[#DC2626]' : 'border-[#E5EAF2]',
       className
     )}
@@ -162,7 +162,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'w-full rounded-xl border bg-white p-3.5 text-sm text-[#101D35] placeholder:text-[#64748B]/70 transition-colors focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
+      'w-full rounded-xl border bg-white p-3.5 text-sm text-[#101D35] placeholder:text-[#64748B]/70 transition-colors focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-[#059669]/15 disabled:bg-[#F6F8FF] disabled:text-[#64748B]',
       error ? 'border-[#DC2626]' : 'border-[#E5EAF2]',
       className
     )}
@@ -269,7 +269,7 @@ export function StatCard({
   valueClassName?: string;
 }) {
   const toneClasses: Record<typeof iconTone, string> = {
-    blue: 'bg-[#EAF2FF] text-[#2563EB]',
+    blue: 'bg-[#EAF2FF] text-[#059669]',
     violet: 'bg-[#F1EDFF] text-[#7027D9]',
     teal: 'bg-[#F0FDFA] text-[#0F766E]',
     green: 'bg-[#DCFCE7] text-[#16A34A]',
@@ -517,7 +517,7 @@ export function ConfirmDialog({
   const accent = isDanger ? '#DC2626' : '#2474E8';
   const softBg = isDanger ? '#FEE2E2' : '#EAF2FF';
   const borderColor = isDanger ? '#FECACA' : '#BFDBFE';
-  const badgeText = isDanger ? '#B91C1C' : '#1D4ED8';
+  const badgeText = isDanger ? '#B91C1C' : '#047857';
 
   return (
     <div
@@ -555,7 +555,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onClose}
-            className="h-7 w-7 rounded-lg flex items-center justify-center text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#101D35] cursor-pointer"
+            className="h-7 w-7 rounded-lg flex items-center justify-center text-[#64748B] hover:bg-[#F7F8F7] hover:text-[#101D35] cursor-pointer"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />

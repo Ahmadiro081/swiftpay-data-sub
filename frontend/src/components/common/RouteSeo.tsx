@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const SITE_ORIGIN = 'https://swiftpaydatasub.com.ng';
-const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/images/danmusa-logo-landing.png`;
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/images/swiftpay-og-image.png`;
 
 interface PageSeoConfig {
   title: string;

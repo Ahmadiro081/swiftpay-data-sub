@@ -24,7 +24,7 @@
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/adaptive-icon.png",
-        "backgroundColor": "#101D35"
+        "backgroundColor": "#FFFFFF"
       }
     },
     "plugins": [

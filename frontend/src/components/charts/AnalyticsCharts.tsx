@@ -63,7 +63,7 @@ export function CustomerSpendingChart({
           <Area
             type="monotone"
             dataKey="dataSpend"
-            stroke="#2563EB"
+            stroke="#059669"
             strokeWidth={2.4}
             fill="url(#custDataFill)"
           />
@@ -91,8 +91,8 @@ export function RevenueVolumeChart({
         <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="volumeFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#2563EB" stopOpacity={0.18} />
-              <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
+              <stop offset="5%" stopColor="#059669" stopOpacity={0.18} />
+              <stop offset="95%" stopColor="#059669" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="#14B8A6" stopOpacity={0.22} />
@@ -118,7 +118,7 @@ export function RevenueVolumeChart({
           <Area
             type="monotone"
             dataKey="volume"
-            stroke="#2563EB"
+            stroke="#059669"
             strokeWidth={2.2}
             fill="url(#volumeFill)"
           />
@@ -162,7 +162,7 @@ export function NetworkDistributionChart({
 }) {
   const paletteMap: Record<string, string> = {
     MTN: '#F4B942',
-    Airtel: '#2563EB',
+    Airtel: '#059669',
     Glo: '#14B8A6',
     '9mobile': '#006B4D',
   };
@@ -247,7 +247,7 @@ export function ServicePerformanceChart({
             formatter={(val) => [formatNaira(Number(val)), 'Transaction Volume']}
             contentStyle={TOOLTIP_STYLE}
           />
-          <Bar dataKey="revenue" fill="#2563EB" radius={[0, 8, 8, 0]} barSize={22} />
+          <Bar dataKey="revenue" fill="#059669" radius={[0, 8, 8, 0]} barSize={22} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -279,7 +279,7 @@ export function ResellerSalesChart({
             ]}
             contentStyle={TOOLTIP_STYLE}
           />
-          <Bar dataKey="sales" fill="#2563EB" radius={[8, 8, 0, 0]} maxBarSize={28} />
+          <Bar dataKey="sales" fill="#059669" radius={[8, 8, 0, 0]} maxBarSize={28} />
           <Bar dataKey="profit" fill="#0891B2" radius={[8, 8, 0, 0]} maxBarSize={28} />
         </BarChart>
       </ResponsiveContainer>

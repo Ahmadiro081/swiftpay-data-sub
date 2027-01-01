@@ -694,7 +694,7 @@ export function BuyAirtimePage() {
                           toast.info('Unable to access device contacts on this browser.');
                         });
                     }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] bg-[#EFF6FF] text-[#2563EB] hover:bg-[#DBEAFE] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] bg-[#ECFDF5] text-[#059669] hover:bg-[#DBEAFE] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Contact className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
                   </button>
@@ -751,8 +751,8 @@ export function BuyAirtimePage() {
                       className={cn(
                         'px-3 py-1.5 rounded-[8px] text-xs font-semibold tabular-nums border transition-colors cursor-pointer',
                         amountVal === amt
-                          ? 'bg-[#2563EB] text-white border-transparent'
-                          : 'bg-[#F8FAFC] text-[#111827] border-[#E5E7EB] hover:border-[#2563EB]'
+                          ? 'bg-[#059669] text-white border-transparent'
+                          : 'bg-[#F7F8F7] text-[#111827] border-[#E5E7EB] hover:border-[#059669]'
                       )}
                     >
                       ₦{amt.toLocaleString()}
@@ -763,7 +763,7 @@ export function BuyAirtimePage() {
 
               <div>
                 <FieldLabel>Amount To Pay</FieldLabel>
-                <div className="h-12 px-4 rounded-[12px] border border-[#E5E7EB] bg-[#F8FAFC] flex items-center justify-between">
+                <div className="h-12 px-4 rounded-[12px] border border-[#E5E7EB] bg-[#F7F8F7] flex items-center justify-between">
                   <span className="tabular-nums text-base font-bold text-[#111827]">
                     {requestedAmountKobo > 0 ? formatKobo(totalPreviewKobo) : '₦0.00'}
                   </span>

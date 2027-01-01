@@ -61,19 +61,19 @@ export class AppErrorBoundary extends React.Component<
     }
 
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-6 font-sans">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F8F7] p-6 font-sans">
         <div className="max-w-md w-full rounded-[16px] border border-[#E5E7EB] bg-white p-6 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#059669]">
             SWIFTPAY DATA SUB
           </p>
-          <h1 className="mt-2 text-lg font-bold text-[#0B1F4A]">
+          <h1 className="mt-2 text-lg font-bold text-[#0C1F1A]">
             Something went wrong
           </h1>
           <p className="mt-2 text-sm text-[#6B7280]">
             An unexpected display error occurred. Reload the page to continue safely.
           </p>
           {this.state.errorMessage ? (
-            <p className="mt-2 rounded-[8px] bg-[#F8FAFC] border border-[#E5E7EB] px-3 py-1.5 text-[11px] text-[#6B7280] break-words">
+            <p className="mt-2 rounded-[8px] bg-[#F7F8F7] border border-[#E5E7EB] px-3 py-1.5 text-[11px] text-[#6B7280] break-words">
               {this.state.errorMessage}
             </p>
           ) : null}
@@ -81,14 +81,14 @@ export class AppErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => this.setState({ hasError: false })}
-              className="inline-flex items-center justify-center h-11 rounded-[12px] border border-[#D1D5DB] bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-[#F8FAFC] cursor-pointer"
+              className="inline-flex items-center justify-center h-11 rounded-[12px] border border-[#D1D5DB] bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-[#F7F8F7] cursor-pointer"
             >
               Try Again
             </button>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center justify-center h-11 rounded-[12px] bg-[#2563EB] px-4 text-sm font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+              className="inline-flex items-center justify-center h-11 rounded-[12px] bg-[#059669] px-4 text-sm font-semibold text-white hover:bg-[#047857] cursor-pointer"
             >
               Reload Page
             </button>

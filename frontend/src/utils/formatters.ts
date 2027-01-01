@@ -209,7 +209,7 @@ export async function shareBrandedReceiptImage(tx: Transaction): Promise<'shared
       window.clearTimeout(timer);
       resolve(null);
     };
-    img.src = '/images/danmusa-logo-login.png';
+    img.src = '/images/swiftpay-logo-icon.png';
   });
 
   ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';

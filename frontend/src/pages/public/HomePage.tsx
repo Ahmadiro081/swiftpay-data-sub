@@ -209,7 +209,7 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <h1 className="text-3xl sm:text-5xl font-bold text-[#0B1F4A] tracking-tight leading-[1.15]">
+              <h1 className="text-3xl sm:text-5xl font-bold text-[#0C1F1A] tracking-tight leading-[1.15]">
                 Fast, reliable data bundles, airtime, and bill payments in Nigeria.
               </h1>
               <p className="text-base sm:text-lg text-[#6B7280] leading-relaxed max-w-2xl">
@@ -220,40 +220,40 @@ export function HomePage() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                 <Link
                   to={currentUser ? '/dashboard' : '/register'}
-                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[12px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold transition-colors"
                 >
                   <span>{currentUser ? 'Open Dashboard' : 'Create Account'}</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
                 </Link>
                 <Link
                   to="/pricing"
-                  className="inline-flex items-center justify-center h-12 px-6 rounded-[12px] border border-[#D1D5DB] bg-white hover:bg-[#F8FAFC] text-[#111827] text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center h-12 px-6 rounded-[12px] border border-[#D1D5DB] bg-white hover:bg-[#F7F8F7] text-[#111827] text-sm font-semibold transition-colors"
                 >
                   View Pricing
                 </Link>
               </div>
               <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#6B7280]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Wifi className="h-4 w-4 text-[#2563EB]" strokeWidth={DS_ICON_STROKE} />
+                  <Wifi className="h-4 w-4 text-[#059669]" strokeWidth={DS_ICON_STROKE} />
                   Data Bundles
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Smartphone className="h-4 w-4 text-[#2563EB]" strokeWidth={DS_ICON_STROKE} />
+                  <Smartphone className="h-4 w-4 text-[#059669]" strokeWidth={DS_ICON_STROKE} />
                   Airtime Top-Up
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Zap className="h-4 w-4 text-[#2563EB]" strokeWidth={DS_ICON_STROKE} />
+                  <Zap className="h-4 w-4 text-[#059669]" strokeWidth={DS_ICON_STROKE} />
                   Utility Bills
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <GraduationCap className="h-4 w-4 text-[#2563EB]" strokeWidth={DS_ICON_STROKE} />
+                  <GraduationCap className="h-4 w-4 text-[#059669]" strokeWidth={DS_ICON_STROKE} />
                   Exam PINs
                 </span>
               </div>
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-[16px] border border-[#E5E7EB] overflow-hidden bg-[#F8FAFC] aspect-[4/3]">
+              <div className="rounded-[16px] border border-[#E5E7EB] overflow-hidden bg-[#F7F8F7] aspect-[4/3]">
                 <img
                   src="/images/hero-hausa-woman.jpg"
                   alt="SWIFTPAY DATA SUB customer using mobile data services"
@@ -266,10 +266,10 @@ export function HomePage() {
       </section>
 
       {/* SERVICES */}
-      <section id="services" className="bg-[#F8FAFC] py-14 sm:py-16 border-b border-[#E5E7EB]">
+      <section id="services" className="bg-[#F7F8F7] py-14 sm:py-16 border-b border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1F4A] tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0C1F1A] tracking-tight">
               Services
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[#6B7280]">
@@ -285,7 +285,7 @@ export function HomePage() {
                   className="bg-white border border-[#E5E7EB] rounded-[16px] p-5 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3">
-                    <div className="h-10 w-10 rounded-[12px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+                    <div className="h-10 w-10 rounded-[12px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
                       <Icon className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
                     </div>
                     <h3 className="text-base font-semibold text-[#111827]">{service.title}</h3>
@@ -293,7 +293,7 @@ export function HomePage() {
                   </div>
                   <Link
                     to={service.to}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#059669] hover:text-[#047857]"
                   >
                     <span>Learn more</span>
                     <ArrowRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
@@ -309,7 +309,7 @@ export function HomePage() {
       <section className="bg-white py-14 sm:py-16 border-b border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1F4A] tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0C1F1A] tracking-tight">
               How it works
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[#6B7280]">
@@ -320,9 +320,9 @@ export function HomePage() {
             {HOW_IT_WORKS.map((item) => (
               <div
                 key={item.step}
-                className="bg-[#F8FAFC] border border-[#E5E7EB] rounded-[16px] p-5 space-y-2.5"
+                className="bg-[#F7F8F7] border border-[#E5E7EB] rounded-[16px] p-5 space-y-2.5"
               >
-                <div className="inline-flex items-center justify-center h-8 w-8 rounded-[8px] bg-[#0B1F4A] text-white text-sm font-semibold tabular-nums">
+                <div className="inline-flex items-center justify-center h-8 w-8 rounded-[8px] bg-[#0C1F1A] text-white text-sm font-semibold tabular-nums">
                   {item.step}
                 </div>
                 <h3 className="text-base font-semibold text-[#111827]">{item.title}</h3>
@@ -334,11 +334,11 @@ export function HomePage() {
       </section>
 
       {/* PRICING PREVIEW */}
-      <section className="bg-[#F8FAFC] py-14 sm:py-16 border-b border-[#E5E7EB]">
+      <section className="bg-[#F7F8F7] py-14 sm:py-16 border-b border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1F4A] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#0C1F1A] tracking-tight">
                 Data Pricing Preview
               </h2>
               <p className="mt-1.5 text-sm text-[#6B7280]">
@@ -354,7 +354,7 @@ export function HomePage() {
                   className={cn(
                     'px-3.5 py-2 text-xs font-semibold rounded-[8px] transition-colors cursor-pointer',
                     selectedPricingNet === net
-                      ? 'bg-[#0B1F4A] text-white'
+                      ? 'bg-[#0C1F1A] text-white'
                       : 'text-[#6B7280] hover:text-[#111827]'
                   )}
                 >
@@ -375,7 +375,7 @@ export function HomePage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-semibold text-[#6B7280]">
+                    <tr className="border-b border-[#E5E7EB] bg-[#F7F8F7] text-xs font-semibold text-[#6B7280]">
                       <th className="py-3.5 px-4">Network</th>
                       <th className="py-3.5 px-4">Plan</th>
                       <th className="py-3.5 px-4">Category</th>
@@ -385,7 +385,7 @@ export function HomePage() {
                   </thead>
                   <tbody className="divide-y divide-[#E5E7EB]">
                     {previewPlans.map((plan) => (
-                      <tr key={plan.id} className="hover:bg-[#F8FAFC]">
+                      <tr key={plan.id} className="hover:bg-[#F7F8F7]">
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
                             <NetworkMark network={plan.network} size="sm" />
@@ -395,7 +395,7 @@ export function HomePage() {
                         <td className="py-3 px-4 font-semibold text-[#111827]">{plan.name}</td>
                         <td className="py-3 px-4 text-[#6B7280]">{plan.category}</td>
                         <td className="py-3 px-4 text-[#6B7280]">{plan.validityLabel}</td>
-                        <td className="py-3 px-4 text-right font-semibold text-[#0B1F4A] tabular-nums">
+                        <td className="py-3 px-4 text-right font-semibold text-[#0C1F1A] tabular-nums">
                           {formatNaira(plan.customerPrice)}
                         </td>
                       </tr>
@@ -409,7 +409,7 @@ export function HomePage() {
           <div className="mt-4 flex justify-end">
             <Link
               to="/pricing"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#059669] hover:text-[#047857]"
             >
               <span>View full pricing table</span>
               <ArrowRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
@@ -422,7 +422,7 @@ export function HomePage() {
       <section className="bg-white py-14 sm:py-16 border-b border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1F4A] tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0C1F1A] tracking-tight">
               Why SWIFTPAY DATA SUB
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[#6B7280]">
@@ -437,7 +437,7 @@ export function HomePage() {
                   key={item.title}
                   className="bg-white border border-[#E5E7EB] rounded-[16px] p-5 space-y-2.5"
                 >
-                  <div className="h-9 w-9 rounded-[8px] bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+                  <div className="h-9 w-9 rounded-[8px] bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
                     <Icon className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
                   </div>
                   <h3 className="text-base font-semibold text-[#111827]">{item.title}</h3>
@@ -450,9 +450,9 @@ export function HomePage() {
       </section>
 
       {/* RESELLER & API */}
-      <section className="bg-[#F8FAFC] py-14 sm:py-16 border-b border-[#E5E7EB]">
+      <section className="bg-[#F7F8F7] py-14 sm:py-16 border-b border-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#0B1F4A] text-white rounded-[16px] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="bg-[#0C1F1A] text-white rounded-[16px] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
                 Reseller &amp; API Access
@@ -474,7 +474,7 @@ export function HomePage() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                 <Link
                   to="/register"
-                  className="inline-flex items-center justify-center gap-2 h-12 px-5 rounded-[12px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-5 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold transition-colors"
                 >
                   <span>Create Account</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
@@ -505,7 +505,7 @@ export function HomePage() {
       <section id="faq" className="bg-white py-14 sm:py-16">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1F4A] tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0C1F1A] tracking-tight">
               Frequently Asked Questions
             </h2>
             <p className="mt-2 text-sm text-[#6B7280]">
@@ -520,14 +520,14 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : index)}
-                    className="w-full py-4 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-[8px]"
+                    className="w-full py-4 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] rounded-[8px]"
                     aria-expanded={isOpen}
                   >
                     <span className="text-base font-semibold text-[#111827]">{faq.question}</span>
                     <ChevronDown
                       className={cn(
                         'h-5 w-5 text-[#6B7280] shrink-0 transition-transform duration-150',
-                        isOpen && 'rotate-180 text-[#2563EB]'
+                        isOpen && 'rotate-180 text-[#059669]'
                       )}
                       strokeWidth={DS_ICON_STROKE}
                     />

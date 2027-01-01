@@ -27,7 +27,7 @@ export function BrandLogo({
         )}
       >
         <img
-          src={inverted ? '/images/danmusa-logo-login.png' : '/images/danmusa-logo-landing.png'}
+          src="/images/swiftpay-logo-icon.png"
           alt=""
           aria-hidden="true"
           className="h-full w-full object-cover"
@@ -37,7 +37,7 @@ export function BrandLogo({
         className={cn(
           'font-display font-extrabold tracking-tight whitespace-nowrap',
           compact ? 'text-[13px]' : 'text-sm sm:text-base',
-          inverted ? 'text-white' : 'text-[#101D35]'
+          inverted ? 'text-white' : 'text-[#0C1F1A]'
         )}
       >
         SWIFTPAY DATA SUB
@@ -69,13 +69,13 @@ export function DanmusaWelcomeLoader({
     >
       <div className="relative flex h-16 w-16 items-center justify-center">
         <span
-          className="absolute inset-0 rounded-2xl bg-[#2563EB]/20 animate-ping"
+          className="absolute inset-0 rounded-2xl bg-[#059669]/20 animate-ping"
           style={{ animationDuration: '1.8s' }}
           aria-hidden="true"
         />
-        <span className="danmusa-logo-pop relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-[#2563EB] shadow-lg shadow-[#2563EB]/25">
+        <span className="danmusa-logo-pop relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-[#059669] shadow-lg shadow-[#059669]/25">
           <img
-            src="/images/danmusa-logo-landing.png"
+            src="/images/swiftpay-logo-icon.png"
             alt="SWIFTPAY DATA SUB"
             className="h-full w-full object-cover"
           />
@@ -102,7 +102,7 @@ export const NETWORK_META: Record<
     name: 'MTN',
     accentHex: '#F4B942',
     softBg: 'bg-[#FFF9EB]',
-    borderSelected: 'border-[#2563EB] ring-2 ring-[#2563EB]/20',
+    borderSelected: 'border-[#059669] ring-2 ring-[#059669]/20',
     textHex: '#101D35',
     tagline: 'SME, Corporate & Direct 4G/5G',
     samplePrefix: '0803 · 0806 · 0813 · 0903',
@@ -111,7 +111,7 @@ export const NETWORK_META: Record<
     name: 'Airtel',
     accentHex: '#DC2626',
     softBg: 'bg-red-50/70',
-    borderSelected: 'border-[#2563EB] ring-2 ring-[#2563EB]/20',
+    borderSelected: 'border-[#059669] ring-2 ring-[#059669]/20',
     textHex: '#991B1B',
     tagline: 'Corporate Gifting & Direct Data',
     samplePrefix: '0802 · 0808 · 0812 · 0902',
@@ -120,7 +120,7 @@ export const NETWORK_META: Record<
     name: 'Glo',
     accentHex: '#14B8A6',
     softBg: 'bg-[#F0FDFA]',
-    borderSelected: 'border-[#2563EB] ring-2 ring-[#2563EB]/20',
+    borderSelected: 'border-[#059669] ring-2 ring-[#059669]/20',
     textHex: '#0F766E',
     tagline: 'Mega Bundles & Nationwide 4G',
     samplePrefix: '0805 · 0807 · 0815 · 0905',
@@ -129,7 +129,7 @@ export const NETWORK_META: Record<
     name: '9mobile',
     accentHex: '#0F766E',
     softBg: 'bg-[#F0FDFA]',
-    borderSelected: 'border-[#2563EB] ring-2 ring-[#2563EB]/20',
+    borderSelected: 'border-[#059669] ring-2 ring-[#059669]/20',
     textHex: '#115E59',
     tagline: 'Corporate & Flexible Validity',
     samplePrefix: '0809 · 0817 · 0818 · 0909',
@@ -276,7 +276,7 @@ export function DemoNotice({
         compact ? 'px-4 py-2.5 text-xs' : 'p-4 text-sm'
       )}
     >
-      <Info className="h-4 w-4 text-[#2563EB] shrink-0 mt-0.5" />
+      <Info className="h-4 w-4 text-[#059669] shrink-0 mt-0.5" />
       <div className="leading-relaxed">
         <span className="font-semibold text-[#101D35]">{title}: </span>
         <span className="text-[#64748B]">{message}</span>
@@ -359,7 +359,7 @@ export function ReceiptModal({
           </div>
           <div className="text-right">
             <p className="text-xs text-[#64748B]">Service</p>
-            <p className="text-sm font-semibold text-[#2563EB] mt-0.5">
+            <p className="text-sm font-semibold text-[#059669] mt-0.5">
               {transaction.service}
             </p>
           </div>
@@ -413,7 +413,7 @@ export function ReceiptModal({
           {transaction.metadata?.token && (
             <div className="py-2.5 flex justify-between gap-4">
               <dt className="text-[#64748B]">Meter Token</dt>
-              <dd className="font-mono text-xs font-semibold text-[#2563EB] text-right">
+              <dd className="font-mono text-xs font-semibold text-[#059669] text-right">
                 {transaction.metadata.token}
               </dd>
             </div>
@@ -421,7 +421,7 @@ export function ReceiptModal({
           {transaction.metadata?.pin && (
             <div className="py-2.5 flex justify-between gap-4">
               <dt className="text-[#64748B]">Exam PIN</dt>
-              <dd className="font-mono text-xs font-semibold text-[#2563EB] text-right">
+              <dd className="font-mono text-xs font-semibold text-[#059669] text-right">
                 {transaction.metadata.pin}
               </dd>
             </div>

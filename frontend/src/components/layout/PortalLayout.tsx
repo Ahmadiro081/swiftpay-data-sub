@@ -394,7 +394,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
       className={cn(
         'flex flex-col h-full',
         isDarkSidebar
-          ? 'bg-[#0B1F4A] text-slate-300'
+          ? 'bg-[#0C1F1A] text-slate-300'
           : 'bg-white text-[#111827] border-r border-[#E5E7EB]'
       )}
     >
@@ -414,7 +414,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
             'lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center cursor-pointer',
             isDarkSidebar
               ? 'text-slate-400 hover:text-white hover:bg-white/10'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F8FAFC]'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F8F7]'
           )}
           aria-label="Close sidebar"
         >
@@ -444,7 +444,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-2.5 rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB] p-2.5">
+          <div className="flex items-center gap-2.5 rounded-[12px] bg-[#F7F8F7] border border-[#E5E7EB] p-2.5">
             <img
               src={currentUser?.gender === 'female' ? '/images/avatar-female.png' : '/images/avatar-male.png'}
               alt="Account avatar"
@@ -456,7 +456,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
                 {currentUser?.fullName}
               </p>
               {currentUser && (
-                <p className="text-[11px] tabular-nums text-[#2563EB] mt-0.5 font-semibold">
+                <p className="text-[11px] tabular-nums text-[#059669] mt-0.5 font-semibold">
                   Wallet: {formatNaira(currentUser.walletBalance)}
                 </p>
               )}
@@ -477,10 +477,10 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
                 cn(
                   'flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[13px] font-medium transition-colors whitespace-nowrap',
                   isActive
-                    ? 'bg-[#2563EB] text-white'
+                    ? 'bg-[#059669] text-white'
                     : isDarkSidebar
                     ? 'text-slate-300 hover:bg-white/8 hover:text-white'
-                    : 'text-[#6B7280] hover:bg-[#F8FAFC] hover:text-[#111827]'
+                    : 'text-[#6B7280] hover:bg-[#F7F8F7] hover:text-[#111827]'
                 )
               }
             >
@@ -525,7 +525,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
                   className={cn(
                     'px-2 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors cursor-pointer',
                     portalRole === r
-                      ? 'bg-[#2563EB] text-white'
+                      ? 'bg-[#059669] text-white'
                       : isDarkSidebar
                       ? 'text-slate-300 hover:bg-white/10 hover:text-white'
                       : 'text-[#64748B] hover:bg-white hover:text-[#101D35]'
@@ -570,7 +570,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
   );
 
   return (
-    <div className={cn('min-h-screen flex transition-colors duration-200', isDark ? 'portal-dark bg-[#0B1220] text-[#F1F5F9]' : 'bg-[#F8FAFC]')}>
+    <div className={cn('min-h-screen flex transition-colors duration-200', isDark ? 'portal-dark bg-[#0B1220] text-[#F1F5F9]' : 'bg-[#F7F8F7]')}>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {renderSidebarContent()}
@@ -580,7 +580,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#0B1F4A]/50"
+            className="fixed inset-0 bg-[#0C1F1A]/50"
             onClick={() => setSidebarOpen(false)}
           />
           <aside className="relative w-72 max-w-[85vw] h-full z-10 border-r border-[#E5E7EB]">
@@ -598,7 +598,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F8FAFC] shrink-0 cursor-pointer"
+                className="lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F7F8F7] shrink-0 cursor-pointer"
                 aria-label="Go back"
               >
                 <ArrowLeft className="h-5 w-5" strokeWidth={1.85} />
@@ -607,7 +607,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F8FAFC] shrink-0 cursor-pointer"
+                className="lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F7F8F7] shrink-0 cursor-pointer"
                 aria-label="Open menu"
               >
                 <Menu className="h-5 w-5" strokeWidth={1.85} />
@@ -625,7 +625,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 relative">
             <Link
               to={supportPath}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-[12px] text-xs font-semibold text-[#6B7280] hover:text-[#111827] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-[12px] text-xs font-semibold text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F8F7] transition-colors whitespace-nowrap"
             >
               <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.85} />
               <span>Support</span>
@@ -637,7 +637,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
             <button
               type="button"
               onClick={() => setNotifOpen((v) => !v)}
-              className="relative h-9 w-9 rounded-[12px] border border-[#E5E7EB] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#111827] transition-colors cursor-pointer"
+              className="relative h-9 w-9 rounded-[12px] border border-[#E5E7EB] bg-white hover:bg-[#F7F8F7] flex items-center justify-center text-[#111827] transition-colors cursor-pointer"
               aria-label="View recent account notifications"
               aria-expanded={notifOpen}
             >
@@ -734,7 +734,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
             {portalRole === 'reseller' && (
               <Link
                 to="/reseller/buy-services"
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[12px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[12px] bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
               >
                 <Wifi className="h-3.5 w-3.5" strokeWidth={1.85} />
                 <span>Quick Vend</span>
@@ -766,7 +766,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
           <Suspense
             fallback={
               <div className="py-16 flex items-center justify-center">
-                <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent" />
+                <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#059669] border-t-transparent" />
               </div>
             }
           >
@@ -812,19 +812,17 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
               className={({ isActive }) =>
                 cn(
                   'flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors',
-                  isActive ? 'text-[#2563EB]' : 'text-[#64748B]'
+                  isActive ? 'text-[#059669]' : 'text-[#64748B]'
                 )
               }
             >
               {({ isActive }) => (
                 <>
-                  <span
-                    className={cn(
-                      'inline-flex items-center justify-center px-3 py-0.5 rounded-full transition-colors',
-                      isActive ? 'bg-[#EFF6FF] text-[#2563EB]' : ''
-                    )}
-                  >
+                  <span className="inline-flex flex-col items-center justify-center gap-0.5">
                     <Icon className="h-[18px] w-[18px]" strokeWidth={1.85} />
+                    {isActive ? (
+                      <span className="h-1 w-1 rounded-full bg-[#84CC16]" aria-hidden="true" />
+                    ) : null}
                   </span>
                   <span>{item.label}</span>
                 </>
@@ -910,7 +908,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
                       'flex flex-col items-center gap-2 rounded-2xl border-2 p-4 transition-colors cursor-pointer',
                       active
                         ? 'border-[#2474E8] bg-[#EAF2FF] text-[#2474E8]'
-                        : 'border-[#E5EAF2] bg-[#F8FAFC] text-[#101D35] hover:border-[#CBD5E1]'
+                        : 'border-[#E5EAF2] bg-[#F7F8F7] text-[#101D35] hover:border-[#CBD5E1]'
                     )}
                   >
                     <img
@@ -935,7 +933,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
                 type="button"
                 disabled={genderSaving}
                 onClick={() => setGenderPromptDismissed(true)}
-                className="flex-1 rounded-xl border border-[#E5EAF2] px-3 py-2.5 text-xs font-bold text-[#64748B] hover:bg-[#F8FAFC] cursor-pointer"
+                className="flex-1 rounded-xl border border-[#E5EAF2] px-3 py-2.5 text-xs font-bold text-[#64748B] hover:bg-[#F7F8F7] cursor-pointer"
               >
                 Later
               </button>

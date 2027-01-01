@@ -201,7 +201,7 @@ export function ReferralsPage() {
           <div className="lg:col-span-4">
             <p className="text-xs font-semibold text-[#64748B]">Your Unique Referral Code</p>
             <div className="mt-2 flex items-center gap-2">
-              <span className="tabular-nums text-xl font-bold text-[#2563EB] bg-[#EFF6FF] border border-[#2563EB]/25 px-3.5 py-2 rounded-xl">
+              <span className="tabular-nums text-xl font-bold text-[#059669] bg-[#ECFDF5] border border-[#059669]/25 px-3.5 py-2 rounded-xl">
                 {referralCode}
               </span>
               <Button
@@ -261,7 +261,7 @@ export function ReferralsPage() {
           }
           icon={<Award className="h-4 w-4" />}
           iconTone="violet"
-          valueClassName="text-[#2563EB]"
+          valueClassName="text-[#059669]"
         />
         <StatCard
           label={isLiveSession ? 'Commission Payouts' : 'Pending Commissions'}
@@ -724,7 +724,7 @@ export function SupportPage() {
                       onClick={() => setSelectedTicketId(t.id)}
                       className={cn(
                         'w-full p-4 text-left transition-colors cursor-pointer hover:bg-[#F6F8FF]',
-                        isSelected && 'bg-[#EFF6FF] border-l-2 border-l-[#2563EB]'
+                        isSelected && 'bg-[#ECFDF5] border-l-2 border-l-[#059669]'
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -769,12 +769,12 @@ export function SupportPage() {
                         className={cn(
                           'p-4 rounded-[16px] text-sm max-w-[90%]',
                           isStaff
-                            ? 'bg-[#0B1F4A] text-white mr-auto shadow-[0_8px_20px_rgba(16,29,53,0.12)]'
+                            ? 'bg-[#0C1F1A] text-white mr-auto shadow-[0_8px_20px_rgba(16,29,53,0.12)]'
                             : 'bg-[#F6F8FF] border border-[#E5EAF2] text-[#172033] ml-auto'
                         )}
                       >
                         <div className="flex items-center justify-between gap-4 text-xs mb-1.5">
-                          <span className={cn('font-semibold', isStaff ? 'text-[#5EEAD4]' : 'text-[#2563EB]')}>
+                          <span className={cn('font-semibold', isStaff ? 'text-[#5EEAD4]' : 'text-[#059669]')}>
                             {m.sender?.full_name || 'User'} {isStaff ? '(Support Desk)' : '(You)'}
                           </span>
                           <span className={cn('tabular-nums text-xs', isStaff ? 'text-white/70' : 'text-[#64748B]')}>
@@ -845,7 +845,7 @@ export function SupportPage() {
                     onClick={() => setSelectedTicketId(t.id)}
                     className={cn(
                       'w-full p-4 text-left transition-colors cursor-pointer hover:bg-[#F6F8FF]',
-                      isSelected && 'bg-[#EFF6FF] border-l-2 border-l-[#2563EB]'
+                      isSelected && 'bg-[#ECFDF5] border-l-2 border-l-[#059669]'
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -897,12 +897,12 @@ export function SupportPage() {
                       className={cn(
                         'p-4 rounded-[16px] text-sm max-w-[90%]',
                         isStaff
-                          ? 'bg-[#0B1F4A] text-white mr-auto shadow-[0_8px_20px_rgba(16,29,53,0.12)]'
+                          ? 'bg-[#0C1F1A] text-white mr-auto shadow-[0_8px_20px_rgba(16,29,53,0.12)]'
                           : 'bg-[#F6F8FF] border border-[#E5EAF2] text-[#172033] ml-auto'
                       )}
                     >
                       <div className="flex items-center justify-between gap-4 text-xs mb-1.5">
-                        <span className={cn('font-semibold', isStaff ? 'text-[#5EEAD4]' : 'text-[#2563EB]')}>
+                        <span className={cn('font-semibold', isStaff ? 'text-[#5EEAD4]' : 'text-[#059669]')}>
                           {m.senderName} {isStaff ? '(Support Desk)' : '(You)'}
                         </span>
                         <span className={cn('tabular-nums text-xs', isStaff ? 'text-white/70' : 'text-[#64748B]')}>
@@ -1017,7 +1017,7 @@ export function SupportPage() {
               type="file"
               disabled={isSubmitting}
               onChange={(e) => setAttachmentLabel(e.target.files?.[0]?.name || '')}
-              className="block w-full text-xs text-[#64748B] file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#EAF2FF] file:text-[#2563EB] hover:file:bg-[#DCE9FF]"
+              className="block w-full text-xs text-[#64748B] file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#EAF2FF] file:text-[#059669] hover:file:bg-[#DCE9FF]"
             />
           </div>
 
@@ -1289,8 +1289,8 @@ export function SettingsPage() {
                   className={cn(
                     'rounded-full px-3 py-1 text-xs font-bold border transition-colors cursor-pointer',
                     active
-                      ? 'border-[#2563EB] bg-[#EAF2FF] text-[#2563EB]'
-                      : 'border-[#E5EAF2] bg-[#F8FAFC] text-[#64748B] hover:border-[#CBD5E1]'
+                      ? 'border-[#059669] bg-[#EAF2FF] text-[#059669]'
+                      : 'border-[#E5EAF2] bg-[#F7F8F7] text-[#64748B] hover:border-[#CBD5E1]'
                   )}
                 >
                   {g === 'female' ? 'Female' : 'Male'}
@@ -1387,7 +1387,7 @@ export function SettingsPage() {
       {/* Change Password */}
       <Card className="p-6">
         <div className="flex items-center gap-2.5 mb-5">
-          <KeyRound className="h-5 w-5 text-[#2563EB]" />
+          <KeyRound className="h-5 w-5 text-[#059669]" />
           <h3 className="font-display text-base font-bold text-[#111827]">Change Password</h3>
         </div>
         <form onSubmit={passwordForm.handleSubmit(onChangePassword)} className="space-y-4 max-w-xl" noValidate>
@@ -1435,7 +1435,7 @@ export function SettingsPage() {
                 type="checkbox"
                 checked={currentUser.notificationPrefs[key]}
                 onChange={() => togglePref(key)}
-                className="mt-1 h-4 w-4 rounded border-[#E5EAF2] text-[#2563EB]"
+                className="mt-1 h-4 w-4 rounded border-[#E5EAF2] text-[#059669]"
               />
             </label>
           ))}
@@ -1443,7 +1443,7 @@ export function SettingsPage() {
 
         <Card className="p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-[#2563EB]" />
+            <Lock className="h-4 w-4 text-[#059669]" />
             <h3 className="font-display text-base font-bold text-[#111827]">Security Settings</h3>
           </div>
           <div className="flex items-center justify-between py-2 border-b border-[#E5EAF2]">
@@ -1497,7 +1497,7 @@ export function SettingsPage() {
         <Card className="p-5 space-y-3">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <Monitor className="h-4 w-4 text-[#2563EB]" />
+              <Monitor className="h-4 w-4 text-[#059669]" />
               <h3 className="font-display text-sm font-bold text-[#111827]">Active Sessions (Demo)</h3>
             </div>
             <Button

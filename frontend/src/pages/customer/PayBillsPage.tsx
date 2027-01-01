@@ -767,8 +767,8 @@ export function PayBillsPage() {
               className={cn(
                 'flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-[8px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap min-w-0',
                 activeTab === tab.id
-                  ? 'bg-[#2563EB] text-white'
-                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F8FAFC]'
+                  ? 'bg-[#059669] text-white'
+                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F8F7]'
               )}
             >
               <Icon className="h-4 w-4 shrink-0" strokeWidth={DS_ICON_STROKE} />
@@ -889,7 +889,7 @@ export function PayBillsPage() {
               </div>
               <div className="text-xs text-[#6B7280] pb-3">
                 Service Fee: <span className="tabular-nums font-semibold text-[#111827]">{formatNaira(elecFeeDisplay)}</span> · Total:{' '}
-                <span className="tabular-nums font-bold text-[#2563EB]">
+                <span className="tabular-nums font-bold text-[#059669]">
                   {formatNaira(elecTotal)}
                 </span>
               </div>
@@ -954,8 +954,8 @@ export function PayBillsPage() {
                       className={cn(
                         'py-3 px-2 sm:px-4 rounded-[12px] border text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
                         liveCableProviderCode === prov.code
-                          ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]'
-                          : 'border-[#E5E7EB] text-[#111827] hover:bg-[#F8FAFC]'
+                          ? 'border-[#059669] bg-[#ECFDF5] text-[#059669]'
+                          : 'border-[#E5E7EB] text-[#111827] hover:bg-[#F7F8F7]'
                       )}
                     >
                       {prov.short_name || prov.name}
@@ -975,8 +975,8 @@ export function PayBillsPage() {
                       className={cn(
                         'py-3 px-2 sm:px-4 rounded-[12px] border text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
                         cableProvider === prov
-                          ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]'
-                          : 'border-[#E5E7EB] text-[#111827] hover:bg-[#F8FAFC]'
+                          ? 'border-[#059669] bg-[#ECFDF5] text-[#059669]'
+                          : 'border-[#E5E7EB] text-[#111827] hover:bg-[#F7F8F7]'
                       )}
                     >
                       {prov}
@@ -1031,7 +1031,7 @@ export function PayBillsPage() {
               )}
               <p className="mt-1.5 text-xs text-[#6B7280]">
                 Service Fee: <span className="tabular-nums font-semibold text-[#111827]">{formatNaira(cableFeeDisplay)}</span> · Total:{' '}
-                <span className="tabular-nums font-bold text-[#2563EB]">{formatNaira(cableTotal)}</span>
+                <span className="tabular-nums font-bold text-[#059669]">{formatNaira(cableTotal)}</span>
               </p>
             </div>
 
@@ -1091,13 +1091,13 @@ export function PayBillsPage() {
                       className={cn(
                         'p-4 rounded-[12px] border text-left transition-colors cursor-pointer',
                         selectedLiveEdu?.code === pin.code
-                          ? 'border-[#2563EB] bg-[#EFF6FF]'
-                          : 'border-[#E5E7EB] hover:bg-[#F8FAFC]'
+                          ? 'border-[#059669] bg-[#ECFDF5]'
+                          : 'border-[#E5E7EB] hover:bg-[#F7F8F7]'
                       )}
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="font-sans font-bold text-base text-[#111827]">{pin.provider_code}</span>
-                        <span className="tabular-nums font-bold text-[#2563EB]">{formatNaira(koboToNaira(pin.price_kobo))}</span>
+                        <span className="tabular-nums font-bold text-[#059669]">{formatNaira(koboToNaira(pin.price_kobo))}</span>
                       </div>
                       <p className="text-sm font-semibold text-[#111827] mt-1">{pin.name}</p>
                       {pin.description && <p className="text-xs text-[#6B7280] mt-1">{pin.description}</p>}
@@ -1112,13 +1112,13 @@ export function PayBillsPage() {
                       className={cn(
                         'p-4 rounded-[12px] border text-left transition-colors cursor-pointer',
                         eduId === pin.id
-                          ? 'border-[#2563EB] bg-[#EFF6FF]'
-                          : 'border-[#E5E7EB] hover:bg-[#F8FAFC]'
+                          ? 'border-[#059669] bg-[#ECFDF5]'
+                          : 'border-[#E5E7EB] hover:bg-[#F7F8F7]'
                       )}
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="font-sans font-bold text-base text-[#111827]">{pin.provider}</span>
-                        <span className="tabular-nums font-bold text-[#2563EB]">{formatNaira(pin.price)}</span>
+                        <span className="tabular-nums font-bold text-[#059669]">{formatNaira(pin.price)}</span>
                       </div>
                       <p className="text-sm font-semibold text-[#111827] mt-1">{pin.name}</p>
                       <p className="text-xs text-[#6B7280] mt-1">{pin.description}</p>
@@ -1152,7 +1152,7 @@ export function PayBillsPage() {
                 </Select>
               </div>
               <p className="text-xs text-[#6B7280] pb-2">
-                Total: <span className="tabular-nums font-bold text-[#2563EB]">{formatNaira(eduTotal)}</span>
+                Total: <span className="tabular-nums font-bold text-[#059669]">{formatNaira(eduTotal)}</span>
               </p>
             </div>
 

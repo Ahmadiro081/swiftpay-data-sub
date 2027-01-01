@@ -7,11 +7,13 @@ export {
 } from '../utils/formatters';
 
 export const DS_COLORS = {
-  navy: '#0B1F4A',
-  primary: '#2563EB',
-  primaryHover: '#1D4ED8',
-  primarySoft: '#EFF6FF',
-  background: '#F8FAFC',
+  dark: '#0C1F1A',
+  navy: '#0C1F1A',
+  primary: '#059669',
+  primaryHover: '#047857',
+  primarySoft: '#ECFDF5',
+  accent: '#84CC16',
+  background: '#F7F8F7',
   card: '#FFFFFF',
   border: '#E5E7EB',
   inputBorder: '#D1D5DB',
@@ -26,9 +28,9 @@ export const DS_COLORS = {
 } as const;
 
 export const DS_RADIUS = {
-  card: 'rounded-[16px]',
-  control: 'rounded-[12px]',
-  small: 'rounded-[8px]',
+  card: 'rounded-[20px]',
+  control: 'rounded-[14px]',
+  small: 'rounded-full',
 } as const;
 
 export const DS_ICON_STROKE = 1.85;

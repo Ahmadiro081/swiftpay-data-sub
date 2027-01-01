@@ -569,9 +569,9 @@ export function BuyDataPage() {
         </div>
         <Link
           to={historyRoute}
-          className="inline-flex items-center gap-1.5 rounded-[12px] bg-white border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-[12px] bg-white border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F7F8F7] transition-colors whitespace-nowrap"
         >
-          <History className="h-3.5 w-3.5 text-[#2563EB]" strokeWidth={DS_ICON_STROKE} />
+          <History className="h-3.5 w-3.5 text-[#059669]" strokeWidth={DS_ICON_STROKE} />
           <span>History</span>
         </Link>
       </div>
@@ -594,7 +594,7 @@ export function BuyDataPage() {
           )}
 
           {/* 1. PHONE NUMBER FIRST */}
-          <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F8FAFC] p-3 space-y-2">
+          <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F7F8F7] p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <FieldLabel htmlFor="data-phone" required className="mb-0 whitespace-nowrap">
                 Phone Number
@@ -612,7 +612,7 @@ export function BuyDataPage() {
                         setCategoryFilter('All');
                       }
                     }}
-                    className="text-[11px] font-semibold text-[#2563EB] hover:underline cursor-pointer whitespace-nowrap"
+                    className="text-[11px] font-semibold text-[#059669] hover:underline cursor-pointer whitespace-nowrap"
                   >
                     My number
                   </button>
@@ -669,7 +669,7 @@ export function BuyDataPage() {
                       toast.info('Unable to access device contacts on this browser.');
                     });
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] bg-[#EFF6FF] text-[#2563EB] hover:bg-[#DBEAFE] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] bg-[#ECFDF5] text-[#059669] hover:bg-[#DBEAFE] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Contact className="h-4 w-4" />
               </button>
@@ -720,7 +720,7 @@ export function BuyDataPage() {
                     className={cn(
                       'flex flex-col items-center justify-center gap-1 rounded-[12px] border py-2 px-1.5 transition-colors cursor-pointer',
                       active
-                        ? 'border-[#2563EB] bg-[#EFF6FF]'
+                        ? 'border-[#059669] bg-[#ECFDF5]'
                         : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
                     )}
                   >
@@ -762,7 +762,7 @@ export function BuyDataPage() {
                       className={cn(
                         'shrink-0 rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
                         active
-                          ? 'bg-[#2563EB] text-white'
+                          ? 'bg-[#059669] text-white'
                           : 'bg-[#F3F4F6] text-[#6B7280] hover:text-[#111827]'
                       )}
                     >
@@ -781,7 +781,7 @@ export function BuyDataPage() {
                 Choose a Plan
               </p>
               {selectedPlan && (
-                <span className="text-[11px] font-semibold text-[#2563EB] truncate max-w-[65%]">
+                <span className="text-[11px] font-semibold text-[#059669] truncate max-w-[65%]">
                   {selectedPlan.name}
                 </span>
               )}
@@ -794,7 +794,7 @@ export function BuyDataPage() {
                 ))}
               </div>
             ) : availablePlans.length === 0 ? (
-              <div className="rounded-[12px] border border-dashed border-[#D1D5DB] bg-[#F8FAFC] p-5 text-center text-xs text-[#6B7280]">
+              <div className="rounded-[12px] border border-dashed border-[#D1D5DB] bg-[#F7F8F7] p-5 text-center text-xs text-[#6B7280]">
                 No active plans available for {selectedNetwork}.
               </div>
             ) : (
@@ -816,7 +816,7 @@ export function BuyDataPage() {
                         className={cn(
                           'flex flex-col items-center justify-center rounded-[12px] border p-2.5 text-center transition-colors cursor-pointer min-h-[96px]',
                           active
-                            ? 'border-[#2563EB] bg-[#EFF6FF]'
+                            ? 'border-[#059669] bg-[#ECFDF5]'
                             : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
                         )}
                       >
@@ -827,7 +827,7 @@ export function BuyDataPage() {
                           {plan.validityLabel}
                         </span>
                         {categoryFilter === 'All' && plan.category ? (
-                          <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#2563EB]">
+                          <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#059669]">
                             {plan.category}
                           </span>
                         ) : null}
@@ -843,7 +843,7 @@ export function BuyDataPage() {
                   <button
                     type="button"
                     onClick={() => setShowAllPlans((v) => !v)}
-                    className="w-full py-2 inline-flex items-center justify-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                    className="w-full py-2 inline-flex items-center justify-center gap-1 text-xs font-semibold text-[#059669] hover:underline cursor-pointer"
                   >
                     <span>
                       {showAllPlans ? 'Show fewer plans' : `See all (${availablePlans.length})`}
@@ -867,7 +867,7 @@ export function BuyDataPage() {
           )}
 
           {!isLiveSession && (
-            <div className="p-3 rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB] space-y-1.5">
+            <div className="p-3 rounded-[12px] bg-[#F7F8F7] border border-[#E5E7EB] space-y-1.5">
               <p className="text-xs font-semibold text-[#111827]">
                 Demo Provider Response Simulator
               </p>
@@ -881,7 +881,7 @@ export function BuyDataPage() {
                     className={cn(
                       'px-3 py-1 rounded-[8px] text-xs font-semibold border cursor-pointer transition-colors disabled:opacity-50',
                       simulatedOutcome === outcome
-                        ? 'bg-[#0B1F4A] text-white border-[#0B1F4A]'
+                        ? 'bg-[#0C1F1A] text-white border-[#0C1F1A]'
                         : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:text-[#111827]'
                     )}
                   >
@@ -979,7 +979,7 @@ export function BuyDataPage() {
             </p>
           </div>
 
-          <div className="rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB] p-4 text-left text-sm space-y-2.5">
+          <div className="rounded-[12px] bg-[#F7F8F7] border border-[#E5E7EB] p-4 text-left text-sm space-y-2.5">
             <div className="flex justify-between">
               <span className="text-[#6B7280]">Reference</span>
               <span className="font-semibold text-[#111827]">{completedTx.reference}</span>
