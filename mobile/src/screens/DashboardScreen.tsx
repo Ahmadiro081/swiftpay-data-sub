@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Image,
   Linking,
@@ -17,8 +17,15 @@ import { Ionicons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
 import { LARAVEL_API_ROUTES } from '../../../shared/constants/api';
 import { BUSINESS_IDENTITY, formatKobo } from '../../../shared/constants/vtu';
+import type { NetworkId } from '../../../shared/types';
 import { mobileApiRequest } from '../services/mobileApiClient';
 import { getCachedDepositAccount, setCachedDepositAccount } from '../services/depositAccountCache';
+import {
+  getMobileFavoritePlans,
+  maskMobilePhone,
+  saveMobileFavoritePlans,
+  type MobileFavoritePlanRef,
+} from '../services/favoritePlansCache';
 import { mobileNotify } from '../services/notify';
 import {
   canAccessAdminPortal,
@@ -46,6 +53,7 @@ export function DashboardScreen() {
   const {
     user,
     wallet,
+    products,
     transactions,
     walletDataError,
     notifications,
@@ -91,6 +99,31 @@ export function DashboardScreen() {
   const [savedBeneficiaries, setSavedBeneficiaries] = useState<
     Array<{ id: string; label?: string; service_type?: string; recipient?: string; network?: string | null }>
   >([]);
+  const [smartPlans, setSmartPlans] = useState<
+    Array<{
+      id: string;
+      network: NetworkId;
+      name: string;
+      allowanceLabel: string;
+      validityDays: number | null;
+      priceKobo: number;
+    }>
+  >([]);
+  const [favoritePlans, setFavoritePlans] = useState<MobileFavoritePlanRef[]>([]);
+  const [finderExpanded, setFinderExpanded] = useState(false);
+  const [finderNetwork, setFinderNetwork] = useState<NetworkId>('MTN');
+  const [finderBudgetKobo, setFinderBudgetKobo] = useState<number | null>(100_000);
+  const [finderValidity, setFinderValidity] = useState<'all' | 'daily' | 'weekly' | 'monthly'>('all');
+
+  useEffect(() => {
+    let active = true;
+    void getMobileFavoritePlans().then((favs) => {
+      if (active) setFavoritePlans(favs);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const isReseller = canAccessResellerPortal(user);
@@ -109,7 +142,7 @@ export function DashboardScreen() {
         setDvaAssignmentStatus('active');
       }
 
-      const [acctRes, benRes, statusRes] = await Promise.all([
+      const [acctRes, benRes, statusRes, plansRes] = await Promise.all([
         mobileApiRequest<{
           configured?: boolean;
           requires_identity?: boolean;
@@ -134,9 +167,30 @@ export function DashboardScreen() {
         mobileApiRequest<{
           popup_notice?: { active?: boolean; id?: string; title?: string; message?: string };
         }>('/api/v1/platform/status', { method: 'GET', cacheTtlMs: 30000 }),
+        mobileApiRequest<{ data_plans?: Array<Record<string, unknown>> }>(
+          LARAVEL_API_ROUTES.VTU.DATA_PLANS,
+          { method: 'GET', cacheTtlMs: 45000 }
+        ),
         refreshLaravelWalletData(),
       ]);
       if (!active) return;
+      if (plansRes.success && Array.isArray(plansRes.data?.data_plans)) {
+        const parsedPlans = plansRes.data.data_plans
+          .filter((p) => p && p.service === 'data' && p.active === true && typeof p.id === 'string')
+          .map((p) => ({
+            id: String(p.id),
+            network: (['MTN', 'Airtel', 'Glo', '9mobile'].includes(String(p.network))
+              ? String(p.network)
+              : 'MTN') as NetworkId,
+            name: String(p.name || ''),
+            allowanceLabel: String(p.allowance_label || p.name || ''),
+            validityDays:
+              typeof p.validity_days === 'number' && p.validity_days > 0 ? p.validity_days : null,
+            priceKobo: Number(p.total_price_kobo ?? p.price_kobo ?? 0),
+          }))
+          .filter((p) => p.priceKobo > 0);
+        setSmartPlans(parsedPlans);
+      }
       const pn = statusRes.success ? statusRes.data?.popup_notice : undefined;
       if (pn?.active && pn.id && pn.title && pn.message) {
         let dismissedId: string | null = null;
@@ -282,6 +336,90 @@ export function DashboardScreen() {
   if (isAdmin) {
     return <AdminDashboardScreen />;
   }
+
+  const effectiveSmartPlans = useMemo(() => {
+    if (isLiveSession) return smartPlans;
+    return products
+      .filter((p) => p.service === 'data' && p.network)
+      .map((p) => {
+        const dayMatch = (p.validityLabel || '').match(/(\d+)/);
+        return {
+          id: p.id,
+          network: p.network as NetworkId,
+          name: p.name,
+          allowanceLabel: p.name,
+          validityDays: dayMatch ? Number(dayMatch[1]) : null,
+          priceKobo: p.customerPriceKobo,
+        };
+      });
+  }, [isLiveSession, smartPlans, products]);
+
+  const lastRepeatableMobileTx = useMemo(() => {
+    for (const tx of transactions) {
+      const st = (tx.status || '').toLowerCase();
+      if (st !== 'successful' && st !== 'completed') continue;
+      const src = (tx.source || '').toLowerCase();
+      const isData = src.includes('data');
+      const isAirtime = src.includes('airtime');
+      if (!isData && !isAirtime) continue;
+      const desc = tx.description || '';
+      const netMatch = desc.match(/\b(MTN|Airtel|Glo|9mobile)\b/i);
+      const phoneMatch = desc.match(/\b(0[789][01]\d{8})\b/);
+      if (!netMatch || !phoneMatch) continue;
+      const rawNet = netMatch[1].toLowerCase();
+      const network: NetworkId =
+        rawNet === 'mtn' ? 'MTN' : rawNet === 'airtel' ? 'Airtel' : rawNet === 'glo' ? 'Glo' : '9mobile';
+      return {
+        isData,
+        network,
+        phone: phoneMatch[1],
+        maskedPhone: maskMobilePhone(phoneMatch[1]),
+        label: desc || (isData ? `${network} Data` : `${network} Airtime`),
+        amountKobo: tx.amountKobo,
+      };
+    }
+    return null;
+  }, [transactions]);
+
+  const resolvedMobileFavorites = useMemo(() => {
+    const map = new Map(effectiveSmartPlans.map((p) => [p.id, p]));
+    const out: typeof effectiveSmartPlans = [];
+    for (const fav of favoritePlans) {
+      const found = map.get(fav.planId);
+      if (found) {
+        out.push(found);
+        if (out.length >= 4) break;
+      }
+    }
+    return out;
+  }, [favoritePlans, effectiveSmartPlans]);
+
+  const finderMatches = useMemo(() => {
+    const parseSizeMb = (txt: string) => {
+      const m = txt.match(/(\d+(?:\.\d+)?)\s*(TB|GB|MB)/i);
+      if (!m) return 0;
+      const n = Number(m[1]);
+      const u = m[2].toUpperCase();
+      return u === 'TB' ? n * 1024 * 1024 : u === 'GB' ? n * 1024 : n;
+    };
+    return effectiveSmartPlans
+      .filter((p) => {
+        if (p.network !== finderNetwork) return false;
+        if (finderBudgetKobo !== null && p.priceKobo > finderBudgetKobo) return false;
+        if (finderValidity !== 'all') {
+          if (!p.validityDays) return false;
+          if (finderValidity === 'daily' && p.validityDays > 2) return false;
+          if (finderValidity === 'weekly' && (p.validityDays < 3 || p.validityDays > 14)) return false;
+          if (finderValidity === 'monthly' && p.validityDays < 28) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const diff = parseSizeMb(b.allowanceLabel) - parseSizeMb(a.allowanceLabel);
+        return diff !== 0 ? diff : a.priceKobo - b.priceKobo;
+      })
+      .slice(0, 3);
+  }, [effectiveSmartPlans, finderNetwork, finderBudgetKobo, finderValidity]);
 
   const firstName =
     user?.fullName?.trim().split(/\s+/)[0] ||
@@ -530,6 +668,280 @@ export function DashboardScreen() {
             </Text>
           </Pressable>
         )}
+
+        {/* SMART BUY (Mobile Order: 1. Repeat -> 2. Plan Finder -> 3. Favorites -> 4. Services) */}
+        {lastRepeatableMobileTx ? (
+          <View
+            style={[
+              styles.servicesCard,
+              { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 20, marginBottom: 12 },
+            ]}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+              <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 15, fontWeight: '600', color: colors.textPrimary }}>
+                Buy again
+              </Text>
+              <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: '#0B3CFF' }}>
+                {lastRepeatableMobileTx.network}
+              </Text>
+            </View>
+            <Text style={{ fontFamily: THEME.fonts.medium, fontSize: 14, color: colors.textPrimary }} numberOfLines={1}>
+              {lastRepeatableMobileTx.label}
+            </Text>
+            <Text style={{ fontFamily: THEME.fonts.regular, fontSize: 12, color: colors.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] }}>
+              {lastRepeatableMobileTx.maskedPhone} · {formatKobo(lastRepeatableMobileTx.amountKobo)}
+            </Text>
+            <Pressable
+              onPress={() =>
+                lastRepeatableMobileTx.isData
+                  ? navigation.navigate('BuyData', {
+                      prefillNetwork: lastRepeatableMobileTx.network,
+                      prefillPhone: lastRepeatableMobileTx.phone,
+                    })
+                  : navigation.navigate('BuyAirtime', {
+                      prefillNetwork: lastRepeatableMobileTx.network,
+                      prefillPhone: lastRepeatableMobileTx.phone,
+                      prefillAmountNaira: Math.round(lastRepeatableMobileTx.amountKobo / 100),
+                    })
+              }
+              style={({ pressed }) => [
+                {
+                  marginTop: 10,
+                  height: 44,
+                  borderRadius: 14,
+                  backgroundColor: '#0B3CFF',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                },
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 14, fontWeight: '600', color: '#FFFFFF' }}>
+                Repeat
+              </Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {effectiveSmartPlans.length > 0 ? (
+          <View
+            style={[
+              styles.servicesCard,
+              { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 20, marginBottom: 12 },
+            ]}
+          >
+            <Pressable
+              onPress={() => setFinderExpanded((v) => !v)}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+            >
+              <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 16, fontWeight: '600', color: colors.textPrimary }}>
+                Find your plan
+              </Text>
+              <Ionicons
+                name={finderExpanded ? 'chevron-up' : 'chevron-down'}
+                size={18}
+                color="#0B3CFF"
+              />
+            </Pressable>
+
+            {finderExpanded ? (
+              <View style={{ marginTop: 12, gap: 10 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {(['MTN', 'Airtel', 'Glo', '9mobile'] as NetworkId[]).map((net) => {
+                    const active = finderNetwork === net;
+                    return (
+                      <Pressable
+                        key={net}
+                        onPress={() => setFinderNetwork(net)}
+                        style={{
+                          paddingHorizontal: 10,
+                          paddingVertical: 6,
+                          borderRadius: 999,
+                          borderWidth: 1,
+                          borderColor: active ? '#0B3CFF' : colors.border,
+                          backgroundColor: active ? (isDark ? '#12295E' : '#EAF0FF') : 'transparent',
+                        }}
+                      >
+                        <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: active ? '#0B3CFF' : colors.textSecondary }}>
+                          {net}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {[300, 500, 1000, 2000].map((amt) => {
+                    const active = finderBudgetKobo === amt * 100;
+                    return (
+                      <Pressable
+                        key={amt}
+                        onPress={() => setFinderBudgetKobo(amt * 100)}
+                        style={{
+                          paddingHorizontal: 10,
+                          paddingVertical: 6,
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: active ? '#0B3CFF' : colors.border,
+                          backgroundColor: active ? '#0B3CFF' : 'transparent',
+                        }}
+                      >
+                        <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, fontVariant: ['tabular-nums'], color: active ? '#FFFFFF' : colors.textPrimary }}>
+                          ₦{amt.toLocaleString()}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                {effectiveSmartPlans.some((p) => p.validityDays !== null && p.validityDays > 0) ? (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    {(
+                      [
+                        { id: 'all', label: 'All' },
+                        { id: 'daily', label: 'Daily' },
+                        { id: 'weekly', label: 'Weekly' },
+                        { id: 'monthly', label: 'Monthly' },
+                      ] as const
+                    ).map((v) => {
+                      const active = finderValidity === v.id;
+                      return (
+                        <Pressable
+                          key={v.id}
+                          onPress={() => setFinderValidity(v.id)}
+                          style={{
+                            paddingHorizontal: 10,
+                            paddingVertical: 5,
+                            borderRadius: 999,
+                            backgroundColor: active ? '#071633' : (isDark ? '#12295E' : '#F6F8FF'),
+                          }}
+                        >
+                          <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: active ? '#FFFFFF' : colors.textSecondary }}>
+                            {v.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ) : null}
+
+                {finderMatches.length === 0 ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, borderRadius: 12, backgroundColor: isDark ? '#0D1F42' : '#F6F8FF' }}>
+                    <Text style={{ fontFamily: THEME.fonts.regular, fontSize: 13, color: colors.textSecondary }}>
+                      No plan under this budget
+                    </Text>
+                    <Pressable
+                      onPress={() => {
+                        setFinderBudgetKobo(null);
+                        setFinderValidity('all');
+                      }}
+                    >
+                      <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 13, color: '#0B3CFF' }}>
+                        Clear filter
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+                    {finderMatches.map((plan, idx) => (
+                      <Pressable
+                        key={plan.id}
+                        onPress={() =>
+                          navigation.navigate('BuyData', {
+                            prefillNetwork: plan.network,
+                            prefillPlanId: plan.id,
+                          })
+                        }
+                        style={{
+                          width: 152,
+                          padding: 12,
+                          borderRadius: 16,
+                          borderWidth: 1,
+                          borderColor: idx === 0 ? '#0B3CFF' : colors.border,
+                          backgroundColor: idx === 0 ? (isDark ? '#12295E' : '#EAF0FF') : colors.surface,
+                          gap: 4,
+                        }}
+                      >
+                        {idx === 0 ? (
+                          <View style={{ alignSelf: 'flex-start', backgroundColor: '#00C2FF', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                            <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 10, fontWeight: '700', color: '#071633' }}>
+                              Best match
+                            </Text>
+                          </View>
+                        ) : null}
+                        <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 16, fontWeight: '700', color: colors.textPrimary }} numberOfLines={1}>
+                          {plan.allowanceLabel || plan.name}
+                        </Text>
+                        <Text style={{ fontFamily: THEME.fonts.regular, fontSize: 12, color: colors.textSecondary }} numberOfLines={1}>
+                          {plan.network}{plan.validityDays ? ` · ${plan.validityDays}d` : ''}
+                        </Text>
+                        <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 14, fontWeight: '600', color: '#0B3CFF', fontVariant: ['tabular-nums'] }}>
+                          {formatKobo(plan.priceKobo)}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                )}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
+        {resolvedMobileFavorites.length > 0 ? (
+          <View
+            style={[
+              styles.servicesCard,
+              { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 20, marginBottom: 12 },
+            ]}
+          >
+            <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 15, fontWeight: '600', color: colors.textPrimary, marginBottom: 8 }}>
+              Favorite plans
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              {resolvedMobileFavorites.map((plan) => (
+                <Pressable
+                  key={plan.id}
+                  onPress={() =>
+                    navigation.navigate('BuyData', {
+                      prefillNetwork: plan.network,
+                      prefillPlanId: plan.id,
+                    })
+                  }
+                  style={{
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                    borderRadius: 14,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    backgroundColor: isDark ? '#12295E' : '#F6F8FF',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <View>
+                    <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 13, color: colors.textPrimary }}>
+                      {plan.network} · {plan.allowanceLabel || plan.name}
+                    </Text>
+                    <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: '#0B3CFF', fontVariant: ['tabular-nums'] }}>
+                      {formatKobo(plan.priceKobo)}
+                    </Text>
+                  </View>
+                  <Pressable
+                    hitSlop={8}
+                    onPress={() => {
+                      const next = favoritePlans.filter((f) => f.planId !== plan.id);
+                      setFavoritePlans(next);
+                      void saveMobileFavoritePlans(next);
+                    }}
+                  >
+                    <Ionicons name="close" size={14} color={colors.textSecondary} />
+                  </Pressable>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
 
         {/* 3-Column Tinted Service Icon Grid Card (Template Style) */}
         <View

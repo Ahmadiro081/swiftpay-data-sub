@@ -35,6 +35,7 @@ import type { NetworkId, Transaction, TransactionStatus } from '../../types';
 import { cn } from '../../utils/cn';
 import { detectNigerianNetwork, downloadDemoReceipt, formatNaira, normalizeNigerianPhone, pickPhoneFromDeviceContacts } from '../../utils/formatters';
 import { airtimeSchema, type AirtimeFormValues } from '../../utils/validation';
+import { consumeOneTimePhonePrefill } from '../../utils/smartBuy';
 import { DemoNotice, NetworkMark, ReceiptModal } from '../../components/common/BrandAndNetwork';
 import { PinAuthorizeModal } from '../../components/common/PinAuthorizeModal';
 import { SavedBeneficiariesBar } from '../../components/common/SavedBeneficiariesBar';
@@ -109,7 +110,9 @@ export function BuyAirtimePage() {
   const rawParamNet = searchParams.get('network') as NetworkId | null;
   const initialNetwork: NetworkId =
     rawParamNet && ['MTN', 'Airtel', 'Glo', '9mobile'].includes(rawParamNet) ? rawParamNet : 'MTN';
-  const initialPhone = searchParams.get('phone')?.trim() || currentUser?.phone || '';
+  const [initialPhone] = useState<string>(
+    () => consumeOneTimePhonePrefill() || currentUser?.phone || ''
+  );
   const rawParamAmount = Number(searchParams.get('amount'));
   const initialAmount = Number.isFinite(rawParamAmount) && rawParamAmount >= 50 ? rawParamAmount : 100;
 
@@ -891,11 +894,33 @@ export function BuyAirtimePage() {
             )}
           </div>
 
-          <div className="border-t border-[#E5E7EB] pt-3 flex items-center justify-between">
-            <span className="text-[13px] font-medium text-[#64748B]">Total Payable</span>
-            <span className="text-[22px] font-bold tabular-nums text-[#071633]">
-              {requestedAmountKobo > 0 ? formatKobo(totalPreviewKobo) : '₦0.00'}
-            </span>
+          <div className="border-t border-[#E5E7EB] pt-3 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-medium text-[#64748B]">Total Payable</span>
+              <span className="text-[22px] font-bold tabular-nums text-[#071633]">
+                {requestedAmountKobo > 0 ? formatKobo(totalPreviewKobo) : '₦0.00'}
+              </span>
+            </div>
+            {currentUser?.walletBalance !== undefined && requestedAmountKobo > 0 && (
+              walletBalanceKobo < totalPreviewKobo ? (
+                <div className="flex items-center justify-between gap-2 text-[13px] pt-1">
+                  <span className="font-semibold text-[#DC2626]">Insufficient balance</span>
+                  <Link
+                    to={currentUser.role === 'reseller' ? '/reseller/wallet' : '/dashboard/wallet'}
+                    className="font-semibold text-[#0B3CFF] hover:underline whitespace-nowrap"
+                  >
+                    Fund Wallet
+                  </Link>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between text-[13px]">
+                  <span className="text-[#64748B]">Balance after</span>
+                  <span className="font-semibold tabular-nums text-[#64748B]">
+                    {formatKobo(walletBalanceKobo - totalPreviewKobo)}
+                  </span>
+                </div>
+              )
+            )}
           </div>
 
           <Button

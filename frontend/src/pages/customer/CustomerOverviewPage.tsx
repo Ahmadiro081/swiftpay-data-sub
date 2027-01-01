@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -21,9 +21,21 @@ import {
 import { useAppState } from '../../contexts/AppStateContext';
 import { apiRequest, getStoredWebAuthToken, LARAVEL_API_ROUTES } from '../../services/apiClient';
 import { toast } from '../../services/notify';
-import type { Transaction, TransactionStatus } from '../../types';
+import type { DataPlan, DataPlanCategory, NetworkId, Transaction, TransactionStatus } from '../../types';
 import { formatDateTime, formatNaira, koboToNaira } from '../../utils/formatters';
+import {
+  extractLastRepeatableTx,
+  readFavoritePlans,
+  removeFavoritePlanRef,
+  toggleFavoritePlanRef,
+  type FavoritePlanRef,
+} from '../../utils/smartBuy';
 import { DemoNotice, ReceiptModal } from '../../components/common/BrandAndNetwork';
+import {
+  FavoritePlansStrip,
+  PlanFinderCard,
+  RepeatLastPurchaseCard,
+} from '../../components/common/SmartBuyWidgets';
 import {
   Card,
   DS_ICON_STROKE,
@@ -134,6 +146,8 @@ export function CustomerOverviewPage() {
   const [liveLedgerRows, setLiveLedgerRows] = useState<LiveWalletTxRow[]>([]);
   const [liveTxLoading, setLiveTxLoading] = useState(false);
   const [liveTxError, setLiveTxError] = useState<string | null>(null);
+  const [liveDataPlans, setLiveDataPlans] = useState<DataPlan[]>([]);
+  const [favoritePlans, setFavoritePlans] = useState<FavoritePlanRef[]>(() => readFavoritePlans());
 
   const hasLiveToken = Boolean(isLiveSession && getStoredWebAuthToken());
 
@@ -144,7 +158,7 @@ export function CustomerOverviewPage() {
     setLiveTxError(null);
     void (async () => {
       try {
-        const [acctRes, benRes, txRes] = await Promise.all([
+        const [acctRes, benRes, txRes, plansRes] = await Promise.all([
           apiRequest<{
             data?: {
               configured?: boolean;
@@ -170,9 +184,59 @@ export function CustomerOverviewPage() {
           apiRequest<{
             data?: { data?: LiveWalletTxRow[] } | LiveWalletTxRow[];
           }>(`${LARAVEL_API_ROUTES.WALLET.TRANSACTIONS}?per_page=50`, { method: 'GET', cacheTtlMs: 15_000 }),
+          apiRequest<unknown>(LARAVEL_API_ROUTES.VTU.DATA_PLANS, { method: 'GET', cacheTtlMs: 45_000 }),
           refreshLaravelWalletBalance(),
         ]);
         if (!active) return;
+        if (plansRes.ok && plansRes.data && typeof plansRes.data === 'object') {
+          const root = plansRes.data as Record<string, unknown>;
+          const inner = root.data && typeof root.data === 'object' ? (root.data as Record<string, unknown>) : root;
+          const rawList = Array.isArray(inner.data_plans)
+            ? inner.data_plans
+            : Array.isArray(inner.plans)
+              ? inner.plans
+              : Array.isArray(inner.products)
+                ? inner.products
+                : Array.isArray(inner.data)
+                  ? inner.data
+                  : [];
+          const mapped: DataPlan[] = [];
+          for (const raw of rawList) {
+            if (!raw || typeof raw !== 'object') continue;
+            const r = raw as Record<string, unknown>;
+            const netRaw = String(r.network || '').toUpperCase();
+            const network: NetworkId =
+              netRaw === 'AIRTEL' ? 'Airtel' : netRaw === 'GLO' ? 'Glo' : netRaw === '9MOBILE' ? '9mobile' : 'MTN';
+            const priceKobo = Number(r.total_price_kobo ?? r.price_kobo ?? 0);
+            const priceNaira = priceKobo > 0 ? koboToNaira(priceKobo) : Number(r.price ?? 0);
+            if (!r.id || priceNaira <= 0 || r.active === false) continue;
+            const name = String(r.name || '');
+            const allowanceLabel = String(r.allowance_label || name);
+            const validityDays = Number(r.validity_days ?? 0);
+            const validityLabel =
+              validityDays > 0 ? `${validityDays} ${validityDays === 1 ? 'Day' : 'Days'}` : String(r.validity_label || '30 Days');
+            mapped.push({
+              id: String(r.id),
+              network,
+              category: (String(r.category || 'SME') as DataPlanCategory),
+              name,
+              allowanceLabel,
+              sizeGb: 0,
+              validityDays: Number.isFinite(validityDays) ? validityDays : 0,
+              validityLabel,
+              customerPrice: priceNaira,
+              resellerPrices: {
+                Standard: priceNaira,
+                Agent: priceNaira,
+                'Premium Agent': priceNaira,
+                Enterprise: priceNaira,
+              },
+              active: true,
+              description: String(r.description || ''),
+            });
+          }
+          setLiveDataPlans(mapped);
+        }
         const liveAcct = acctRes.data?.data?.virtual_account ?? acctRes.data?.account ?? null;
         const isActiveAcct =
           acctRes.ok &&
@@ -361,6 +425,19 @@ export function CustomerOverviewPage() {
   const pendingCount = userTransactions.filter((t) => t.status === 'Pending').length;
   const recentTransactions = userTransactions.slice(0, 5);
 
+  const smartBuyPlans = isLiveSession ? liveDataPlans : state.dataPlans;
+  const smartBuyNetworks = useMemo<NetworkId[]>(() => {
+    const active = new Set<NetworkId>();
+    for (const p of smartBuyPlans) {
+      if (p.active) active.add(p.network);
+    }
+    const ordered = (['MTN', 'Airtel', 'Glo', '9mobile'] as NetworkId[]).filter((n) => active.has(n));
+    return ordered.length > 0 ? ordered : ['MTN', 'Airtel', 'Glo', '9mobile'];
+  }, [smartBuyPlans]);
+  const lastRepeatable = useMemo(
+    () => extractLastRepeatableTx(userTransactions),
+    [userTransactions]
+  );
   const firstName = currentUser?.fullName.split(' ')[0] || 'Customer';
 
   return (
@@ -523,6 +600,32 @@ export function CustomerOverviewPage() {
           )}
         </div>
       </div>
+
+      {/* SMART BUY SECTION: Desktop Plan Finder (2/3) + Repeat & Favorites (1/3) */}
+      {(smartBuyPlans.length > 0 || lastRepeatable !== null) && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-8">
+            <PlanFinderCard
+              plans={smartBuyPlans}
+              availableNetworks={smartBuyNetworks}
+              favorites={favoritePlans}
+              onToggleFavorite={(planId, network) =>
+                setFavoritePlans((prev) => toggleFavoritePlanRef(prev, planId, network))
+              }
+            />
+          </div>
+          <div className="lg:col-span-4 space-y-4">
+            <RepeatLastPurchaseCard item={lastRepeatable} basePrefix="/dashboard" />
+            <FavoritePlansStrip
+              favorites={favoritePlans}
+              plans={smartBuyPlans}
+              onRemove={(planId) =>
+                setFavoritePlans((prev) => removeFavoritePlanRef(prev, planId))
+              }
+            />
+          </div>
+        </div>
+      )}
 
       {/* Desktop second row: Services left (7/12 ~2/3) + Recent Transactions right (5/12 ~1/3) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

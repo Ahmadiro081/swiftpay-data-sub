@@ -43,6 +43,11 @@ import { useGlobalLoading } from '../contexts/LoadingContext';
 import { ButtonLoadingContent, FintechInput, LoadingSpinner, StatusBadge } from '../components/FintechUI';
 import { SavedBeneficiariesBar } from '../components/SavedBeneficiariesBar';
 import { mobileApiRequest } from '../services/mobileApiClient';
+import {
+  getMobileFavoritePlans,
+  saveMobileFavoritePlans,
+  type MobileFavoritePlanRef,
+} from '../services/favoritePlansCache';
 import { showConfirmDialog } from '../services/confirmDialog';
 import { mobileNotify } from '../services/notify';
 import { THEME } from '../theme/tokens';
@@ -468,7 +473,27 @@ function LaravelBuyDataScreen() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [showAllPlans, setShowAllPlans] = useState(false);
   const [phone, setPhone] = useState(route.params?.prefillPhone || user?.phone || '');
-  const [selectedPlanId, setSelectedPlanId] = useState('');
+  const [selectedPlanId, setSelectedPlanId] = useState(route.params?.prefillPlanId || '');
+  const [favoritePlans, setFavoritePlans] = useState<MobileFavoritePlanRef[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    void getMobileFavoritePlans().then((favs) => {
+      if (active) setFavoritePlans(favs);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const toggleMobileFavorite = (planId: string, net: NetworkId) => {
+    const exists = favoritePlans.some((f) => f.planId === planId);
+    const next = exists
+      ? favoritePlans.filter((f) => f.planId !== planId)
+      : [{ planId, network: net }, ...favoritePlans].slice(0, 20);
+    setFavoritePlans(next);
+    void saveMobileFavoritePlans(next);
+  };
   const [transactionPin, setTransactionPin] = useState('');
   const [pinModalOpen, setPinModalOpen] = useState(false);
   const [pendingOrder, setPendingOrder] = useState<{ network: NetworkId; phone: string } | null>(null);
@@ -1060,6 +1085,7 @@ function LaravelBuyDataScreen() {
                 <View style={styles.planTileGrid}>
                   {(showAllPlans ? filteredPlans : filteredPlans.slice(0, 9)).map((plan) => {
                     const active = selectedPlan?.id === plan.id;
+                    const isFav = favoritePlans.some((f) => f.planId === plan.id);
                     const sizeText = extractMobileShortDataSize(
                       plan.name,
                       plan.allowanceLabel
@@ -1082,6 +1108,18 @@ function LaravelBuyDataScreen() {
                           purchaseLocked && styles.disabledControl,
                         ]}
                       >
+                        <Pressable
+                          hitSlop={8}
+                          onPress={() => toggleMobileFavorite(plan.id, plan.network)}
+                          style={{ position: 'absolute', top: 6, left: 6, zIndex: 2 }}
+                          accessibilityLabel={isFav ? 'Remove from favorites' : 'Save to favorites'}
+                        >
+                          <Ionicons
+                            name={isFav ? 'star' : 'star-outline'}
+                            size={15}
+                            color={isFav ? '#00C2FF' : '#94A3B8'}
+                          />
+                        </Pressable>
                         {active ? <View style={styles.selectedAmberDot} /> : null}
                         <Text style={styles.planTileSize} numberOfLines={1}>
                           {sizeText}
@@ -1178,12 +1216,36 @@ function LaravelBuyDataScreen() {
                   <Text style={styles.receiptKey}>Fee</Text>
                   <Text style={styles.receiptValMono}>{formatKobo(selectedPlan.feeKobo)}</Text>
                 </View>
-                <View style={[styles.receiptRow, styles.receiptRowLast]}>
+                <View style={styles.receiptRow}>
                   <Text style={styles.receiptKey}>Current total</Text>
                   <Text style={styles.receiptValMono}>
                     {formatKobo(selectedPlan.totalPriceKobo)}
                   </Text>
                 </View>
+                {wallet ? (
+                  wallet.availableBalanceKobo < selectedPlan.totalPriceKobo ? (
+                    <View style={[styles.receiptRow, styles.receiptRowLast]}>
+                      <Text style={[styles.receiptKey, { color: '#DC2626', fontWeight: '600' }]}>
+                        Insufficient balance
+                      </Text>
+                      <Pressable
+                        onPress={() => navigation.navigate('MainTabs', { screen: 'Wallet' })}
+                        hitSlop={8}
+                      >
+                        <Text style={{ fontSize: 13, fontWeight: '600', color: '#0B3CFF' }}>
+                          Fund Wallet
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ) : (
+                    <View style={[styles.receiptRow, styles.receiptRowLast]}>
+                      <Text style={styles.receiptKey}>Balance after</Text>
+                      <Text style={styles.receiptValMono}>
+                        {formatKobo(wallet.availableBalanceKobo - selectedPlan.totalPriceKobo)}
+                      </Text>
+                    </View>
+                  )
+                ) : null}
               </View>
             ) : null}
           </>
@@ -2234,7 +2296,7 @@ function LaravelBuyAirtimeScreen() {
                   <Text style={styles.receiptKey}>Network fee</Text>
                   <Text style={styles.receiptValMono}>{formatKobo(selectedNetwork.feeKobo)}</Text>
                 </View>
-                <View style={[styles.receiptRow, styles.receiptRowLast]}>
+                <View style={styles.receiptRow}>
                   <Text style={styles.receiptKey}>Current total</Text>
                   <Text style={styles.receiptValMono}>
                     {amountKobo === null
@@ -2242,6 +2304,32 @@ function LaravelBuyAirtimeScreen() {
                       : formatKobo(amountKobo + selectedNetwork.feeKobo)}
                   </Text>
                 </View>
+                {wallet && amountKobo !== null ? (
+                  wallet.availableBalanceKobo < amountKobo + selectedNetwork.feeKobo ? (
+                    <View style={[styles.receiptRow, styles.receiptRowLast]}>
+                      <Text style={[styles.receiptKey, { color: '#DC2626', fontWeight: '600' }]}>
+                        Insufficient balance
+                      </Text>
+                      <Pressable
+                        onPress={() => navigation.navigate('MainTabs', { screen: 'Wallet' })}
+                        hitSlop={8}
+                      >
+                        <Text style={{ fontSize: 13, fontWeight: '600', color: '#0B3CFF' }}>
+                          Fund Wallet
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ) : (
+                    <View style={[styles.receiptRow, styles.receiptRowLast]}>
+                      <Text style={styles.receiptKey}>Balance after</Text>
+                      <Text style={styles.receiptValMono}>
+                        {formatKobo(
+                          wallet.availableBalanceKobo - (amountKobo + selectedNetwork.feeKobo)
+                        )}
+                      </Text>
+                    </View>
+                  )
+                ) : null}
               </View>
             ) : null}
             {isInsufficientBalance && wallet && totalRequiredKobo !== null ? (

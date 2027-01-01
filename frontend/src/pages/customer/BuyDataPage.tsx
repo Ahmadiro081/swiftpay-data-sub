@@ -14,6 +14,7 @@ import {
   Printer,
   RotateCcw,
   SlidersHorizontal,
+  Star,
 } from 'lucide-react';
 import { toast } from '../../services/notify';
 import { LARAVEL_API_ROUTES } from '../../../../shared/constants/api';
@@ -41,6 +42,14 @@ import {
 import { DemoNotice, NETWORK_META, NetworkMark, ReceiptModal } from '../../components/common/BrandAndNetwork';
 import { PinAuthorizeModal } from '../../components/common/PinAuthorizeModal';
 import { SavedBeneficiariesBar } from '../../components/common/SavedBeneficiariesBar';
+import { FavoritePlansStrip, PlanFinderCard } from '../../components/common/SmartBuyWidgets';
+import {
+  consumeOneTimePhonePrefill,
+  readFavoritePlans,
+  removeFavoritePlanRef,
+  toggleFavoritePlanRef,
+  type FavoritePlanRef,
+} from '../../utils/smartBuy';
 import { Badge, Card, DS_ICON_STROKE } from '../../design-system';
 import { Button, FieldError, FieldLabel, Input } from '../../components/ui/primitives';
 
@@ -177,7 +186,7 @@ export function BuyDataPage() {
   const [step, setStep] = useState<number>(1);
   const [selectedNetwork, setSelectedNetwork] = useState<NetworkId>(validInitialNet);
   const [phoneNumber, setPhoneNumber] = useState<string>(
-    searchParams.get('phone')?.trim() || currentUser?.phone || ''
+    () => consumeOneTimePhonePrefill() || currentUser?.phone || ''
   );
   const [phoneError, setPhoneError] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
@@ -201,6 +210,8 @@ export function BuyDataPage() {
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [idempotencyKey, setIdempotencyKey] = useState<string>('');
+  const [favoritePlans, setFavoritePlans] = useState<FavoritePlanRef[]>(() => readFavoritePlans());
+  const [finderOpen, setFinderOpen] = useState<boolean>(false);
 
   const loadLiveCatalog = useCallback(async () => {
     if (!isLiveSession) return;
@@ -560,21 +571,70 @@ export function BuyDataPage() {
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="text-xs text-[#6B7280] bg-white border border-[#E5E7EB] px-3 py-1.5 rounded-[12px] whitespace-nowrap">
           Balance:{' '}
           <span className="tabular-nums font-bold text-[#111827]">
             {formatNaira(currentUser?.walletBalance ?? 0)}
           </span>
         </div>
-        <Link
-          to={historyRoute}
-          className="inline-flex items-center gap-1.5 rounded-[12px] bg-white border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F6F8FF] transition-colors whitespace-nowrap"
-        >
-          <History className="h-3.5 w-3.5 text-[#0B3CFF]" strokeWidth={DS_ICON_STROKE} />
-          <span>History</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          {catalogSource.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setFinderOpen((v) => !v)}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-[12px] border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer',
+                finderOpen
+                  ? 'border-[#0B3CFF] bg-[#EAF0FF] text-[#0B3CFF]'
+                  : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F6F8FF]'
+              )}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#0B3CFF]" strokeWidth={DS_ICON_STROKE} />
+              <span>{finderOpen ? 'Hide Plan Finder' : 'Find your plan'}</span>
+            </button>
+          )}
+          <Link
+            to={historyRoute}
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-white border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F6F8FF] transition-colors whitespace-nowrap"
+          >
+            <History className="h-3.5 w-3.5 text-[#0B3CFF]" strokeWidth={DS_ICON_STROKE} />
+            <span>History</span>
+          </Link>
+        </div>
       </div>
+
+      {step !== 3 && finderOpen && catalogSource.length > 0 && (
+        <PlanFinderCard
+          plans={catalogSource}
+          availableNetworks={availableNetworks}
+          favorites={favoritePlans}
+          onToggleFavorite={(planId, net) =>
+            setFavoritePlans((prev) => toggleFavoritePlanRef(prev, planId, net))
+          }
+          onSelectPlan={(plan) => {
+            setSelectedNetwork(plan.network);
+            setCategoryFilter('All');
+            setSelectedPlanId(plan.id);
+            setFinderOpen(false);
+          }}
+        />
+      )}
+
+      {step !== 3 && favoritePlans.length > 0 && catalogSource.length > 0 && (
+        <FavoritePlansStrip
+          favorites={favoritePlans}
+          plans={catalogSource}
+          onRemove={(planId) =>
+            setFavoritePlans((prev) => removeFavoritePlanRef(prev, planId))
+          }
+          onSelectPlan={(plan) => {
+            setSelectedNetwork(plan.network);
+            setCategoryFilter('All');
+            setSelectedPlanId(plan.id);
+          }}
+        />
+      )}
 
       {/* SINGLE-FORM DATA ORDER: Desktop 2/3 Form + 1/3 Sticky Review Summary */}
       {step !== 3 && (
@@ -809,24 +869,51 @@ export function BuyDataPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {visibleTilePlans.map((plan) => {
                     const active = selectedPlan?.id === plan.id;
+                    const isFav = favoritePlans.some((f) => f.planId === plan.id);
                     const sizeLabel = extractShortDataSize(plan.name, plan.allowanceLabel);
                     return (
-                      <button
+                      <div
                         key={plan.id}
-                        type="button"
-                        disabled={processing}
+                        role="button"
+                        tabIndex={processing ? -1 : 0}
+                        aria-pressed={active}
                         onClick={() => {
+                          if (processing) return;
                           setSelectedPlanId(plan.id);
                           setIdempotencyKey('');
                           setSubmitError(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (processing) return;
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedPlanId(plan.id);
+                            setIdempotencyKey('');
+                            setSubmitError(null);
+                          }
                         }}
                         className={cn(
                           'relative flex flex-col items-center justify-center rounded-[14px] border p-3 text-center transition-colors cursor-pointer min-h-[100px]',
                           active
                             ? 'border-[#0B3CFF] bg-[#EAF0FF]'
-                            : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                            : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]',
+                          processing && 'opacity-50 pointer-events-none'
                         )}
                       >
+                        <button
+                          type="button"
+                          aria-label={isFav ? `Remove ${plan.name} from favorites` : `Save ${plan.name} to favorites`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setFavoritePlans((prev) => toggleFavoritePlanRef(prev, plan.id, plan.network));
+                          }}
+                          className="absolute top-1.5 left-1.5 h-6 w-6 rounded-full flex items-center justify-center text-[#94A3B8] hover:text-[#0B3CFF] cursor-pointer"
+                        >
+                          <Star
+                            className={cn('h-3.5 w-3.5', isFav && 'fill-[#00C2FF] text-[#0B3CFF]')}
+                            strokeWidth={DS_ICON_STROKE}
+                          />
+                        </button>
                         {active && (
                           <span
                             className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#00C2FF]"
@@ -847,7 +934,7 @@ export function BuyDataPage() {
                         <span className="mt-1.5 tabular-nums text-[15px] font-semibold text-[#111827]">
                           {formatNaira(plan.customerPrice)}
                         </span>
-                      </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -999,11 +1086,33 @@ export function BuyDataPage() {
             )}
           </div>
 
-          <div className="border-t border-[#E5E7EB] pt-3 flex items-center justify-between">
-            <span className="text-[13px] font-medium text-[#64748B]">Total Payable</span>
-            <span className="text-[22px] font-bold tabular-nums text-[#071633]">
-              {selectedPlan ? formatNaira(totalCost) : '₦0.00'}
-            </span>
+          <div className="border-t border-[#E5E7EB] pt-3 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-medium text-[#64748B]">Total Payable</span>
+              <span className="text-[22px] font-bold tabular-nums text-[#071633]">
+                {selectedPlan ? formatNaira(totalCost) : '₦0.00'}
+              </span>
+            </div>
+            {currentUser?.walletBalance !== undefined && selectedPlan && (
+              currentUser.walletBalance < totalCost ? (
+                <div className="flex items-center justify-between gap-2 text-[13px] pt-1">
+                  <span className="font-semibold text-[#DC2626]">Insufficient balance</span>
+                  <Link
+                    to={currentUser.role === 'reseller' ? '/reseller/wallet' : '/dashboard/wallet'}
+                    className="font-semibold text-[#0B3CFF] hover:underline whitespace-nowrap"
+                  >
+                    Fund Wallet
+                  </Link>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between text-[13px]">
+                  <span className="text-[#64748B]">Balance after</span>
+                  <span className="font-semibold tabular-nums text-[#64748B]">
+                    {formatNaira(currentUser.walletBalance - totalCost)}
+                  </span>
+                </div>
+              )
+            )}
           </div>
 
           <Button

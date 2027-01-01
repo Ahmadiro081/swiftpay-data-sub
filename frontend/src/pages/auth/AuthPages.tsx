@@ -3,22 +3,19 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  AlertCircle,
   ArrowLeft,
   Check,
   CheckCircle2,
   ChevronDown,
   Eye,
   EyeOff,
-  Gift,
-  Lock,
-  Mail,
   MailCheck,
   MapPin,
-  Phone,
   Search,
   ShieldCheck,
-  User as UserIcon,
-  UserPlus,
+  Wifi,
+  Zap,
 } from 'lucide-react';
 import { toast } from '../../services/notify';
 import { NIGERIAN_STATES } from '../../../../shared/constants/vtu';
@@ -296,8 +293,8 @@ function StateOfOriginSelect({
           setOpen((prev) => !prev);
         }}
         className={cn(
-          'w-full h-11 rounded-[14px] border bg-[#F6F8FF] pl-9 pr-3.5 text-left text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2474E8] disabled:opacity-50 relative',
-          error ? 'border-[#DC2626]' : 'border-[#E5EAF2] hover:border-[#2474E8]'
+          'w-full h-[50px] rounded-[14px] border bg-white pl-9 pr-3.5 text-left text-[15px] flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#EAF0FF] disabled:opacity-50 relative',
+          error ? 'border-[#DC2626]' : 'border-[#E2E8F0] hover:border-[#0B3CFF]'
         )}
       >
         <MapPin className="h-4 w-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -346,12 +343,12 @@ function StateOfOriginSelect({
                       className={cn(
                         'w-full px-3.5 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer',
                         selected
-                          ? 'bg-[#EAF2FF] text-[#2474E8] font-bold'
-                          : 'text-[#101D35] hover:bg-[#F6F8FF]'
+                          ? 'bg-[#EAF0FF] text-[#0B3CFF] font-bold'
+                          : 'text-[#0A1633] hover:bg-[#F6F8FF]'
                       )}
                     >
                       <span>{stateItem}</span>
-                      {selected && <Check className="h-3.5 w-3.5 text-[#2474E8] shrink-0" />}
+                      {selected && <Check className="h-3.5 w-3.5 text-[#0B3CFF] shrink-0" />}
                     </button>
                   </li>
                 );
@@ -360,6 +357,78 @@ function StateOfOriginSelect({
           </ul>
         </div>
       )}
+    </div>
+  );
+}
+
+const AUTH_INPUT_BASE =
+  'w-full h-[50px] rounded-[14px] border bg-white px-4 text-[15px] text-[#0A1633] placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:ring-4';
+const AUTH_INPUT_NORMAL = 'border-[#E2E8F0] focus:border-[#0B3CFF] focus:ring-[#EAF0FF]';
+const AUTH_INPUT_ERROR = 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#FEE2E2]';
+const AUTH_PRIMARY_BTN =
+  'w-full h-[50px] rounded-[14px] bg-[#0B3CFF] hover:bg-[#0930CC] active:bg-[#0930CC] text-white text-[15px] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:bg-[#93C5FD] disabled:cursor-not-allowed';
+
+function OtpCodeInput({
+  id,
+  value,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  value: string;
+  onChange: (next: string) => void;
+  disabled?: boolean;
+}) {
+  const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
+  const digits = Array.from({ length: 6 }, (_, i) => value[i] || '');
+
+  const updateAt = (index: number, char: string) => {
+    const clean = char.replace(/\D/g, '');
+    if (!clean) {
+      const next = digits.map((d, idx) => (idx === index ? '' : d)).join('');
+      onChange(next);
+      return;
+    }
+    if (clean.length > 1) {
+      const pasted = clean.slice(0, 6);
+      onChange(pasted);
+      const focusIdx = Math.min(pasted.length, 5);
+      inputsRef.current[focusIdx]?.focus();
+      return;
+    }
+    const nextArr = [...digits];
+    nextArr[index] = clean;
+    onChange(nextArr.join(''));
+    if (index < 5) {
+      inputsRef.current[index + 1]?.focus();
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-6 gap-2">
+      {digits.map((digit, index) => (
+        <input
+          key={index}
+          id={index === 0 ? id : `${id}-${index}`}
+          ref={(el) => {
+            inputsRef.current[index] = el;
+          }}
+          type="text"
+          inputMode="numeric"
+          autoComplete={index === 0 ? 'one-time-code' : 'off'}
+          maxLength={6}
+          disabled={disabled}
+          value={digit}
+          aria-label={`Digit ${index + 1} of 6`}
+          onChange={(e) => updateAt(index, e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Backspace' && !digit && index > 0) {
+              inputsRef.current[index - 1]?.focus();
+            }
+          }}
+          className="h-12 w-full rounded-[14px] border border-[#E2E8F0] bg-white text-center text-[18px] font-bold tabular-nums text-[#0A1633] transition-colors focus:outline-none focus:border-[#0B3CFF] focus:ring-4 focus:ring-[#EAF0FF] disabled:opacity-50"
+        />
+      ))}
     </div>
   );
 }
@@ -376,38 +445,95 @@ function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-[100dvh] w-full bg-[#F6F8FF] sm:flex sm:items-center sm:justify-center sm:py-8 sm:px-4 font-sans">
-      <div
-        className="w-full max-w-[480px] min-h-[100dvh] sm:min-h-0 bg-white sm:rounded-[20px] sm:border sm:border-[#E5E7EB] p-5 sm:p-6 flex flex-col justify-center"
-        style={{ transform: 'translateZ(0)', willChange: 'auto' }}
-      >
-        <div className="mb-6">
+    <div className="min-h-[100dvh] w-full bg-[#F6F8FF] font-sans flex flex-col lg:flex-row overflow-x-clip">
+      {/* Desktop 45% Left Brand Panel */}
+      <aside className="hidden lg:flex lg:w-[45%] lg:min-h-[100dvh] bg-[#071633] text-white p-10 xl:p-14 flex-col justify-between shrink-0">
+        <div>
+          <Link
+            to="/"
+            className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2FF]"
+          >
+            <BrandLogo inverted />
+          </Link>
+        </div>
+
+        <div className="max-w-md space-y-4 my-10">
+          <h2 className="font-sans text-[34px] leading-[1.15] font-bold tracking-tight text-white">
+            Data, airtime and bills. Fast and secure.
+          </h2>
+          <p className="text-[15px] leading-[1.6] text-[#CBD5E1]">
+            Fund your wallet once and pay for MTN, Airtel, Glo, 9mobile data, airtime, electricity,
+            cable TV, and exam PINs from one reliable dashboard.
+          </p>
+        </div>
+
+        <div className="space-y-3.5 border-t border-white/10 pt-6">
+          {[
+            { icon: Zap, label: 'Instant delivery' },
+            { icon: ShieldCheck, label: 'Secure wallet' },
+            { icon: Wifi, label: 'All major networks' },
+          ].map(({ icon: Icon, label }) => (
+            <div key={label} className="flex items-center gap-3 text-[14px] font-medium text-white">
+              <span className="h-8 w-8 rounded-[10px] bg-white/10 text-[#00C2FF] flex items-center justify-center shrink-0">
+                <Icon className="h-4 w-4" />
+              </span>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+      </aside>
+
+      {/* Mobile/Tablet Top Navy Header (< 1024px) */}
+      <div className="lg:hidden bg-[#071633] text-white rounded-b-[24px] px-4 pt-5 pb-11">
+        <div className="max-w-[440px] mx-auto space-y-4">
           <div className="flex items-center justify-between gap-3">
             <Link
               to="/"
-              className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3CFF]"
+              className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2FF]"
             >
-              <BrandLogo compact />
+              <BrandLogo inverted compact />
             </Link>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6B7280] hover:text-[#071633] transition-colors rounded-[10px] px-2.5 py-1.5 border border-[#E5E7EB] hover:bg-[#F6F8FF]"
+              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#CBD5E1] hover:text-white transition-colors rounded-[10px] px-2.5 py-1.5 border border-white/15"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Website</span>
+            </Link>
+          </div>
+          <p className="font-sans text-[18px] leading-[1.3] font-bold text-white">
+            Data, airtime and bills. Fast and secure.
+          </p>
+        </div>
+      </div>
+
+      {/* Desktop 55% Right Form Panel / Mobile Form Area */}
+      <main className="flex-1 lg:w-[55%] flex flex-col items-center justify-start lg:justify-center px-4 pb-10 lg:py-10 -mt-6 lg:mt-0">
+        <div className="w-full max-w-[440px] space-y-4">
+          <div className="hidden lg:flex justify-end">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#64748B] hover:text-[#0A1633] transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Website</span>
             </Link>
           </div>
 
-          <h1 className="mt-5 text-[22px] leading-[1.2] font-semibold tracking-tight text-[#071633]">
-            {title}
-          </h1>
-          {subtitle ? (
-            <p className="mt-1.5 text-[15px] text-[#6B7280] leading-[1.5]">{subtitle}</p>
-          ) : null}
-        </div>
+          <div className="w-full bg-white rounded-[20px] border border-[#E2E8F0] p-6 sm:p-8">
+            <div className="mb-6">
+              <h1 className="font-sans text-[24px] leading-[1.2] font-bold tracking-tight text-[#0A1633]">
+                {title}
+              </h1>
+              {subtitle ? (
+                <p className="mt-1.5 text-[14px] text-[#64748B] leading-[1.5]">{subtitle}</p>
+              ) : null}
+            </div>
 
-        {children}
-      </div>
+            {children}
+          </div>
+        </div>
+      </main>
     </div>
   );
 }
@@ -581,24 +707,25 @@ export function LoginPage() {
     hour < 12 ? 'Welcome, Good Morning' : hour < 17 ? 'Welcome, Good Afternoon' : 'Welcome, Good Evening';
 
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to your wallet">
+    <AuthShell title="Welcome back" subtitle="Sign in to access your wallet and services.">
       {isIdleLogout && (
         <div
-          className="mb-4 rounded-[12px] border border-[#BFDBFE] bg-[#EAF0FF] px-3.5 py-2.5 text-xs font-medium text-[#071633]"
+          className="mb-4 rounded-[14px] border border-[#BFDBFE] bg-[#EAF0FF] px-3.5 py-3 text-[14px] font-medium text-[#071633] flex items-start gap-2.5"
           role="status"
         >
-          You were signed out after 15 minutes of inactivity. Sign in to resume where you left off.
+          <AlertCircle className="h-4 w-4 text-[#0B3CFF] shrink-0 mt-0.5" />
+          <span>You were signed out after 15 minutes of inactivity. Sign in to resume where you left off.</span>
         </div>
       )}
 
       {maintenanceInfo.active && (
         <div
-          className="mb-4 rounded-[12px] border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 space-y-1.5"
+          className="mb-4 rounded-[14px] border border-amber-300 bg-[#FEF3C7] px-3.5 py-3 text-[14px] text-[#92400E] space-y-1.5"
           role="status"
         >
           <p className="font-semibold">Scheduled Maintenance Active</p>
           <p>{maintenanceInfo.message}</p>
-          <Link to="/" className="inline-block font-bold text-amber-900 underline">
+          <Link to="/" className="inline-block font-bold underline">
             Go to Main Website →
           </Link>
         </div>
@@ -606,19 +733,21 @@ export function LoginPage() {
 
       {authError && (
         <div
-          className="mb-4 rounded-[12px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-[#DC2626]"
+          className="mb-4 rounded-[14px] border border-[#FECACA] bg-[#FEE2E2] px-3.5 py-3 text-[14px] font-medium text-[#DC2626] flex items-start gap-2.5"
           role="alert"
         >
-          {authError}
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>{authError}</span>
         </div>
       )}
 
       {googleNotice && (
         <div
-          className="mb-4 rounded-[12px] border border-[#BFDBFE] bg-[#EAF0FF] px-3.5 py-2.5 text-xs font-medium text-[#071633]"
+          className="mb-4 rounded-[14px] border border-[#BFDBFE] bg-[#EAF0FF] px-3.5 py-3 text-[14px] font-medium text-[#071633] flex items-start gap-2.5"
           role="status"
         >
-          {googleNotice}
+          <CheckCircle2 className="h-4 w-4 text-[#0B3CFF] shrink-0 mt-0.5" />
+          <span>{googleNotice}</span>
         </div>
       )}
 
@@ -626,7 +755,7 @@ export function LoginPage() {
         <div>
           <label
             htmlFor="login-id"
-            className="block text-[13px] font-medium text-[#0F172A] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
           >
             Email or Phone Number
           </label>
@@ -637,22 +766,20 @@ export function LoginPage() {
             placeholder="Enter your email or phone"
             disabled={busy}
             className={cn(
-              'w-full h-12 rounded-[12px] border bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
-              errors.identifier
-                ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
+              AUTH_INPUT_BASE,
+              errors.identifier ? AUTH_INPUT_ERROR : AUTH_INPUT_NORMAL
             )}
             {...register('identifier')}
           />
           {errors.identifier?.message && (
-            <p className="mt-1 text-xs text-[#DC2626]">{errors.identifier.message}</p>
+            <p className="mt-1.5 text-[12px] font-medium text-[#DC2626]">{errors.identifier.message}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="login-pw"
-            className="block text-[13px] font-medium text-[#0F172A] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
           >
             Password
           </label>
@@ -664,46 +791,52 @@ export function LoginPage() {
               placeholder="Enter your password"
               disabled={busy}
               className={cn(
-                'w-full h-12 rounded-[12px] border bg-white pl-4 pr-12 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
-                errors.password
-                  ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                  : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
+                AUTH_INPUT_BASE,
+                'pr-12',
+                errors.password ? AUTH_INPUT_ERROR : AUTH_INPUT_NORMAL
               )}
               {...register('password')}
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] flex items-center justify-center text-[#64748B] hover:text-[#0F172A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3CFF]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] flex items-center justify-center text-[#64748B] hover:text-[#0A1633] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3CFF]"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {errors.password?.message && (
-            <p className="mt-1 text-xs text-[#DC2626]">{errors.password.message}</p>
+            <p className="mt-1.5 text-[12px] font-medium text-[#DC2626]">{errors.password.message}</p>
           )}
-          <div className="mt-1.5 flex justify-end">
+          <div className="mt-2 flex justify-end">
             <Link
               to="/forgot-password"
-              className="text-[13px] font-medium text-[#0B3CFF] hover:text-[#0930CC] hover:underline"
+              className="text-[13px] font-semibold text-[#0B3CFF] hover:text-[#0930CC] hover:underline"
             >
               Forgot Password?
             </Link>
           </div>
         </div>
 
-        <div className="pt-2">
+        <div className="pt-1">
           <button
             type="submit"
             disabled={busy || loginIncomplete}
-            className="w-full h-12 rounded-[12px] bg-[#0B3CFF] hover:bg-[#0930CC] active:bg-[#1E40AF] text-white text-[15px] font-semibold transition-colors cursor-pointer disabled:bg-[#93C5FD] disabled:cursor-not-allowed"
+            className={AUTH_PRIMARY_BTN}
           >
-            {activeAction === 'login' ? 'Signing in...' : 'Sign In'}
+            {activeAction === 'login' ? (
+              <>
+                <Spinner size="button" tone="current" label="Signing in" />
+                <span>Signing in...</span>
+              </>
+            ) : (
+              'Sign In'
+            )}
           </button>
         </div>
 
-        <p className="text-center text-[13px] text-[#64748B] pt-2">
+        <p className="text-center text-[14px] text-[#64748B] pt-2">
           New here?{' '}
           <Link
             to="/register"
@@ -712,23 +845,16 @@ export function LoginPage() {
             Create account
           </Link>
         </p>
-
-        <p className="text-center text-[11px] text-[#94A3B8] pt-2">
-          Developed by Ahmad Ibrahim ·{' '}
-          <a href="tel:08146557980" className="hover:text-[#64748B] transition-colors">
-            08146557980
-          </a>
-        </p>
       </form>
 
       {/* Single-click demo access (offline demo mode only) */}
       {!integrationConfig.laravelApiConfigured && (
-        <div className="mt-5 pt-4 border-t border-[#E5EAF2]">
+        <div className="mt-5 pt-4 border-t border-[#E2E8F0]">
           <button
             type="button"
             disabled={busy}
             onClick={handleQuickDemo}
-            className="w-full h-10 rounded-[12px] bg-[#EAF0FF] hover:bg-[#DBEAFE] text-[#0B3CFF] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+            className="w-full h-11 rounded-[14px] bg-[#EAF0FF] hover:bg-[#DBEAFE] text-[#0B3CFF] text-[13px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
           >
             Instant Demo Sign In
           </button>
@@ -893,25 +1019,28 @@ export function RegisterPage() {
     }
   };
 
+  const pwStrength = getWebPasswordStrength(watch('password') || '');
+
   return (
     <AuthShell
       title="Create account"
-      subtitle="Start buying data and airtime in minutes"
+      subtitle="Start buying data, airtime, and bills in minutes."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {regError && (
           <div
-            className="rounded-[12px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-[#DC2626]"
+            className="rounded-[14px] border border-[#FECACA] bg-[#FEE2E2] px-3.5 py-3 text-[14px] font-medium text-[#DC2626] flex items-start gap-2.5"
             role="alert"
           >
-            {regError}
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{regError}</span>
           </div>
         )}
 
         <div>
           <label
             htmlFor="reg-name"
-            className="block text-[13px] font-medium text-[#0F172A] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
           >
             Full Name
           </label>
@@ -922,48 +1051,20 @@ export function RegisterPage() {
             placeholder="Enter your full name"
             disabled={busy}
             className={cn(
-              'w-full h-12 rounded-[12px] border bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
-              errors.fullName
-                ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
+              AUTH_INPUT_BASE,
+              errors.fullName ? AUTH_INPUT_ERROR : AUTH_INPUT_NORMAL
             )}
             {...register('fullName')}
           />
           {errors.fullName?.message && (
-            <p className="mt-1 text-xs text-[#DC2626]">{errors.fullName.message}</p>
-          )}
-        </div>
-
-        <div>
-          <label
-            htmlFor="reg-email"
-            className="block text-[13px] font-medium text-[#0F172A] mb-1.5"
-          >
-            Email Address
-          </label>
-          <input
-            id="reg-email"
-            type="email"
-            autoComplete="email"
-            placeholder="Enter your email address"
-            disabled={busy}
-            className={cn(
-              'w-full h-12 rounded-[12px] border bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
-              errors.email
-                ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
-            )}
-            {...register('email')}
-          />
-          {errors.email?.message && (
-            <p className="mt-1 text-xs text-[#DC2626]">{errors.email.message}</p>
+            <p className="mt-1.5 text-[12px] font-medium text-[#DC2626]">{errors.fullName.message}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="reg-phone"
-            className="block text-[13px] font-medium text-[#0F172A] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
           >
             Phone Number
           </label>
@@ -974,22 +1075,45 @@ export function RegisterPage() {
             placeholder="Enter your phone number"
             disabled={busy}
             className={cn(
-              'w-full h-12 rounded-[12px] border bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
-              errors.phone
-                ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
+              AUTH_INPUT_BASE,
+              'tabular-nums',
+              errors.phone ? AUTH_INPUT_ERROR : AUTH_INPUT_NORMAL
             )}
             {...register('phone')}
           />
           {errors.phone?.message && (
-            <p className="mt-1 text-xs text-[#DC2626]">{errors.phone.message}</p>
+            <p className="mt-1.5 text-[12px] font-medium text-[#DC2626]">{errors.phone.message}</p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="reg-email"
+            className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
+          >
+            Email Address
+          </label>
+          <input
+            id="reg-email"
+            type="email"
+            autoComplete="email"
+            placeholder="Enter your email address"
+            disabled={busy}
+            className={cn(
+              AUTH_INPUT_BASE,
+              errors.email ? AUTH_INPUT_ERROR : AUTH_INPUT_NORMAL
+            )}
+            {...register('email')}
+          />
+          {errors.email?.message && (
+            <p className="mt-1.5 text-[12px] font-medium text-[#DC2626]">{errors.email.message}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="reg-pw"
-            className="block text-[13px] font-medium text-[#0F172A] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
           >
             Password
           </label>
@@ -1001,31 +1125,48 @@ export function RegisterPage() {
               placeholder="Enter your password"
               disabled={busy}
               className={cn(
-                'w-full h-12 rounded-[12px] border bg-white pl-4 pr-12 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
-                errors.password
-                  ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                  : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
+                AUTH_INPUT_BASE,
+                'pr-12',
+                errors.password ? AUTH_INPUT_ERROR : AUTH_INPUT_NORMAL
               )}
               {...register('password')}
             />
             <button
               type="button"
               onClick={() => setShowPw((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] flex items-center justify-center text-[#64748B] hover:text-[#0F172A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3CFF]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] flex items-center justify-center text-[#64748B] hover:text-[#0A1633] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3CFF]"
               aria-label={showPw ? 'Hide password' : 'Show password'}
             >
               {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
+          {pwStrength.segments > 0 && (
+            <div className="mt-2 space-y-1">
+              <div className="grid grid-cols-3 gap-1.5">
+                {[1, 2, 3].map((seg) => (
+                  <div
+                    key={seg}
+                    className="h-1 rounded-full transition-colors"
+                    style={{
+                      backgroundColor: seg <= pwStrength.segments ? pwStrength.color : '#E2E8F0',
+                    }}
+                  />
+                ))}
+              </div>
+              <p className="text-[12px] font-medium" style={{ color: pwStrength.color }}>
+                {pwStrength.label}
+              </p>
+            </div>
+          )}
           {errors.password?.message && (
-            <p className="mt-1 text-xs text-[#DC2626]">{errors.password.message}</p>
+            <p className="mt-1.5 text-[12px] font-medium text-[#DC2626]">{errors.password.message}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="reg-cpw"
-            className="block text-[13px] font-medium text-[#0F172A] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
           >
             Confirm Password
           </label>
@@ -1036,15 +1177,13 @@ export function RegisterPage() {
             placeholder="Re-enter your password"
             disabled={busy}
             className={cn(
-              'w-full h-12 rounded-[12px] border bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2',
-              errors.confirmPassword
-                ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                : 'border-[#D1D5DB] focus:border-[#0B3CFF] focus:ring-[#0B3CFF]/15'
+              AUTH_INPUT_BASE,
+              errors.confirmPassword ? AUTH_INPUT_ERROR : AUTH_INPUT_NORMAL
             )}
             {...register('confirmPassword')}
           />
           {errors.confirmPassword?.message && (
-            <p className="mt-1 text-xs text-[#DC2626]">{errors.confirmPassword.message}</p>
+            <p className="mt-1.5 text-[12px] font-medium text-[#DC2626]">{errors.confirmPassword.message}</p>
           )}
         </div>
 
@@ -1054,14 +1193,14 @@ export function RegisterPage() {
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="reg-ref"
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-semibold text-[#0A1633]"
                 >
                   Referral Code (Optional)
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowReferralInput(false)}
-                  className="text-xs font-medium text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                  className="text-xs font-medium text-[#64748B] hover:text-[#0A1633] cursor-pointer"
                 >
                   Hide
                 </button>
@@ -1071,7 +1210,7 @@ export function RegisterPage() {
                 type="text"
                 placeholder="Enter referral code"
                 disabled={busy}
-                className="w-full h-12 rounded-[12px] border border-[#D1D5DB] bg-white px-4 text-[15px] text-[#0F172A] placeholder:text-[#9CA3AF] transition-colors focus:border-[#0B3CFF] focus:ring-2 focus:ring-[#0B3CFF]/15 focus:outline-none"
+                className={cn(AUTH_INPUT_BASE, AUTH_INPUT_NORMAL)}
                 {...register('referralCode')}
               />
             </>
@@ -1079,9 +1218,9 @@ export function RegisterPage() {
             <button
               type="button"
               onClick={() => setShowReferralInput(true)}
-              className="text-[13px] font-medium text-[#0B3CFF] hover:text-[#0930CC] hover:underline cursor-pointer"
+              className="text-[13px] font-semibold text-[#0B3CFF] hover:text-[#0930CC] hover:underline cursor-pointer"
             >
-              Referral Code (Optional)
+              Have a referral code? (Optional)
             </button>
           )}
         </div>
@@ -1090,37 +1229,44 @@ export function RegisterPage() {
           <label className="flex items-start gap-2.5 text-[13px] text-[#64748B] cursor-pointer leading-snug">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded border-[#D1D5DB] text-[#0B3CFF] focus:ring-[#0B3CFF] cursor-pointer shrink-0"
+              className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#0B3CFF] focus:ring-[#0B3CFF] cursor-pointer shrink-0"
               {...register('acceptTerms')}
             />
             <span>
               I agree to the{' '}
-              <Link to="/terms" className="font-medium text-[#0B3CFF] hover:underline">
+              <Link to="/terms" className="font-semibold text-[#0B3CFF] hover:underline">
                 Terms of Service
               </Link>{' '}
               and{' '}
-              <Link to="/privacy-policy" className="font-medium text-[#0B3CFF] hover:underline">
+              <Link to="/privacy-policy" className="font-semibold text-[#0B3CFF] hover:underline">
                 Privacy Policy
               </Link>
               .
             </span>
           </label>
           {errors.acceptTerms?.message && (
-            <p className="mt-1 text-xs text-[#DC2626]">{errors.acceptTerms.message}</p>
+            <p className="mt-1.5 text-[12px] font-medium text-[#DC2626]">{errors.acceptTerms.message}</p>
           )}
         </div>
 
-        <div className="pt-2">
+        <div className="pt-1">
           <button
             type="submit"
             disabled={busy || registerIncomplete}
-            className="w-full h-12 rounded-[12px] bg-[#0B3CFF] hover:bg-[#0930CC] active:bg-[#1E40AF] text-white text-[15px] font-semibold transition-colors cursor-pointer disabled:bg-[#93C5FD] disabled:cursor-not-allowed"
+            className={AUTH_PRIMARY_BTN}
           >
-            {activeAction === 'register' ? 'Creating account...' : 'Create Account'}
+            {activeAction === 'register' ? (
+              <>
+                <Spinner size="button" tone="current" label="Creating account" />
+                <span>Creating account...</span>
+              </>
+            ) : (
+              'Create Account'
+            )}
           </button>
         </div>
 
-        <p className="text-center text-[13px] text-[#64748B] pt-2">
+        <p className="text-center text-[14px] text-[#64748B] pt-2">
           Already have an account?{' '}
           <Link to="/login" className="font-semibold text-[#0B3CFF] hover:text-[#0930CC] hover:underline">
             Sign In
@@ -1289,68 +1435,83 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      title="RESET PASSWORD"
-      subtitle="Recover access to your account securely."
+      title="Reset password"
+      subtitle="Enter your registered email to receive a 6-digit password reset code."
       icon="reset"
     >
       {errorMessage && (
         <div
-          className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-[#DC2626]"
+          className="mb-4 rounded-[14px] border border-[#FECACA] bg-[#FEE2E2] px-3.5 py-3 text-[14px] font-medium text-[#DC2626] flex items-start gap-2.5"
           role="alert"
         >
-          {errorMessage}
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>{errorMessage}</span>
         </div>
       )}
 
       {statusMessage && step !== 'done' && (
         <div
-          className="mb-4 rounded-xl border border-[#A7F3D0] bg-[#EAF0FF] px-3.5 py-2.5 text-xs font-medium text-[#065F46]"
+          className="mb-4 rounded-[14px] border border-[#BBF7D0] bg-[#DCFCE7] px-3.5 py-3 text-[14px] font-medium text-[#15803D] flex items-start gap-2.5"
           role="status"
         >
-          {statusMessage}
+          <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>{statusMessage}</span>
         </div>
       )}
 
       {step === 'request' && (
         <form onSubmit={reqForm.handleSubmit(onRequest)} className="space-y-4" noValidate>
           <div>
-            <FieldLabel htmlFor="fp-email" required>
+            <label
+              htmlFor="fp-email"
+              className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
+            >
               Registered Email Address
-            </FieldLabel>
-            <Input
+            </label>
+            <input
               id="fp-email"
               type="email"
               placeholder="Enter your email address"
               disabled={globalLoading}
-              error={reqForm.formState.errors.email?.message}
+              className={cn(
+                AUTH_INPUT_BASE,
+                reqForm.formState.errors.email ? AUTH_INPUT_ERROR : AUTH_INPUT_NORMAL
+              )}
               {...reqForm.register('email')}
             />
-            <FieldError message={reqForm.formState.errors.email?.message} />
+            {reqForm.formState.errors.email?.message && (
+              <p className="mt-1.5 text-[12px] font-medium text-[#DC2626]">
+                {reqForm.formState.errors.email.message}
+              </p>
+            )}
           </div>
-          <Button
+          <button
             type="submit"
-            variant="primary"
-            size="lg"
-            className="w-full"
             disabled={globalLoading}
-            isLoading={globalLoading}
-            loadingText="Sending..."
+            className={AUTH_PRIMARY_BTN}
           >
-            Send Reset Code
-          </Button>
+            {globalLoading ? (
+              <>
+                <Spinner size="button" tone="current" label="Sending" />
+                <span>Sending...</span>
+              </>
+            ) : (
+              'Send Reset Code'
+            )}
+          </button>
           <button
             type="button"
             onClick={() => {
               setErrorMessage('');
               setStep('reset');
             }}
-            className="w-full text-xs font-semibold text-[#2474E8] hover:underline py-1 cursor-pointer"
+            className="w-full text-[13px] font-semibold text-[#0B3CFF] hover:text-[#0930CC] hover:underline py-1 cursor-pointer"
           >
             Already have a reset code? Enter it here
           </button>
-          <p className="text-center text-xs font-medium text-[#475569]">
+          <p className="text-center text-[14px] text-[#64748B]">
             Remembered your password?{' '}
-            <Link to="/login" className="font-bold text-[#2474E8] hover:underline">
+            <Link to="/login" className="font-semibold text-[#0B3CFF] hover:text-[#0930CC] hover:underline">
               Back to Sign In
             </Link>
           </p>
@@ -1360,58 +1521,65 @@ export function ForgotPasswordPage() {
       {step === 'reset' && (
         <form onSubmit={onReset} className="space-y-4" noValidate>
           {hasUrlToken && emailTarget ? (
-            <div className="rounded-xl border border-[#BFDBFE] bg-[#EAF2FF] px-3.5 py-2.5 text-xs text-[#101D35]">
+            <div className="rounded-[14px] border border-[#BFDBFE] bg-[#EAF0FF] px-3.5 py-3 text-[13px] text-[#0A1633]">
               Resetting password for <span className="font-bold">{emailTarget}</span> using your verified email link.
             </div>
           ) : (
             <>
               <div>
-                <FieldLabel htmlFor="rp-email" required>
+                <label
+                  htmlFor="rp-email"
+                  className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
+                >
                   Registered Email Address
-                </FieldLabel>
-                <Input
+                </label>
+                <input
                   id="rp-email"
                   type="email"
                   value={emailTarget}
                   disabled={globalLoading}
                   onChange={(e) => setEmailTarget(e.target.value)}
                   placeholder="Enter your email address"
+                  className={cn(AUTH_INPUT_BASE, AUTH_INPUT_NORMAL)}
                 />
               </div>
               <div>
-                <FieldLabel htmlFor="rp-token" required>
+                <label
+                  htmlFor="rp-token"
+                  className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
+                >
                   6-Digit Reset Code
-                </FieldLabel>
-                <Input
+                </label>
+                <OtpCodeInput
                   id="rp-token"
-                  inputMode="numeric"
-                  maxLength={6}
                   value={tokenInput}
                   disabled={globalLoading}
-                  onChange={(e) => setTokenInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  placeholder="Enter 6-digit code"
+                  onChange={(next) => setTokenInput(next)}
                 />
               </div>
             </>
           )}
           <div>
-            <FieldLabel htmlFor="rp-pw" required>
+            <label
+              htmlFor="rp-pw"
+              className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
+            >
               New Password
-            </FieldLabel>
+            </label>
             <div className="relative">
-              <Input
+              <input
                 id="rp-pw"
                 type={showPw ? 'text' : 'password'}
                 value={newPassword}
                 disabled={globalLoading}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Min 8 chars, 1 uppercase, 1 number"
-                className="pr-10"
+                className={cn(AUTH_INPUT_BASE, AUTH_INPUT_NORMAL, 'pr-12')}
               />
               <button
                 type="button"
                 onClick={() => setShowPw((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#101D35] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-[8px] flex items-center justify-center text-[#64748B] hover:text-[#0A1633] cursor-pointer"
                 aria-label={showPw ? 'Hide new password' : 'Show new password'}
               >
                 {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -1419,38 +1587,45 @@ export function ForgotPasswordPage() {
             </div>
           </div>
           <div>
-            <FieldLabel htmlFor="rp-cpw" required>
+            <label
+              htmlFor="rp-cpw"
+              className="block text-[13px] font-semibold text-[#0A1633] mb-1.5"
+            >
               Confirm New Password
-            </FieldLabel>
-            <Input
+            </label>
+            <input
               id="rp-cpw"
               type={showPw ? 'text' : 'password'}
               value={confirmPassword}
               disabled={globalLoading}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Confirm new password"
+              className={cn(AUTH_INPUT_BASE, AUTH_INPUT_NORMAL)}
             />
           </div>
-          <Button
+          <button
             type="submit"
-            variant="primary"
-            size="lg"
-            className="w-full"
             disabled={globalLoading}
-            isLoading={globalLoading}
-            loadingText="Loading..."
+            className={AUTH_PRIMARY_BTN}
           >
-            Update Password
-          </Button>
-          <p className="text-center text-xs font-medium text-[#475569]">
-            Need a fresh link?{' '}
+            {globalLoading ? (
+              <>
+                <Spinner size="button" tone="current" label="Updating" />
+                <span>Updating...</span>
+              </>
+            ) : (
+              'Update Password'
+            )}
+          </button>
+          <p className="text-center text-[14px] text-[#64748B]">
+            Need a fresh code?{' '}
             <button
               type="button"
               onClick={() => {
                 setErrorMessage('');
                 setStep('request');
               }}
-              className="font-bold text-[#2474E8] hover:underline cursor-pointer"
+              className="font-semibold text-[#0B3CFF] hover:text-[#0930CC] hover:underline cursor-pointer"
             >
               Request again
             </button>
@@ -1460,15 +1635,13 @@ export function ForgotPasswordPage() {
 
       {step === 'done' && (
         <div className="text-center space-y-4 py-4">
-          <div className="h-12 w-12 rounded-xl bg-[#ECFEFF] text-[#0891B2] flex items-center justify-center mx-auto">
+          <div className="h-12 w-12 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mx-auto">
             <CheckCircle2 className="h-6 w-6" />
           </div>
-          <h2 className="font-display text-lg font-bold text-[#101D35]">Password Updated</h2>
-          <p className="text-sm text-[#475569]">{statusMessage}</p>
-          <Link to="/login" className="block">
-            <Button variant="primary" size="lg" className="w-full">
-              Return to Sign In
-            </Button>
+          <h2 className="font-sans text-[18px] font-bold text-[#0A1633]">Password updated</h2>
+          <p className="text-[14px] text-[#64748B]">{statusMessage}</p>
+          <Link to="/login" className={AUTH_PRIMARY_BTN}>
+            Return to Sign In
           </Link>
         </div>
       )}
@@ -1622,29 +1795,27 @@ export function VerifyEmailPage() {
 
   return (
     <AuthShell
-      title="VERIFY EMAIL"
-      subtitle="Confirm your email address with the 6-digit code sent to your inbox."
+      title="Verify email"
+      subtitle="Enter the 6-digit verification code sent to your inbox."
     >
       {!isDemoOffline && !hasLiveToken ? (
         <div className="space-y-4 py-2 text-center">
-          <div className="rounded-xl border border-[#BFDBFE] bg-[#EAF2FF] px-4 py-3 text-xs text-[#101D35]">
+          <div className="rounded-[14px] border border-[#BFDBFE] bg-[#EAF0FF] px-4 py-3 text-[14px] text-[#0A1633]">
             Sign in to your account to verify your email address or request a new OTP code.
           </div>
-          <Link to="/login" className="block">
-            <Button variant="primary" size="lg" className="w-full">
-              Sign In to Continue
-            </Button>
+          <Link to="/login" className={AUTH_PRIMARY_BTN}>
+            Sign In to Continue
           </Link>
         </div>
       ) : (
         <form onSubmit={handleVerify} className="space-y-4" noValidate>
-          <div className="flex items-center gap-3 p-3.5 rounded-xl bg-[#EAF2FF] border border-[#2474E8]/15">
-            <MailCheck className="h-5 w-5 text-[#2474E8] shrink-0" />
-            <div className="text-xs min-w-0">
-              <p className="font-semibold text-[#101D35] break-all">
+          <div className="flex items-center gap-3 p-3.5 rounded-[14px] bg-[#EAF0FF] border border-[#BFDBFE]">
+            <MailCheck className="h-5 w-5 text-[#0B3CFF] shrink-0" />
+            <div className="text-[13px] min-w-0">
+              <p className="font-semibold text-[#0A1633] break-all">
                 {currentUser?.email || 'your registered email'}
               </p>
-              <p className="text-[#475569] mt-0.5">
+              <p className="text-[#64748B] mt-0.5">
                 {isDemoOffline
                   ? 'Demo OTP pre-filled for convenience. No real email was dispatched.'
                   : 'Enter the 6-digit verification code delivered to your email.'}
@@ -1654,55 +1825,59 @@ export function VerifyEmailPage() {
 
           {errorMsg && (
             <div
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-[#DC2626]"
+              className="rounded-[14px] border border-[#FECACA] bg-[#FEE2E2] px-3.5 py-3 text-[14px] font-medium text-[#DC2626] flex items-start gap-2.5"
               role="alert"
             >
-              {errorMsg}
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{errorMsg}</span>
             </div>
           )}
 
           {infoMsg && (
             <div
-              className="rounded-xl border border-[#BFDBFE] bg-[#EAF2FF] px-3.5 py-2.5 text-xs font-medium text-[#101D35]"
+              className="rounded-[14px] border border-[#BFDBFE] bg-[#EAF0FF] px-3.5 py-3 text-[14px] font-medium text-[#0A1633] flex items-start gap-2.5"
               role="status"
             >
-              {infoMsg}
+              <CheckCircle2 className="h-4 w-4 text-[#0B3CFF] shrink-0 mt-0.5" />
+              <span>{infoMsg}</span>
             </div>
           )}
 
           <div>
-            <FieldLabel htmlFor="otp-code" required>
+            <label
+              htmlFor="otp-code"
+              className="block text-[13px] font-semibold text-[#0A1633] mb-2"
+            >
               6-Digit Verification Code
-            </FieldLabel>
-            <Input
+            </label>
+            <OtpCodeInput
               id="otp-code"
-              inputMode="numeric"
-              maxLength={6}
               value={code}
               disabled={globalLoading || resending}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className="h-12 rounded-[14px] border border-[#E5EAF2] bg-[#F6F8FF] font-mono tracking-widest text-center text-base"
-              placeholder="Enter 6-digit OTP"
+              onChange={(next) => setCode(next)}
             />
           </div>
 
-          <Button
+          <button
             type="submit"
-            variant="primary"
-            size="lg"
-            className="w-full h-12 rounded-[14px]"
             disabled={globalLoading || resending}
-            isLoading={globalLoading}
-            loadingText="Verifying..."
+            className={AUTH_PRIMARY_BTN}
           >
-            Verify Email
-          </Button>
+            {globalLoading ? (
+              <>
+                <Spinner size="button" tone="current" label="Verifying" />
+                <span>Verifying...</span>
+              </>
+            ) : (
+              'Verify Email'
+            )}
+          </button>
 
           <button
             type="button"
             disabled={globalLoading || resending || resendCooldown > 0}
             onClick={() => void handleResend()}
-            className="w-full text-xs font-semibold text-[#2474E8] hover:underline disabled:text-[#94A3B8] disabled:no-underline py-1 cursor-pointer disabled:cursor-not-allowed"
+            className="w-full text-[13px] font-semibold text-[#0B3CFF] hover:text-[#0930CC] hover:underline disabled:text-[#94A3B8] disabled:no-underline py-1 cursor-pointer disabled:cursor-not-allowed"
           >
             {resending
               ? 'Sending code...'
@@ -1714,11 +1889,11 @@ export function VerifyEmailPage() {
           </button>
 
           {!isDemoOffline && (
-            <p className="text-center text-xs font-medium text-[#64748B]">
+            <p className="text-center text-[14px] text-[#64748B]">
               <button
                 type="button"
                 onClick={redirectAfterVerify}
-                className="font-semibold text-[#475569] hover:text-[#101D35] hover:underline cursor-pointer"
+                className="font-semibold text-[#64748B] hover:text-[#0A1633] hover:underline cursor-pointer"
               >
                 Verify later · Go to Dashboard
               </button>

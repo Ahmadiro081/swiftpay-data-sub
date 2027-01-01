@@ -72,7 +72,7 @@ export type MainStackParamList = {
   VerifyEmail: undefined;
   CreatePin: { mode?: 'setup' | 'change' } | undefined;
   MainTabs: NavigatorScreenParams<AppTabParamList> | undefined;
-  BuyData: { prefillNetwork?: NetworkId; prefillPhone?: string } | undefined;
+  BuyData: { prefillNetwork?: NetworkId; prefillPhone?: string; prefillPlanId?: string } | undefined;
   BuyAirtime:
     | { prefillNetwork?: NetworkId; prefillPhone?: string; prefillAmountNaira?: number }
     | undefined;
