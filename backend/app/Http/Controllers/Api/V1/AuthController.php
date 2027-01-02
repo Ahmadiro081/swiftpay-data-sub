@@ -140,7 +140,7 @@ class AuthController extends Controller
 
         $result = DB::transaction(function () use ($validated, $finalPhone, $selectedState, $referrerId) {
             do {
-                $referralCode = 'DMS' . strtoupper(Str::random(8));
+                $referralCode = 'SWP' . strtoupper(Str::random(8));
             } while (User::where('referral_code', $referralCode)->exists());
 
             $user = User::create([
@@ -678,7 +678,7 @@ class AuthController extends Controller
             } else {
                 $isNewUser = true;
                 do {
-                    $referralCode = 'DMS' . strtoupper(Str::random(8));
+                    $referralCode = 'SWP' . strtoupper(Str::random(8));
                 } while (User::where('referral_code', $referralCode)->exists());
 
                 $user = User::create([

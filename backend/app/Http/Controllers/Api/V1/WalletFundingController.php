@@ -312,7 +312,7 @@ class WalletFundingController extends Controller
                 );
             } else {
                 $txRef = trim((string) ($request->input('transaction_reference') ?: $deposit->gateway_reference ?? ''));
-                if ($txRef === '' || str_starts_with($txRef, 'DMS-MON-')) {
+                if ($txRef === '' || str_starts_with($txRef, 'SWP-MON-') || str_starts_with($txRef, 'DMS-MON-')) {
                     return response()->json([
                         'success' => true,
                         'message' => 'Deposit is still awaiting verified Monnify bank transfer webhook.',

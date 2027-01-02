@@ -724,7 +724,7 @@ class WalletLedgerService
             $wallet->ledger_balance_kobo = $ledgerAfterKobo;
             $wallet->save();
 
-            $depositReference = 'DMS-DEP-' . $now->format('Ymd') . '-' . strtoupper(Str::random(10));
+            $depositReference = 'SWP-DEP-' . $now->format('Ymd') . '-' . strtoupper(Str::random(10));
             $deposit = Deposit::create([
                 'reference' => $depositReference,
                 'idempotency_key' => 'psk-dva-' . substr(hash('sha256', $reference), 0, 32),

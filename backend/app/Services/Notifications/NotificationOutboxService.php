@@ -741,7 +741,7 @@ class NotificationOutboxService
         $dateStamp = now()->format('Ymd');
 
         do {
-            $candidate = sprintf('DMS-NTF-%s-%s', $dateStamp, strtoupper(Str::random(10)));
+            $candidate = sprintf('SWP-NTF-%s-%s', $dateStamp, strtoupper(Str::random(10)));
         } while (DB::table('notification_outbox')->where('reference', $candidate)->exists());
 
         return $candidate;

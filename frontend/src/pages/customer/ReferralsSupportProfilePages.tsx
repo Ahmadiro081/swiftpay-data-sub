@@ -61,10 +61,13 @@ interface LiveReferralOverview {
   total_commission_kobo: number;
   referrals: Array<{
     id: string;
-    name: string;
-    account_type: string;
+    name?: string;
+    full_name?: string;
+    account_type?: string;
+    role?: string;
     status: string;
-    joined_at: string | null;
+    joined_at?: string | null;
+    created_at?: string | null;
   }>;
   commissions: Array<{
     id: string;
@@ -293,7 +296,7 @@ export function ReferralsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="overflow-hidden">
           <div className="px-6 py-4 border-b border-[#E5EAF2]">
-            <h3 className="font-display font-bold text-base text-[#111827]">Referral History</h3>
+            <h3 className="font-sans font-semibold text-base text-[#0A1633]">Referral History</h3>
           </div>
           {isLiveSession ? (
             liveLoading && !liveData ? (
@@ -320,13 +323,13 @@ export function ReferralsPage() {
                     {liveData?.referrals.map((r) => (
                       <tr key={r.id} className="hover:bg-[#F6F8FF]/70 transition-colors">
                         <td className="py-3 px-4">
-                          <p className="font-semibold text-[#111827]">{r.name}</p>
+                          <p className="font-semibold text-[#111827]">{r.name || r.full_name || 'Invited User'}</p>
                           <p className="text-xs text-[#64748B]">
-                            {r.joined_at ? formatShortDate(r.joined_at) : '—'}
+                            {(r.joined_at || r.created_at) ? formatShortDate(r.joined_at || r.created_at || '') : '—'}
                           </p>
                         </td>
                         <td className="py-3 px-4 text-xs capitalize text-[#64748B]">
-                          {r.account_type}
+                          {r.account_type || r.role || 'customer'}
                         </td>
                         <td className="py-3 px-4">
                           <Badge

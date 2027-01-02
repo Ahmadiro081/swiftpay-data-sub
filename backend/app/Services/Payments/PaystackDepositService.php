@@ -71,8 +71,8 @@ class PaystackDepositService
             );
         }
 
-        $depositReference = $this->generateUniqueReference('DMS-DEP', 'deposits');
-        $paymentReference = $this->generateUniqueReference('DMS-PAY', 'payments');
+        $depositReference = $this->generateUniqueReference('SWP-DEP', 'deposits');
+        $paymentReference = $this->generateUniqueReference('SWP-PAY', 'payments');
 
         // Call Paystack outside any DB transaction so locks are never held across network I/O
         // and gateway failures leave zero orphaned pending records in the database.

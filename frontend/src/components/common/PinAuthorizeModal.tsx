@@ -44,7 +44,7 @@ export function PinAuthorizeModal({
         if (!loading) onClose();
       }}
       title={title}
-      maxWidth="max-w-xs"
+      maxWidth="max-w-[360px]"
     >
       <form
         onSubmit={(e) => {
@@ -99,7 +99,7 @@ export function PinAuthorizeModal({
                 <div
                   key={idx}
                   className={cn(
-                    'h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-all',
+                    'h-14 w-14 rounded-xl border-2 flex items-center justify-center transition-all',
                     filled
                       ? 'border-[#071633] bg-[#F6F8FF]'
                       : active

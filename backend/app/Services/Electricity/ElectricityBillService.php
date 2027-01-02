@@ -486,7 +486,7 @@ class ElectricityBillService
         $dateStamp = now()->format('Ymd');
 
         do {
-            $candidate = sprintf('DMS-ELC-%s-%s', $dateStamp, strtoupper(Str::random(10)));
+            $candidate = sprintf('SWP-ELC-%s-%s', $dateStamp, strtoupper(Str::random(10)));
         } while (
             DB::table('electricity_orders')->where('reference', $candidate)->exists()
             || DB::table('wallet_transactions')->where('reference', $candidate)->exists()

@@ -37,17 +37,38 @@ export function ReceiptShareModal({ visible, receipt, onClose }: ReceiptShareMod
   if (!receipt) return null;
 
   const normalizedStatus = receipt.status.trim().toLowerCase();
-  const statusColor =
-    normalizedStatus === 'successful' || normalizedStatus === 'approved' || normalizedStatus === 'success'
-      ? '#15803D'
-      : normalizedStatus === 'pending' || normalizedStatus === 'processing'
-        ? '#C2410C'
+  const isSuccess =
+    normalizedStatus === 'successful' ||
+    normalizedStatus === 'approved' ||
+    normalizedStatus === 'success';
+  const isProcessing = normalizedStatus === 'processing';
+  const isPending = normalizedStatus === 'pending' || isProcessing;
+  const isFailed = !isSuccess && !isPending;
+
+  const statusLabel = isSuccess
+    ? 'Successful'
+    : isProcessing
+      ? 'Processing'
+      : isPending
+        ? 'Pending'
+        : normalizedStatus === 'reversed'
+          ? 'Reversed'
+          : 'Failed';
+
+  const statusColor = isSuccess
+    ? '#15803D'
+    : isProcessing
+      ? '#0B3CFF'
+      : isPending
+        ? '#B45309'
         : '#DC2626';
-  const statusBg =
-    normalizedStatus === 'successful' || normalizedStatus === 'approved' || normalizedStatus === 'success'
-      ? '#DCFCE7'
-      : normalizedStatus === 'pending' || normalizedStatus === 'processing'
-        ? '#FFEDD5'
+
+  const statusBg = isSuccess
+    ? '#DCFCE7'
+    : isProcessing
+      ? '#EAF0FF'
+      : isPending
+        ? '#FEF3C7'
         : '#FEE2E2';
 
   const formattedDate = (() => {
@@ -62,6 +83,13 @@ export function ReceiptShareModal({ visible, receipt, onClose }: ReceiptShareMod
       minute: '2-digit',
     });
   })();
+
+  const serviceLine = [receipt.networkOrProvider, receipt.service].filter(Boolean).join(' ');
+  const footerNote = isPending
+    ? 'Confirmation in progress. Keep your reference.'
+    : isFailed
+      ? 'Transaction did not complete. Keep this reference for support.'
+      : 'Keep this reference for support.';
 
   const handleShareImage = async () => {
     if (busyMode) return;
@@ -124,50 +152,92 @@ export function ReceiptShareModal({ visible, receipt, onClose }: ReceiptShareMod
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollBody}>
+            {/* White shareable receipt card (always white even in dark mode) */}
             <View ref={cardRef} collapsable={false} style={styles.receiptCanvas}>
-              <View style={styles.receiptHero}>
-                <View style={styles.brandRow}>
-                  <BrandMark size={26} />
-                  <View>
-                    <Text style={styles.brandTitle}>{BUSINESS_IDENTITY.name}</Text>
-                    <Text style={styles.brandSub}>Official Transaction Receipt</Text>
+              {/* Diagonal repeated watermark behind content */}
+              <View pointerEvents="none" style={styles.watermarkLayer}>
+                {[0, 1, 2, 3, 4].map((row) => (
+                  <View key={row} style={styles.watermarkRow}>
+                    <Text style={styles.watermarkText}>SwiftPay DataSub</Text>
+                    <Text style={styles.watermarkText}>SwiftPay DataSub</Text>
+                  </View>
+                ))}
+              </View>
+
+              <View style={styles.receiptContent}>
+                {/* Top Row */}
+                <View style={styles.topRow}>
+                  <View style={styles.brandRow}>
+                    <BrandMark size={26} />
+                    <Text style={styles.brandTitle}>SwiftPay DataSub</Text>
+                  </View>
+                  <View style={[styles.statusPill, { backgroundColor: statusBg }]}>
+                    <Text style={[styles.statusPillText, { color: statusColor }]}>
+                      {statusLabel}
+                    </Text>
                   </View>
                 </View>
 
-                <Text style={styles.amountValue}>{formatNaira(receipt.totalNaira)}</Text>
-                <View style={[styles.statusPill, { backgroundColor: statusBg }]}>
-                  <Text style={[styles.statusPillText, { color: statusColor }]}>
-                    {receipt.status.toUpperCase()}
+                {/* Center Amount Block */}
+                <View style={styles.amountBlock}>
+                  <Text style={styles.amountLabel}>
+                    {isFailed ? 'ORDER AMOUNT' : 'AMOUNT'}
+                  </Text>
+                  <Text
+                    style={styles.amountValue}
+                    adjustsFontSizeToFit
+                    numberOfLines={1}
+                  >
+                    {formatNaira(receipt.totalNaira)}
+                  </Text>
+                  <Text style={styles.serviceLine}>{serviceLine}</Text>
+                </View>
+
+                {/* Dashed Divider with Side Notch Circles */}
+                <View style={styles.dividerWrap}>
+                  <View style={[styles.notchLeft, { backgroundColor: colors.surface }]} />
+                  <View style={styles.dashedLine} />
+                  <View style={[styles.notchRight, { backgroundColor: colors.surface }]} />
+                </View>
+
+                {/* Detail Rows */}
+                <View style={styles.rowsContainer}>
+                  <ReceiptLine label="Recipient" value={receipt.recipient} />
+                  {receipt.networkOrProvider ? (
+                    <ReceiptLine label="Network / Provider" value={receipt.networkOrProvider} />
+                  ) : null}
+                  {receipt.productName ? (
+                    <ReceiptLine label="Plan / Package" value={receipt.productName} />
+                  ) : null}
+                  <ReceiptLine label="Reference" value={receipt.reference} />
+                  <ReceiptLine label="Date & Time" value={formattedDate} />
+                  {typeof receipt.feeNaira === 'number' && receipt.feeNaira > 0 ? (
+                    <>
+                      <ReceiptLine label="Fee" value={formatNaira(receipt.feeNaira)} />
+                      {!isFailed ? (
+                        <ReceiptLine label="Total Paid" value={formatNaira(receipt.totalNaira)} />
+                      ) : null}
+                    </>
+                  ) : null}
+                  {receipt.token ? (
+                    <ReceiptLine label="Meter Token" value={receipt.token} highlight />
+                  ) : null}
+                  {receipt.pin ? (
+                    <ReceiptLine label="PIN / Serial" value={receipt.pin} highlight />
+                  ) : null}
+                </View>
+
+                {/* Footer Support Note */}
+                <View style={styles.receiptFooter}>
+                  <Text style={styles.receiptFooterNote}>{footerNote}</Text>
+                  <Text style={styles.receiptFooterContact}>
+                    {BUSINESS_IDENTITY.supportEmail} · {BUSINESS_IDENTITY.supportPhone}
                   </Text>
                 </View>
               </View>
-
-              <View style={styles.rowsContainer}>
-                <ReceiptLine label="Service" value={receipt.service} />
-                <ReceiptLine label="Package" value={receipt.productName} />
-                {receipt.networkOrProvider ? (
-                  <ReceiptLine label="Provider" value={receipt.networkOrProvider} />
-                ) : null}
-                <ReceiptLine label="Recipient" value={receipt.recipient} mono />
-                {typeof receipt.feeNaira === 'number' && receipt.feeNaira > 0 ? (
-                  <>
-                    <ReceiptLine label="Amount" value={formatNaira(receipt.amountNaira)} mono />
-                    <ReceiptLine label="Fee" value={formatNaira(receipt.feeNaira)} mono />
-                  </>
-                ) : null}
-                {receipt.token ? <ReceiptLine label="Meter Token" value={receipt.token} mono /> : null}
-                {receipt.pin ? <ReceiptLine label="PIN / Serial" value={receipt.pin} mono /> : null}
-                <ReceiptLine label="Reference" value={receipt.reference} mono />
-                <ReceiptLine label="Date" value={formattedDate} last />
-              </View>
-
-              <View style={styles.receiptFooter}>
-                <Text style={styles.receiptFooterText}>
-                  {BUSINESS_IDENTITY.supportEmail} · {BUSINESS_IDENTITY.supportPhone}
-                </Text>
-              </View>
             </View>
 
+            {/* Buttons below receipt (never inside captured image) */}
             <Pressable
               disabled={busyMode !== null}
               onPress={() => void handleShareImage()}
@@ -182,7 +252,7 @@ export function ReceiptShareModal({ visible, receipt, onClose }: ReceiptShareMod
               ) : (
                 <>
                   <Ionicons name="image-outline" size={18} color="#FFFFFF" />
-                  <Text style={styles.primaryShareText}>Share Receipt as Image</Text>
+                  <Text style={styles.primaryShareText}>Share Receipt Image</Text>
                 </>
               )}
             </Pressable>
@@ -199,7 +269,7 @@ export function ReceiptShareModal({ visible, receipt, onClose }: ReceiptShareMod
               >
                 <Ionicons name="document-text-outline" size={16} color={colors.primary} />
                 <Text style={[styles.secondaryBtnText, { color: colors.textPrimary }]}>
-                  {busyMode === 'pdf' ? 'Preparing...' : 'PDF'}
+                  {busyMode === 'pdf' ? 'Preparing...' : 'Download PDF'}
                 </Text>
               </Pressable>
 
@@ -213,7 +283,7 @@ export function ReceiptShareModal({ visible, receipt, onClose }: ReceiptShareMod
                 ]}
               >
                 <Ionicons name="share-social-outline" size={16} color={colors.primary} />
-                <Text style={[styles.secondaryBtnText, { color: colors.textPrimary }]}>Text</Text>
+                <Text style={[styles.secondaryBtnText, { color: colors.textPrimary }]}>Share Text</Text>
               </Pressable>
             </View>
           </ScrollView>
@@ -226,18 +296,19 @@ export function ReceiptShareModal({ visible, receipt, onClose }: ReceiptShareMod
 function ReceiptLine({
   label,
   value,
-  mono,
-  last,
+  highlight,
 }: {
   label: string;
   value: string;
-  mono?: boolean;
-  last?: boolean;
+  highlight?: boolean;
 }) {
   return (
-    <View style={[styles.lineRow, !last && styles.lineRowBorder]}>
+    <View style={styles.lineRow}>
       <Text style={styles.lineLabel}>{label}</Text>
-      <Text style={[styles.lineValue, mono && styles.lineValueMono]} numberOfLines={2}>
+      <Text
+        style={[styles.lineValue, highlight && styles.lineValueHighlight]}
+        numberOfLines={2}
+      >
         {value}
       </Text>
     </View>
@@ -254,10 +325,10 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderTopWidth: 1,
-    maxHeight: '90%',
+    maxHeight: '92%',
     paddingHorizontal: 18,
     paddingTop: 16,
-    paddingBottom: 24,
+    paddingBottom: 28,
   },
   sheetHeader: {
     flexDirection: 'row',
@@ -272,115 +343,187 @@ const styles = StyleSheet.create({
   },
   scrollBody: {
     gap: 12,
-    paddingBottom: 8,
+    paddingBottom: 10,
   },
   receiptCanvas: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    overflow: 'hidden',
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: '#E2E8F0',
+    padding: 20,
+    overflow: 'hidden',
+    position: 'relative',
   },
-  receiptHero: {
-    backgroundColor: '#101D35',
-    padding: 18,
+  watermarkLayer: {
+    position: 'absolute',
+    top: -40,
+    left: -60,
+    right: -60,
+    bottom: -40,
+    zIndex: 0,
+    justifyContent: 'space-around',
+    transform: [{ rotate: '-24deg' }],
+  },
+  watermarkRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    gap: 28,
+  },
+  watermarkText: {
+    fontFamily: THEME.fonts.extrabold,
+    fontSize: 28,
+    fontWeight: '800',
+    color: 'rgba(11, 60, 255, 0.05)',
+  },
+  receiptContent: {
+    position: 'relative',
+    zIndex: 1,
+  },
+  topRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    alignSelf: 'flex-start',
-    marginBottom: 6,
+    gap: 8,
+    flexShrink: 1,
   },
   brandTitle: {
-    fontFamily: THEME.fonts.extrabold,
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  brandSub: {
-    fontFamily: THEME.fonts.regular,
-    fontSize: 11,
-    color: '#CBD5E1',
-  },
-  amountValue: {
-    fontFamily: THEME.fonts.extrabold,
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontFamily: THEME.fonts.bold,
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#071633',
   },
   statusPill: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 11,
     paddingVertical: 4,
     borderRadius: 999,
   },
   statusPillText: {
-    fontFamily: THEME.fonts.bold,
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  amountBlock: {
+    alignItems: 'center',
+    marginTop: 20,
+    marginBottom: 16,
+  },
+  amountLabel: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 0.8,
+    color: '#64748B',
+  },
+  amountValue: {
+    fontFamily: THEME.fonts.extrabold,
+    fontSize: 32,
+    fontWeight: '800',
+    color: '#071633',
+    fontVariant: ['tabular-nums'],
+    marginTop: 4,
+  },
+  serviceLine: {
+    fontFamily: THEME.fonts.regular,
+    fontSize: 14,
+    color: '#64748B',
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  dividerWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 14,
+    position: 'relative',
+  },
+  dashedLine: {
+    flex: 1,
+    borderTopWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#CBD5E1',
+  },
+  notchLeft: {
+    position: 'absolute',
+    left: -30,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  notchRight: {
+    position: 'absolute',
+    right: -30,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
   },
   rowsContainer: {
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    backgroundColor: '#FFFFFF',
+    gap: 12,
+    paddingVertical: 4,
   },
   lineRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     gap: 12,
-    paddingVertical: 9,
-  },
-  lineRowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
   },
   lineLabel: {
-    fontFamily: THEME.fonts.medium,
-    fontSize: 12,
+    fontFamily: THEME.fonts.regular,
+    fontSize: 13,
     color: '#64748B',
   },
   lineValue: {
     flex: 1,
     textAlign: 'right',
     fontFamily: THEME.fonts.semibold,
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#101D35',
+    color: '#071633',
+    fontVariant: ['tabular-nums'],
   },
-  lineValueMono: {
-    fontFamily: THEME.fonts.mono,
-    fontSize: 12,
+  lineValueHighlight: {
+    color: '#0B3CFF',
   },
   receiptFooter: {
-    backgroundColor: '#F8FAFC',
+    marginTop: 18,
+    paddingTop: 14,
     borderTopWidth: 1,
     borderTopColor: '#E2E8F0',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
     alignItems: 'center',
+    gap: 3,
   },
-  receiptFooterText: {
-    fontFamily: THEME.fonts.medium,
-    fontSize: 11,
+  receiptFooterNote: {
+    fontFamily: THEME.fonts.regular,
+    fontSize: 12,
     color: '#64748B',
+    textAlign: 'center',
+  },
+  receiptFooterContact: {
+    fontFamily: THEME.fonts.medium,
+    fontSize: 12,
+    color: '#64748B',
+    textAlign: 'center',
   },
   primaryShareBtn: {
     minHeight: 48,
     borderRadius: 14,
-    backgroundColor: THEME.colors.electricBlue,
+    backgroundColor: '#0B3CFF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    ...THEME.shadows.primaryButton,
   },
   primaryShareText: {
-    fontFamily: THEME.fonts.bold,
-    fontSize: 14,
-    fontWeight: '700',
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 15,
+    fontWeight: '600',
     color: '#FFFFFF',
   },
   secondaryRow: {
@@ -389,8 +532,8 @@ const styles = StyleSheet.create({
   },
   secondaryBtn: {
     flex: 1,
-    minHeight: 42,
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: 14,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -399,7 +542,7 @@ const styles = StyleSheet.create({
   },
   secondaryBtnText: {
     fontFamily: THEME.fonts.semibold,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
 });

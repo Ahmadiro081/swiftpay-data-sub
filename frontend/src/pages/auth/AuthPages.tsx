@@ -293,7 +293,7 @@ function StateOfOriginSelect({
           setOpen((prev) => !prev);
         }}
         className={cn(
-          'w-full h-[50px] rounded-[14px] border bg-white pl-9 pr-3.5 text-left text-[15px] flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#EAF0FF] disabled:opacity-50 relative',
+          'w-full h-[50px] rounded-[14px] border bg-white pl-9 pr-3.5 text-left text-[16px] sm:text-[15px] flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#EAF0FF] disabled:opacity-50 relative',
           error ? 'border-[#DC2626]' : 'border-[#E2E8F0] hover:border-[#0B3CFF]'
         )}
       >
@@ -362,7 +362,7 @@ function StateOfOriginSelect({
 }
 
 const AUTH_INPUT_BASE =
-  'w-full h-[50px] rounded-[14px] border bg-white px-4 text-[15px] text-[#0A1633] placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:ring-4';
+  'w-full h-[50px] rounded-[14px] border bg-white px-4 text-[16px] sm:text-[15px] text-[#0A1633] placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:ring-4';
 const AUTH_INPUT_NORMAL = 'border-[#E2E8F0] focus:border-[#0B3CFF] focus:ring-[#EAF0FF]';
 const AUTH_INPUT_ERROR = 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#FEE2E2]';
 const AUTH_PRIMARY_BTN =
@@ -509,7 +509,7 @@ function AuthShell({
 
       {/* Desktop 55% Right Form Panel / Mobile Form Area */}
       <main className="flex-1 lg:w-[55%] flex flex-col items-center justify-start lg:justify-center px-4 pb-10 lg:py-10 -mt-6 lg:mt-0">
-        <div className="w-full max-w-[440px] space-y-4">
+        <div className="w-full max-w-[420px] space-y-4">
           <div className="hidden lg:flex justify-end">
             <Link
               to="/"

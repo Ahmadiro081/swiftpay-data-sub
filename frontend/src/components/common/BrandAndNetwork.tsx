@@ -1,12 +1,13 @@
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, Copy, Download, Image as ImageIcon, Info, Printer, RotateCcw, Share2, ShieldAlert } from 'lucide-react';
-import { formatShareableReceiptText } from '../../../../shared/constants/vtu';
+import { AlertTriangle, Copy, Download, Image as ImageIcon, Printer, RotateCcw, Share2 } from 'lucide-react';
+import { BUSINESS_IDENTITY, formatShareableReceiptText } from '../../../../shared/constants/vtu';
 import { useAppState } from '../../contexts/AppStateContext';
 import { toast } from '../../services/notify';
 import type { NetworkId, Transaction } from '../../types';
 import { cn } from '../../utils/cn';
 import { downloadBrandedPdfReceipt, formatDateTime, formatNaira, shareBrandedReceiptImage } from '../../utils/formatters';
-import { Button, Modal, StatusLabel } from '../ui/primitives';
+import { setOneTimePhonePrefill } from '../../utils/smartBuy';
+import { Button, Modal } from '../ui/primitives';
 
 export function BrandLogo({
   inverted = false,
@@ -174,6 +175,242 @@ export function DemoNotice(_props: {
   return null;
 }
 
+function maskReceiptPhone(recipient: string): string {
+  const digits = recipient.replace(/\D/g, '');
+  if (digits.length >= 10) {
+    return `${digits.slice(0, 4)}***${digits.slice(-4)}`;
+  }
+  return recipient;
+}
+
+function getReceiptStatusStyle(status: string): {
+  label: string;
+  bg: string;
+  text: string;
+  isFailed: boolean;
+  isPending: boolean;
+} {
+  const norm = status.trim().toLowerCase();
+  if (norm === 'successful' || norm === 'approved' || norm === 'success') {
+    return { label: 'Successful', bg: 'bg-[#DCFCE7]', text: 'text-[#15803D]', isFailed: false, isPending: false };
+  }
+  if (norm === 'processing') {
+    return { label: 'Processing', bg: 'bg-[#EAF0FF]', text: 'text-[#0B3CFF]', isFailed: false, isPending: true };
+  }
+  if (norm === 'pending') {
+    return { label: 'Pending', bg: 'bg-[#FEF3C7]', text: 'text-[#B45309]', isFailed: false, isPending: true };
+  }
+  if (norm === 'reversed') {
+    return { label: 'Reversed', bg: 'bg-[#F1F5F9]', text: 'text-[#475569]', isFailed: true, isPending: false };
+  }
+  return { label: 'Failed', bg: 'bg-[#FEE2E2]', text: 'text-[#DC2626]', isFailed: true, isPending: false };
+}
+
+export function FintechReceiptCard({
+  transaction,
+  maskRecipient = false,
+  notchBgClass = 'bg-white',
+}: {
+  transaction: Transaction;
+  maskRecipient?: boolean;
+  notchBgClass?: string;
+}) {
+  const statusStyle = getReceiptStatusStyle(transaction.status);
+  const displayAmount = formatNaira(transaction.totalCost);
+  const amountSizeClass = displayAmount.length > 13 ? 'text-[24px]' : 'text-[32px]';
+  const serviceLine = [transaction.network || transaction.provider, transaction.service]
+    .filter(Boolean)
+    .join(' ');
+  const displayRecipient = maskRecipient
+    ? maskReceiptPhone(transaction.recipient)
+    : transaction.recipient;
+  const footerNote = statusStyle.isPending
+    ? 'Confirmation in progress. Keep your reference.'
+    : statusStyle.isFailed
+      ? 'Transaction did not complete. Keep this reference for support.'
+      : 'Keep this reference for support.';
+
+  const handleCopyRef = () => {
+    navigator.clipboard?.writeText(transaction.reference);
+    toast.success('Copied');
+  };
+
+  return (
+    <div className="printable-receipt relative overflow-hidden rounded-[24px] border border-[#E2E8F0] bg-white p-6 text-[#071633] max-w-[420px] mx-auto">
+      {/* Diagonal repeated watermark behind receipt content */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute -inset-12 z-0 flex flex-col justify-center gap-12 -rotate-[24deg]"
+      >
+        {[0, 1, 2, 3, 4, 5].map((row) => (
+          <div key={row} className="flex items-center justify-around gap-10 whitespace-nowrap">
+            {[0, 1, 2].map((col) => (
+              <span
+                key={col}
+                className="font-sans text-[28px] font-extrabold tracking-tight"
+                style={{ color: 'rgba(11, 60, 255, 0.05)' }}
+              >
+                SwiftPay DataSub
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="relative z-10">
+        {/* Top Row: Brand left + Status pill right */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <img
+              src="/images/swiftpay-logo-icon.png"
+              alt=""
+              aria-hidden="true"
+              className="h-7 w-7 rounded-lg object-cover shrink-0"
+            />
+            <span className="font-sans text-[14px] font-bold text-[#071633] truncate">
+              SwiftPay DataSub
+            </span>
+          </div>
+          <span
+            className={cn(
+              'inline-flex items-center rounded-full px-3 py-1 text-[12px] font-semibold shrink-0',
+              statusStyle.bg,
+              statusStyle.text
+            )}
+          >
+            {statusStyle.label}
+          </span>
+        </div>
+
+        {/* Center Amount Block */}
+        <div className="mt-6 mb-5 text-center">
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
+            {statusStyle.isFailed ? 'Order Amount' : 'Amount'}
+          </p>
+          <p
+            className={cn(
+              'mt-1 font-sans font-extrabold leading-tight text-[#071633] tabular-nums break-words',
+              amountSizeClass
+            )}
+          >
+            {displayAmount}
+          </p>
+          <p className="mt-1 text-[14px] text-[#64748B]">{serviceLine}</p>
+        </div>
+
+        {/* Dashed Divider with Side Notch Circles */}
+        <div className="relative my-5 flex items-center">
+          <span
+            aria-hidden="true"
+            className={cn(
+              'absolute -left-9 h-6 w-6 rounded-full border border-[#E2E8F0]',
+              notchBgClass
+            )}
+          />
+          <div className="w-full border-t border-dashed border-[#CBD5E1]" />
+          <span
+            aria-hidden="true"
+            className={cn(
+              'absolute -right-9 h-6 w-6 rounded-full border border-[#E2E8F0]',
+              notchBgClass
+            )}
+          />
+        </div>
+
+        {/* Detail Rows */}
+        <dl className="space-y-3 text-[13px]">
+          <div className="flex items-start justify-between gap-4">
+            <dt className="text-[#64748B] shrink-0">Recipient</dt>
+            <dd className="font-semibold text-[#071633] text-right tabular-nums break-all">
+              {displayRecipient}
+            </dd>
+          </div>
+          {(transaction.network || transaction.provider) && (
+            <div className="flex items-start justify-between gap-4">
+              <dt className="text-[#64748B] shrink-0">Network / Provider</dt>
+              <dd className="font-semibold text-[#071633] text-right break-words">
+                {transaction.network || transaction.provider}
+              </dd>
+            </div>
+          )}
+          {transaction.planName && (
+            <div className="flex items-start justify-between gap-4">
+              <dt className="text-[#64748B] shrink-0">Plan / Package</dt>
+              <dd className="font-semibold text-[#071633] text-right break-words">
+                {transaction.planName}
+              </dd>
+            </div>
+          )}
+          <div className="flex items-start justify-between gap-4">
+            <dt className="text-[#64748B] shrink-0">Reference</dt>
+            <dd className="flex items-center justify-end gap-1.5 min-w-0">
+              <span className="font-semibold text-[#071633] text-right tabular-nums break-all">
+                {transaction.reference}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyRef}
+                aria-label="Copy reference"
+                className="p-1 rounded-md text-[#64748B] hover:text-[#0B3CFF] hover:bg-[#EAF0FF] transition-colors shrink-0 cursor-pointer print:hidden"
+              >
+                <Copy className="h-3.5 w-3.5" />
+              </button>
+            </dd>
+          </div>
+          <div className="flex items-start justify-between gap-4">
+            <dt className="text-[#64748B] shrink-0">Date &amp; Time</dt>
+            <dd className="font-semibold text-[#071633] text-right tabular-nums">
+              {formatDateTime(transaction.createdAt)}
+            </dd>
+          </div>
+          {transaction.fee > 0 && (
+            <>
+              <div className="flex items-start justify-between gap-4">
+                <dt className="text-[#64748B] shrink-0">Fee</dt>
+                <dd className="font-semibold text-[#071633] text-right tabular-nums">
+                  {formatNaira(transaction.fee)}
+                </dd>
+              </div>
+              {!statusStyle.isFailed && (
+                <div className="flex items-start justify-between gap-4">
+                  <dt className="text-[#64748B] shrink-0">Total Paid</dt>
+                  <dd className="font-semibold text-[#071633] text-right tabular-nums">
+                    {formatNaira(transaction.totalCost)}
+                  </dd>
+                </div>
+              )}
+            </>
+          )}
+          {transaction.metadata?.token && (
+            <div className="flex items-start justify-between gap-4">
+              <dt className="text-[#64748B] shrink-0">Meter Token</dt>
+              <dd className="font-semibold text-[#0B3CFF] text-right tabular-nums break-all">
+                {transaction.metadata.token}
+              </dd>
+            </div>
+          )}
+          {transaction.metadata?.pin && (
+            <div className="flex items-start justify-between gap-4">
+              <dt className="text-[#64748B] shrink-0">Exam PIN</dt>
+              <dd className="font-semibold text-[#0B3CFF] text-right tabular-nums break-all">
+                {transaction.metadata.pin}
+              </dd>
+            </div>
+          )}
+        </dl>
+
+        {/* Bottom Support Note */}
+        <div className="mt-6 pt-4 border-t border-[#E2E8F0] text-center space-y-1">
+          <p className="text-[12px] text-[#64748B]">{footerNote}</p>
+          <p className="text-[12px] font-medium text-[#64748B]">
+            {BUSINESS_IDENTITY.supportEmail} · {BUSINESS_IDENTITY.supportPhone}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ReceiptModal({
   transaction,
   open,
@@ -187,7 +424,7 @@ export function ReceiptModal({
   const { currentUser } = useAppState();
   if (!transaction) return null;
 
-  const isLiveRecord = transaction.isDemo === false;
+  const isOwner = Boolean(currentUser?.id && transaction.userId === currentUser.id);
   const portalBase = currentUser?.role === 'reseller' ? '/reseller' : '/dashboard';
   const supportRoute = `${portalBase}/support`;
   const canBuyAgain = transaction.service === 'Data' || transaction.service === 'Airtime';
@@ -196,7 +433,7 @@ export function ReceiptModal({
     const params = new URLSearchParams();
     if (transaction.network) params.set('network', transaction.network);
     if (transaction.recipient && /^0[789][01]\d{8}$/.test(transaction.recipient.trim())) {
-      params.set('phone', transaction.recipient.trim());
+      setOneTimePhonePrefill(transaction.recipient.trim());
     }
     if (transaction.service === 'Data') {
       if (transaction.planName) params.set('planName', transaction.planName);
@@ -216,225 +453,126 @@ export function ReceiptModal({
       open={open}
       onClose={onClose}
       title="Transaction Receipt"
-      subtitle={
-        isLiveRecord
-          ? 'SWIFTPAY DATA SUB — Official Transaction Receipt'
-          : 'Simulated Demo Record — No real funds were processed'
-      }
-      maxWidth="max-w-lg"
+      subtitle="SwiftPay DataSub"
+      maxWidth="max-w-md"
     >
-      <div className="printable-receipt space-y-5">
-        <div className="flex items-center justify-between pb-4 border-b border-[#E5EAF2]">
-          <div>
-            <BrandLogo compact />
-            <p className="text-xs text-[#64748B] mt-1">
-              VTU, Airtime &amp; Data Services · Katsina State, Nigeria
-            </p>
-          </div>
-          <div className="text-right">
-            <StatusLabel status={transaction.status} />
-            <p className="text-[12px] font-semibold text-[#0B3CFF] mt-1">
-              {isLiveRecord ? 'VERIFIED' : 'DEMO SIMULATION'}
-            </p>
-          </div>
-        </div>
+      <div className="space-y-4">
+        <FintechReceiptCard
+          transaction={transaction}
+          maskRecipient={!isOwner}
+          notchBgClass="bg-white"
+        />
 
-        <div className="rounded-[20px] bg-[#F6F8FF] border border-[#E5E7EB] p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[12px] text-[#6B7280]">Total Amount</p>
-            <p className="text-[28px] leading-tight font-sans font-bold text-[#071633] tabular-nums mt-0.5">
-              {formatNaira(transaction.totalCost)}
-            </p>
+        {/* Actions below receipt card (never inside shared/printed receipt) */}
+        <div className="max-w-[420px] mx-auto space-y-2.5 print:hidden">
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button
+              type="button"
+              variant="primary"
+              className="h-12 rounded-[14px]"
+              onClick={() => {
+                void shareBrandedReceiptImage(transaction)
+                  .then((mode) => {
+                    if (mode === 'downloaded') {
+                      toast.success('Receipt image downloaded.');
+                    }
+                  })
+                  .catch((err) => {
+                    if (err instanceof Error && err.name === 'AbortError') return;
+                    toast.error('Unable to export receipt image.');
+                  });
+              }}
+            >
+              <ImageIcon className="h-4 w-4" />
+              Share Image
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              className="h-12 rounded-[14px] bg-white border-[#E2E8F0]"
+              onClick={() => downloadBrandedPdfReceipt(transaction)}
+            >
+              <Download className="h-4 w-4" />
+              Download PDF
+            </Button>
           </div>
-          <div className="text-right">
-            <p className="text-[12px] text-[#6B7280]">Service</p>
-            <p className="text-[15px] font-semibold text-[#0B3CFF] mt-0.5">
-              {transaction.service}
-            </p>
-          </div>
-        </div>
 
-        <dl className="divide-y divide-[#E5EAF2]/80 text-sm">
-          <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-[#64748B]">Reference</dt>
-            <dd className="font-mono text-xs font-medium text-[#101D35] text-right">
-              {transaction.reference}
-            </dd>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              className="h-11 rounded-[14px] bg-white border-[#E2E8F0]"
+              onClick={() => {
+                const text = formatShareableReceiptText({
+                  reference: transaction.reference,
+                  service: transaction.service,
+                  productName: transaction.planName,
+                  networkOrProvider: transaction.network || transaction.provider,
+                  recipient: transaction.recipient,
+                  amountNaira: transaction.amount,
+                  feeNaira: transaction.fee,
+                  totalNaira: transaction.totalCost,
+                  status: transaction.status,
+                  createdAt: transaction.createdAt,
+                  token: transaction.metadata?.token,
+                  pin: transaction.metadata?.pin,
+                  isDemo: transaction.isDemo,
+                });
+                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+              }}
+            >
+              <Share2 className="h-4 w-4" />
+              WhatsApp
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              className="h-11 rounded-[14px] bg-white border-[#E2E8F0]"
+              onClick={() => downloadBrandedPdfReceipt(transaction)}
+            >
+              <Printer className="h-4 w-4" />
+              Print
+            </Button>
+            {canBuyAgain ? (
+              <Button
+                type="button"
+                variant="secondary"
+                className="h-11 rounded-[14px] bg-white border-[#E2E8F0] col-span-2 sm:col-span-1"
+                onClick={handleBuyAgain}
+              >
+                <RotateCcw className="h-4 w-4" />
+                Buy Again
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="secondary"
+                className="h-11 rounded-[14px] bg-white border-[#E2E8F0] col-span-2 sm:col-span-1"
+                onClick={onClose}
+              >
+                Done
+              </Button>
+            )}
           </div>
-          <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-[#64748B]">Date & Time</dt>
-            <dd className="text-[#172033] font-mono text-xs text-right">
-              {formatDateTime(transaction.createdAt)}
-            </dd>
-          </div>
-          <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-[#64748B]">Package / Description</dt>
-            <dd className="text-[#172033] font-medium text-right">{transaction.planName}</dd>
-          </div>
-          {(transaction.network || transaction.provider) && (
-            <div className="py-2.5 flex justify-between gap-4">
-              <dt className="text-[#64748B]">Network / Provider</dt>
-              <dd className="text-[#172033] font-medium text-right">
-                {transaction.network || transaction.provider}
-              </dd>
-            </div>
-          )}
-          <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-[#64748B]">Recipient</dt>
-            <dd className="font-mono text-xs text-[#172033] text-right">{transaction.recipient}</dd>
-          </div>
-          <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-[#64748B]">Account Holder</dt>
-            <dd className="text-[#172033] text-right">{transaction.userName}</dd>
-          </div>
-          <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-[#64748B]">Amount</dt>
-            <dd className="font-sans tabular-nums text-[#172033] text-right">
-              {formatNaira(transaction.amount)}
-            </dd>
-          </div>
-          <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-[#64748B]">Service Fee</dt>
-            <dd className="font-sans tabular-nums text-[#172033] text-right">
-              {formatNaira(transaction.fee)}
-            </dd>
-          </div>
-          {transaction.metadata?.token && (
-            <div className="py-2.5 flex justify-between gap-4">
-              <dt className="text-[#64748B]">Meter Token</dt>
-              <dd className="font-mono text-xs font-semibold text-[#0B3CFF] text-right">
-                {transaction.metadata.token}
-              </dd>
-            </div>
-          )}
-          {transaction.metadata?.pin && (
-            <div className="py-2.5 flex justify-between gap-4">
-              <dt className="text-[#64748B]">Exam PIN</dt>
-              <dd className="font-mono text-xs font-semibold text-[#0B3CFF] text-right">
-                {transaction.metadata.pin}
-              </dd>
-            </div>
-          )}
-          {transaction.metadata?.adminNote && (
-            <div className="py-2.5 flex justify-between gap-4">
-              <dt className="text-[#64748B]">Reference Note</dt>
-              <dd className="text-xs text-[#172033] text-right">{transaction.metadata.adminNote}</dd>
-            </div>
-          )}
-        </dl>
 
-        {!isLiveRecord && (
-          <div className="rounded-xl border border-[#F4B942]/40 bg-[#FFF9EB] p-3 text-xs text-[#78350F] flex items-start gap-2">
-            <ShieldAlert className="h-4 w-4 text-[#B45309] shrink-0 mt-0.5" />
-            <span>
-              Demo preview receipt — no real payment or wallet charge was made.
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 print:hidden">
-        {canBuyAgain ? (
-          <Button type="button" variant="primary" onClick={handleBuyAgain}>
-            <RotateCcw className="h-4 w-4" />
-            Buy Again
-          </Button>
-        ) : null}
-        <Button
-          type="button"
-          variant="danger"
-          onClick={() => {
-            const params = new URLSearchParams({
-              ref: transaction.reference,
-              service: transaction.service,
-              amount: String(transaction.totalCost),
-              status: transaction.status,
-            });
-            onClose();
-            navigate(`${supportRoute}?${params.toString()}`);
-          }}
-        >
-          <AlertTriangle className="h-4 w-4" />
-          Report Issue
-        </Button>
-        <Button
-          type="button"
-          variant="soft"
-          onClick={() => {
-            const text = formatShareableReceiptText({
-              reference: transaction.reference,
-              service: transaction.service,
-              productName: transaction.planName,
-              networkOrProvider: transaction.network || transaction.provider,
-              recipient: transaction.recipient,
-              amountNaira: transaction.amount,
-              feeNaira: transaction.fee,
-              totalNaira: transaction.totalCost,
-              status: transaction.status,
-              createdAt: transaction.createdAt,
-              token: transaction.metadata?.token,
-              pin: transaction.metadata?.pin,
-              isDemo: transaction.isDemo,
-            });
-            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-          }}
-        >
-          <Share2 className="h-4 w-4" />
-          Share on WhatsApp
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => {
-            const text = formatShareableReceiptText({
-              reference: transaction.reference,
-              service: transaction.service,
-              productName: transaction.planName,
-              networkOrProvider: transaction.network || transaction.provider,
-              recipient: transaction.recipient,
-              amountNaira: transaction.amount,
-              feeNaira: transaction.fee,
-              totalNaira: transaction.totalCost,
-              status: transaction.status,
-              createdAt: transaction.createdAt,
-              token: transaction.metadata?.token,
-              pin: transaction.metadata?.pin,
-              isDemo: transaction.isDemo,
-            });
-            navigator.clipboard?.writeText(text);
-            toast.success('Formatted receipt copied.');
-          }}
-        >
-          <Copy className="h-4 w-4" />
-          Copy
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => {
-            void shareBrandedReceiptImage(transaction)
-              .then((mode) => {
-                if (mode === 'downloaded') {
-                  toast.success('Receipt image downloaded.');
-                }
-              })
-              .catch((err) => {
-                if (err instanceof Error && err.name === 'AbortError') return;
-                toast.error('Unable to export receipt image.');
+          <button
+            type="button"
+            onClick={() => {
+              const params = new URLSearchParams({
+                ref: transaction.reference,
+                service: transaction.service,
+                amount: String(transaction.totalCost),
+                status: transaction.status,
               });
-          }}
-        >
-          <ImageIcon className="h-4 w-4" />
-          Share Image
-        </Button>
-        <Button type="button" variant="secondary" onClick={() => downloadBrandedPdfReceipt(transaction)}>
-          <Printer className="h-4 w-4" />
-          Print PDF
-        </Button>
-        <Button type="button" variant="primary" onClick={() => downloadBrandedPdfReceipt(transaction)}>
-          <Download className="h-4 w-4" />
-          {isLiveRecord ? 'Download PDF' : 'Save PDF'}
-        </Button>
+              onClose();
+              navigate(`${supportRoute}?${params.toString()}`);
+            }}
+            className="w-full py-2 text-xs font-semibold text-[#DC2626] hover:underline inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <AlertTriangle className="h-3.5 w-3.5" />
+            Report an issue with this transaction
+          </button>
+        </div>
       </div>
     </Modal>
   );

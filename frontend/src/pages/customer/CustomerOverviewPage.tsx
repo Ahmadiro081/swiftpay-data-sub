@@ -601,7 +601,7 @@ export function CustomerOverviewPage() {
 
       {/* 3. Single Unified Service Rail (Zero Duplication) */}
       <Card className="p-3 sm:p-4">
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 sm:gap-2">
           {[
             { to: '/dashboard/buy-data', label: 'Data', icon: Wifi },
             { to: '/dashboard/buy-airtime', label: 'Airtime', icon: Smartphone },
@@ -615,12 +615,12 @@ export function CustomerOverviewPage() {
               <Link
                 key={svc.label}
                 to={svc.to}
-                className="flex flex-col items-center justify-center gap-2 py-2.5 px-2 rounded-[14px] hover:bg-[#F6F8FF] transition-colors group"
+                className="flex flex-col items-center justify-center gap-1.5 py-2.5 px-1 sm:px-2 rounded-[14px] hover:bg-[#F6F8FF] transition-colors group"
               >
-                <div className="h-11 w-11 rounded-[14px] bg-[#EAF0FF] group-hover:bg-[#0B3CFF] text-[#0B3CFF] group-hover:text-white flex items-center justify-center transition-colors">
+                <div className="h-11 w-11 rounded-[14px] bg-[#EAF0FF] group-hover:bg-[#0B3CFF] text-[#0B3CFF] group-hover:text-white flex items-center justify-center transition-colors shrink-0">
                   <Icon className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
                 </div>
-                <span className="text-[13px] font-semibold text-[#0A1633] text-center truncate w-full">
+                <span className="text-[12px] sm:text-[13px] font-semibold text-[#0A1633] text-center leading-tight line-clamp-2 w-full">
                   {svc.label}
                 </span>
               </Link>

@@ -874,7 +874,7 @@ export function BuyDataPage() {
               />
             ) : availablePlans.length === 0 ? null : (
               <>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
                   {visibleTilePlans.map((plan) => {
                     const active = selectedPlan?.id === plan.id;
                     const isFav = favoritePlans.some((f) => f.planId === plan.id);
@@ -1020,7 +1020,7 @@ export function BuyDataPage() {
           )}
 
           {/* Sticky Bottom Summary Bar (Mobile only — Desktop uses right 1/3 Review Summary) */}
-          <div className="lg:hidden sticky bottom-16 z-20 -mx-4 -mb-4 px-4 py-3 bg-white/95 backdrop-blur-xs border-t border-[#E5E7EB] rounded-b-[20px] flex items-center justify-between gap-3">
+          <div className="lg:hidden sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] md:bottom-0 z-20 -mx-4 -mb-4 px-4 py-3 bg-white/95 backdrop-blur-xs border-t border-[#E5E7EB] rounded-b-[20px] flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[12px] text-[#6B7280] truncate">
                 {selectedPlan
@@ -1035,7 +1035,7 @@ export function BuyDataPage() {
               type="button"
               variant="primary"
               size="lg"
-              className="shrink-0 min-w-[148px] h-12 rounded-[14px]"
+              className="shrink-0 min-w-[128px] sm:min-w-[148px] h-12 rounded-[14px]"
               isLoading={processing}
               loadingText="Processing..."
               disabled={

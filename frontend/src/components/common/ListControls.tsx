@@ -17,7 +17,7 @@ export function ListSearchInput({
   className?: string;
 }) {
   return (
-    <div className={cn('relative flex-1 min-w-[200px]', className)}>
+    <div className={cn('relative w-full sm:flex-1 sm:min-w-[200px]', className)}>
       <Search
         className="h-4 w-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
         strokeWidth={DS_ICON_STROKE}
@@ -28,7 +28,7 @@ export function ListSearchInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="w-full h-11 rounded-[14px] border border-[#E2E8F0] bg-white pl-10 pr-9 text-[14px] text-[#0A1633] placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:border-[#0B3CFF] focus:ring-4 focus:ring-[#EAF0FF]"
+        className="w-full h-11 rounded-[14px] border border-[#E2E8F0] bg-white pl-10 pr-9 text-[16px] sm:text-[14px] text-[#0A1633] placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:border-[#0B3CFF] focus:ring-4 focus:ring-[#EAF0FF]"
       />
       {value ? (
         <button
@@ -100,7 +100,7 @@ export function PaginationBar({
           type="button"
           disabled={page <= 1}
           onClick={() => goTo(page - 1)}
-          className="h-10 px-3 rounded-[12px] border border-[#E2E8F0] bg-white hover:bg-[#F6F8FF] text-[#0A1633] text-[13px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+          className="h-11 sm:h-10 px-3 rounded-[12px] border border-[#E2E8F0] bg-white hover:bg-[#F6F8FF] text-[#0A1633] text-[13px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
           <span>Previous</span>
@@ -141,7 +141,7 @@ export function PaginationBar({
           type="button"
           disabled={page >= safeTotal}
           onClick={() => goTo(page + 1)}
-          className="h-10 px-3 rounded-[12px] border border-[#E2E8F0] bg-white hover:bg-[#F6F8FF] text-[#0A1633] text-[13px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+          className="h-11 sm:h-10 px-3 rounded-[12px] border border-[#E2E8F0] bg-white hover:bg-[#F6F8FF] text-[#0A1633] text-[13px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
         >
           <span>Next</span>
           <ChevronRight className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />

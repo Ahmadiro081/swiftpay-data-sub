@@ -623,9 +623,109 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
     </div>
   );
 
+  const renderTabletIconRail = () => (
+    <div
+      className={cn(
+        'flex flex-col h-full transition-colors duration-200',
+        isDarkSidebar
+          ? 'bg-[#071633] text-white border-r border-white/10'
+          : 'bg-white text-[#0A1633] border-r border-[#E2E8F0]'
+      )}
+    >
+      <div
+        className={cn(
+          'h-14 flex items-center justify-center shrink-0',
+          isDarkSidebar ? 'border-b border-white/10' : 'border-b border-[#E2E8F0]'
+        )}
+      >
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          title="Expand navigation"
+          aria-label="Expand navigation"
+          className={cn(
+            'h-11 w-11 rounded-[12px] flex items-center justify-center transition-colors cursor-pointer',
+            isDarkSidebar
+              ? 'text-slate-300 hover:bg-white/10 hover:text-white'
+              : 'text-[#0A1633] hover:bg-[#F6F8FF]'
+          )}
+        >
+          <Menu className="h-5 w-5" strokeWidth={1.85} />
+        </button>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-1.5" aria-label={`${portalLabel} tablet navigation`}>
+        {navGroups.flatMap((g) => g.items).map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              title={item.label}
+              aria-label={item.label}
+              className={({ isActive }) =>
+                cn(
+                  'h-11 w-11 mx-auto flex items-center justify-center rounded-[12px] transition-colors',
+                  isActive
+                    ? 'bg-[#0B3CFF] text-white'
+                    : isDarkSidebar
+                    ? 'text-slate-300 hover:bg-white/10 hover:text-white'
+                    : 'text-[#64748B] hover:bg-[#EAF0FF] hover:text-[#0A1633]'
+                )
+              }
+            >
+              <Icon className="h-5 w-5 shrink-0" />
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      <div
+        className={cn(
+          'p-2 space-y-1.5 shrink-0',
+          isDarkSidebar ? 'border-t border-white/10' : 'border-t border-[#E2E8F0]'
+        )}
+      >
+        <Link
+          to="/"
+          title="Website"
+          aria-label="Website"
+          className={cn(
+            'h-11 w-11 mx-auto flex items-center justify-center rounded-[12px] transition-colors',
+            isDarkSidebar
+              ? 'text-slate-300 hover:bg-white/10 hover:text-white'
+              : 'text-[#64748B] hover:bg-[#F6F8FF] hover:text-[#0A1633]'
+          )}
+        >
+          <Home className="h-4 w-4" />
+        </Link>
+        <button
+          type="button"
+          onClick={handleConfirmLogout}
+          title="Logout"
+          aria-label="Logout"
+          className={cn(
+            'h-11 w-11 mx-auto flex items-center justify-center rounded-[12px] transition-colors cursor-pointer',
+            isDarkSidebar
+              ? 'text-red-300 hover:bg-red-500/15 hover:text-red-200'
+              : 'text-[#DC2626] hover:bg-red-50'
+          )}
+        >
+          <LogOut className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className={cn('min-h-screen flex transition-colors duration-200', isDark ? 'portal-dark bg-[#071633] text-[#F1F5F9]' : 'bg-[#F6F8FF]')}>
-      {/* Desktop Sidebar (248px) */}
+      {/* Tablet Collapsed Icon Rail (768px - 1023px) */}
+      <aside className="hidden md:block lg:hidden w-[72px] shrink-0 sticky top-0 h-screen">
+        {renderTabletIconRail()}
+      </aside>
+
+      {/* Desktop Sidebar (248px, 1024px+) */}
       <aside className="hidden lg:block w-[248px] shrink-0 sticky top-0 h-screen">
         {renderSidebarContent()}
       </aside>
@@ -652,7 +752,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F6F8FF] shrink-0 cursor-pointer"
+                className="md:hidden h-11 w-11 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F6F8FF] shrink-0 cursor-pointer"
                 aria-label="Go back"
               >
                 <ArrowLeft className="h-5 w-5" strokeWidth={1.85} />
@@ -661,7 +761,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="lg:hidden h-9 w-9 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F6F8FF] shrink-0 cursor-pointer"
+                className="md:hidden h-11 w-11 rounded-[12px] flex items-center justify-center text-[#111827] hover:bg-[#F6F8FF] shrink-0 cursor-pointer"
                 aria-label="Open menu"
               >
                 <Menu className="h-5 w-5" strokeWidth={1.85} />
@@ -691,7 +791,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
             <button
               type="button"
               onClick={() => setNotifOpen((v) => !v)}
-              className="relative h-9 w-9 rounded-[12px] border border-[#E5E7EB] bg-white hover:bg-[#F6F8FF] flex items-center justify-center text-[#111827] transition-colors cursor-pointer"
+              className="relative h-11 w-11 lg:h-9 lg:w-9 rounded-[12px] border border-[#E5E7EB] bg-white hover:bg-[#F6F8FF] flex items-center justify-center text-[#111827] transition-colors cursor-pointer"
               aria-label="View recent account notifications"
               aria-expanded={notifOpen}
             >
@@ -797,8 +897,8 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
           </div>
         </header>
 
-        {/* Page Content (max-width 1200px, 16px mobile / 24px desktop padding) */}
-        <main className="flex-1 min-w-0 p-4 lg:p-6 pb-24 lg:pb-12 max-w-[1200px] w-full mx-auto overflow-x-clip">
+        {/* Page Content (16px phone / 24px tablet / 32px desktop, max-width 1200px) */}
+        <main className="flex-1 min-w-0 p-4 md:p-6 lg:p-8 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-8 max-w-[1200px] w-full mx-auto overflow-x-clip">
           {maintenanceStatus.active && (
             <div
               role="status"
@@ -831,7 +931,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
 
       {/* Mobile Bottom Navigation across Customer, Reseller, and Admin/Super Admin */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 min-h-14 pb-[env(safe-area-inset-bottom)] bg-white border-t border-[#E5EAF2] grid grid-cols-5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 min-h-14 pb-[env(safe-area-inset-bottom)] bg-white border-t border-[#E5EAF2] grid grid-cols-5"
         aria-label="Mobile quick navigation"
       >
         {(portalRole === 'admin'
@@ -864,7 +964,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors',
+                  'min-w-0 px-0.5 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors',
                   isActive ? 'text-[#0B3CFF]' : 'text-[#64748B]'
                 )
               }
@@ -877,7 +977,7 @@ export function PortalLayout({ portalRole }: { portalRole: UserRole }) {
                       <span className="h-1 w-1 rounded-full bg-[#00C2FF]" aria-hidden="true" />
                     ) : null}
                   </span>
-                  <span>{item.label}</span>
+                  <span className="truncate max-w-full">{item.label}</span>
                 </>
               )}
             </NavLink>

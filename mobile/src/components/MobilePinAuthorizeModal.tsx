@@ -1,5 +1,15 @@
 import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../theme/tokens';
 
@@ -54,7 +64,10 @@ export function MobilePinAuthorizeModal({
         if (!submitting) onClose();
       }}
     >
-      <View style={styles.modalBackdrop}>
+      <KeyboardAvoidingView
+        style={styles.modalBackdrop}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
         <View style={styles.pinModalSheet}>
           <View style={styles.pinModalTopRow}>
             <Text style={styles.modalTitle}>{title}</Text>
@@ -144,7 +157,7 @@ export function MobilePinAuthorizeModal({
             )}
           </Pressable>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -226,9 +239,9 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   pinDigitBox: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
+    width: 56,
+    height: 56,
+    borderRadius: 14,
     borderWidth: 2,
     borderColor: THEME.colors.border,
     backgroundColor: THEME.colors.white,
@@ -251,8 +264,10 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     marginTop: 14,
+    minHeight: 48,
+    justifyContent: 'center',
     backgroundColor: THEME.colors.electricBlue,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingVertical: 14,
     alignItems: 'center',
   },

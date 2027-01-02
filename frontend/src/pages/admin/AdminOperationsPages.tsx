@@ -1751,8 +1751,10 @@ export function AdminReferralManagementPage() {
       message?: string;
       data?: {
         rules?: {
+          signup_bonus_ngn?: number;
           signup_bonus_naira?: number;
           commission_percent?: number;
+          min_payout_ngn?: number;
           min_payout_naira?: number;
         };
         items?: LiveAdminReferralRow[];
@@ -1765,9 +1767,9 @@ export function AdminReferralManagementPage() {
     }
     const rules = res.data.data.rules;
     if (rules) {
-      setBonus(Number(rules.signup_bonus_naira ?? 0));
+      setBonus(Number(rules.signup_bonus_ngn ?? rules.signup_bonus_naira ?? 0));
       setPercent(Number(rules.commission_percent ?? 0));
-      setMinPayout(Number(rules.min_payout_naira ?? 0));
+      setMinPayout(Number(rules.min_payout_ngn ?? rules.min_payout_naira ?? 0));
     }
     setLiveItems(res.data.data.items ?? []);
   }, [isLiveAdmin]);
@@ -1795,9 +1797,9 @@ export function AdminReferralManagementPage() {
         {
           method: 'PATCH',
           body: JSON.stringify({
-            signup_bonus_naira: Math.round(bonus),
+            signup_bonus_ngn: Math.round(bonus),
             commission_percent: percent,
-            min_payout_naira: Math.round(minPayout),
+            min_payout_ngn: Math.round(minPayout),
           }),
         }
       );
@@ -1831,15 +1833,15 @@ export function AdminReferralManagementPage() {
         <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
           <div>
             <FieldLabel>Signup Activation Bonus (₦)</FieldLabel>
-            <Input type="number" className="font-mono" value={bonus} onChange={(e) => setBonus(Number(e.target.value))} />
+            <Input type="number" className="tabular-nums" value={bonus} onChange={(e) => setBonus(Number(e.target.value))} />
           </div>
           <div>
             <FieldLabel>Transaction Commission (%)</FieldLabel>
-            <Input type="number" step="0.1" className="font-mono" value={percent} onChange={(e) => setPercent(Number(e.target.value))} />
+            <Input type="number" step="0.1" className="tabular-nums" value={percent} onChange={(e) => setPercent(Number(e.target.value))} />
           </div>
           <div>
             <FieldLabel>Min Payout Threshold (₦)</FieldLabel>
-            <Input type="number" className="font-mono" value={minPayout} onChange={(e) => setMinPayout(Number(e.target.value))} />
+            <Input type="number" className="tabular-nums" value={minPayout} onChange={(e) => setMinPayout(Number(e.target.value))} />
           </div>
           <div className="sm:col-span-3 flex justify-end">
             <Button type="submit" variant="primary" isLoading={saving} disabled={isLiveAdmin && loading}>Save Referral Rules</Button>
@@ -1849,7 +1851,7 @@ export function AdminReferralManagementPage() {
 
       <Card className="overflow-hidden">
         <div className="px-6 py-4 border-b border-[#E5EAF2]">
-          <h3 className="font-display font-bold text-base text-[#111827]">
+          <h3 className="font-sans font-semibold text-base text-[#0A1633]">
             Platform Referral Ledger ({isLiveAdmin ? liveItems.length : state.referrals.length})
           </h3>
         </div>
@@ -1880,7 +1882,7 @@ export function AdminReferralManagementPage() {
                         <p className="text-[11px] text-[#64748B]">{r.email}</p>
                       </td>
                       <td className="py-2.5 px-3 text-[11px] capitalize text-[#64748B]">{r.role}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-[#172033]">{r.referrals_count}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums text-[#172033]">{r.referrals_count}</td>
                       <td className="py-2.5 px-3 text-right tabular-nums font-semibold text-[#16A34A]">
                         {formatNaira(Math.round(Number(r.commission_kobo || 0) / 100))}
                       </td>

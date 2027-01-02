@@ -22,7 +22,7 @@ class PlatformSettingsService
     {
         return [
             'support_email' => 'support@swiftpaydatasub.com.ng',
-            'support_phone' => '08146557980 / +234 812 778 8790',
+            'support_phone' => '08146557980',
             'electricity_service_fee' => 100,
             'cable_tv_service_fee' => 100,
             'maintenance_mode' => false,
@@ -30,6 +30,7 @@ class PlatformSettingsService
             'first_deposit_bonus_enabled' => false,
             'first_deposit_min_ngn' => 1000,
             'first_deposit_bonus_ngn' => 50,
+            'referral_signup_bonus_ngn' => 0,
             'referral_commission_percent' => 1.0,
             'referral_min_payout_ngn' => 500,
             'latest_android_version_code' => 7,
@@ -150,6 +151,7 @@ class PlatformSettingsService
             'first_deposit_bonus_enabled' => filter_var($input['first_deposit_bonus_enabled'] ?? $defaults['first_deposit_bonus_enabled'], FILTER_VALIDATE_BOOLEAN),
             'first_deposit_min_ngn' => max(100, min(1000000, (int) ($input['first_deposit_min_ngn'] ?? $defaults['first_deposit_min_ngn']))),
             'first_deposit_bonus_ngn' => max(0, min(10000, (int) ($input['first_deposit_bonus_ngn'] ?? $defaults['first_deposit_bonus_ngn']))),
+            'referral_signup_bonus_ngn' => max(0, min(100000, (int) ($input['referral_signup_bonus_ngn'] ?? $defaults['referral_signup_bonus_ngn']))),
             'referral_commission_percent' => max(0.0, min(50.0, round((float) ($input['referral_commission_percent'] ?? $defaults['referral_commission_percent']), 2))),
             'referral_min_payout_ngn' => max(0, min(1000000, (int) ($input['referral_min_payout_ngn'] ?? $defaults['referral_min_payout_ngn']))),
             'latest_android_version_code' => max(1, min(999999, (int) ($input['latest_android_version_code'] ?? $defaults['latest_android_version_code']))),

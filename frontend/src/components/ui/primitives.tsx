@@ -26,10 +26,10 @@ const buttonVariants = cva(
         success: 'bg-[#16A34A] text-white hover:bg-[#15803D]',
       },
       size: {
-        sm: 'h-8 px-3 text-xs',
-        md: 'h-9 px-3.5 text-xs sm:text-sm',
-        lg: 'h-10 sm:h-11 px-5 text-sm',
-        icon: 'h-9 w-9 p-0',
+        sm: 'h-9 sm:h-8 px-3 text-xs',
+        md: 'min-h-[44px] sm:min-h-0 h-11 sm:h-9 px-3.5 text-xs sm:text-sm',
+        lg: 'min-h-[44px] h-11 px-5 text-sm',
+        icon: 'h-11 w-11 sm:h-9 sm:w-9 p-0',
       },
     },
     defaultVariants: {
@@ -412,7 +412,7 @@ export function Modal({
   title,
   subtitle,
   children,
-  maxWidth = 'max-w-lg',
+  maxWidth = 'max-w-[460px]',
   locked = false,
 }: {
   open: boolean;
@@ -444,12 +444,12 @@ export function Modal({
     >
       <div
         className={cn(
-          'w-full bg-white rounded-[20px] border border-[#E5EAF2] shadow-[0_24px_64px_rgba(16,29,53,0.24)] my-auto overflow-hidden',
+          'w-[calc(100vw-32px)] sm:w-full bg-white rounded-[20px] border border-[#E5EAF2] shadow-[0_24px_64px_rgba(16,29,53,0.24)] my-auto overflow-hidden max-h-[calc(100dvh-32px)] flex flex-col',
           maxWidth
         )}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#E5EAF2] bg-[#F6F8FF]/60">
-          <div>
+        <div className="flex items-start justify-between gap-4 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#E5EAF2] bg-[#F6F8FF]/60 shrink-0">
+          <div className="min-w-0">
             <h2 id={titleId} className="text-[17px] font-bold text-[#0A1633]">{title}</h2>
             {subtitle && <p className="text-xs text-[#64748B] mt-0.5">{subtitle}</p>}
           </div>
@@ -457,14 +457,14 @@ export function Modal({
             <button
               type="button"
               onClick={onClose}
-              className="h-9 w-9 rounded-xl flex items-center justify-center text-[#64748B] hover:text-[#0A1633] hover:bg-white transition-colors cursor-pointer"
+              className="h-10 w-10 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center text-[#64748B] hover:text-[#0A1633] hover:bg-white transition-colors shrink-0 cursor-pointer"
               aria-label="Close modal"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
-        <div className="p-6 max-h-[80vh] overflow-y-auto">{children}</div>
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0">{children}</div>
       </div>
     </div>
   );

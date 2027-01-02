@@ -70,7 +70,7 @@ class VtuPurchaseService
 
         $feeKobo = max(0, (int) $product->fee_kobo);
         $totalChargedKobo = $amountKobo + $feeKobo;
-        $reference = $this->generateUniqueOrderReference('DMS-AIR');
+        $reference = $this->generateUniqueOrderReference('SWP-AIR');
         $providerIdempotencyKey = $this->generateUuidV4();
 
         // 1. Atomic debit + Pending VtuOrder creation inside DB::transaction() with lockForUpdate().
@@ -178,7 +178,7 @@ class VtuPurchaseService
         $feeKobo = max(0, (int) $product->fee_kobo);
         $totalChargedKobo = $amountKobo + $feeKobo;
         $resellerMarginKobo = max(0, (int) $product->customer_price_kobo - $amountKobo);
-        $reference = $this->generateUniqueOrderReference('DMS-DAT');
+        $reference = $this->generateUniqueOrderReference('SWP-DAT');
         $providerPlanCode = (string) ($product->provider_code ?: $product->code);
         $providerIdempotencyKey = $this->generateUuidV4();
 

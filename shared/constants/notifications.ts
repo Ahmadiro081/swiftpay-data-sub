@@ -15,14 +15,15 @@ export interface NotificationThemeSpec {
 }
 
 export const NOTIFICATION_COLORS = {
-  navy: '#101D35',
-  blue: '#2474E8',
-  lightBlue: '#EAF2FF',
+  navy: '#071633',
+  blue: '#0B3CFF',
+  cyan: '#00C2FF',
+  lightBlue: '#EAF0FF',
   white: '#FFFFFF',
-  background: '#F8FAFC',
-  success: '#16A34A',
-  error: '#DC2626',
-  warning: '#D97706',
+  background: '#F6F8FF',
+  success: '#22C55E',
+  error: '#EF4444',
+  warning: '#F59E0B',
 } as const;
 
 export const NOTIFICATION_SPECS: Record<NotificationType, NotificationThemeSpec> = {
@@ -76,47 +77,54 @@ function sanitizeDescription(raw: string): string {
 }
 
 export function inferNotificationTitle(type: NotificationType, description: string): string {
-  const text = description.toLowerCase();
+  const text = description.toLowerCase().trim();
 
   if (type === 'success') {
-    if (text.includes('platform settings')) return 'Platform Settings Saved';
-    if (text.includes('airtime')) return 'Airtime Purchase Successful';
-    if (text.includes('data')) return 'Data Purchase Successful';
-    if (text.includes('wallet') || text.includes('deposit') || text.includes('fund')) {
-      return 'Wallet Funded Successfully';
+    if (text === 'copied' || text.includes('copied to clipboard') || text.endsWith('copied.')) {
+      return '';
     }
-    if (text.includes('profile') || text.includes('pin')) return 'Profile Updated Successfully';
-    return 'Operation Successful';
+    if (text.includes('welcome back') || text.includes('signed in') || text.includes('logged in')) {
+      return 'Signed in';
+    }
+    if (text.includes('platform settings')) return 'Settings saved';
+    if (text.includes('airtime')) return 'Airtime sent';
+    if (text.includes('data')) return 'Data sent';
+    if (text.includes('wallet') || text.includes('deposit') || text.includes('fund')) {
+      return 'Wallet funded';
+    }
+    if (text.includes('profile') || text.includes('pin')) return 'Account updated';
+    if (text.includes('saved') || text.includes('updated')) return 'Saved';
+    return 'Done';
   }
 
   if (type === 'error') {
     if (text.includes('insufficient') || text.includes('balance')) {
-      return 'Insufficient Wallet Balance';
+      return 'Insufficient balance';
     }
     if (text.includes('payment') || text.includes('paystack') || text.includes('monnify')) {
-      return 'Payment Failed';
+      return 'Payment failed';
     }
     if (text.includes('network') || text.includes('reach') || text.includes('timeout')) {
-      return 'Network Error';
+      return 'Connection error';
     }
     if (text.includes('unable') || text.includes('could not')) {
-      return 'Unable to Complete Request';
+      return 'Request failed';
     }
-    return 'Operation Failed';
+    return 'Action failed';
   }
 
   if (type === 'warning') {
-    if (text.includes('pending') || text.includes('processing')) return 'Pending Transaction';
-    if (text.includes('session') || text.includes('expired')) return 'Session Expiring';
+    if (text.includes('pending') || text.includes('processing')) return 'Transaction pending';
+    if (text.includes('session') || text.includes('expired')) return 'Session notice';
     if (text.includes('account') || text.includes('suspended') || text.includes('verify')) {
-      return 'Important Account Notice';
+      return 'Account notice';
     }
-    return 'Action Requires Attention';
+    return 'Heads up';
   }
 
-  if (text.includes('processing')) return 'Processing Request';
-  if (text.includes('saved') || text.includes('updated')) return 'Changes Saved';
-  return 'New Information Available';
+  if (text.includes('processing')) return 'Processing';
+  if (text.includes('saved') || text.includes('updated')) return 'Saved';
+  return 'Update';
 }
 
 export function resolveNotificationPayload(

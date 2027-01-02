@@ -77,6 +77,7 @@ class AdminReferralController extends Controller
                     'total_commissions_kobo' => $totalCommissionsKobo,
                 ],
                 'rules' => [
+                    'signup_bonus_ngn' => (int) ($settings['referral_signup_bonus_ngn'] ?? 0),
                     'commission_percent' => (float) ($settings['referral_commission_percent'] ?? 1.0),
                     'min_payout_ngn' => (int) ($settings['referral_min_payout_ngn'] ?? 500),
                 ],
@@ -92,6 +93,9 @@ class AdminReferralController extends Controller
         $validated = $request->validate([
             'commission_percent' => ['required', 'numeric', 'min:0', 'max:50'],
             'min_payout_ngn' => ['sometimes', 'integer', 'min:0', 'max:1000000'],
+            'min_payout_naira' => ['sometimes', 'integer', 'min:0', 'max:1000000'],
+            'signup_bonus_ngn' => ['sometimes', 'integer', 'min:0', 'max:100000'],
+            'signup_bonus_naira' => ['sometimes', 'integer', 'min:0', 'max:100000'],
         ]);
 
         $previous = $settingsService->get();
@@ -100,6 +104,13 @@ class AdminReferralController extends Controller
         ];
         if (array_key_exists('min_payout_ngn', $validated)) {
             $nextPayload['referral_min_payout_ngn'] = (int) $validated['min_payout_ngn'];
+        } elseif (array_key_exists('min_payout_naira', $validated)) {
+            $nextPayload['referral_min_payout_ngn'] = (int) $validated['min_payout_naira'];
+        }
+        if (array_key_exists('signup_bonus_ngn', $validated)) {
+            $nextPayload['referral_signup_bonus_ngn'] = (int) $validated['signup_bonus_ngn'];
+        } elseif (array_key_exists('signup_bonus_naira', $validated)) {
+            $nextPayload['referral_signup_bonus_ngn'] = (int) $validated['signup_bonus_naira'];
         }
 
         $updated = $settingsService->update($nextPayload);

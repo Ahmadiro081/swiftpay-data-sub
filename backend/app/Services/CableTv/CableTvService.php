@@ -541,7 +541,7 @@ class CableTvService
         $dateStamp = now()->format('Ymd');
 
         do {
-            $candidate = sprintf('DMS-CBL-%s-%s', $dateStamp, strtoupper(Str::random(10)));
+            $candidate = sprintf('SWP-CBL-%s-%s', $dateStamp, strtoupper(Str::random(10)));
         } while (
             DB::table('cable_tv_orders')->where('reference', $candidate)->exists()
             || DB::table('wallet_transactions')->where('reference', $candidate)->exists()

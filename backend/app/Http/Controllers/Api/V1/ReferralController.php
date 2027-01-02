@@ -27,12 +27,15 @@ class ReferralController extends Controller
             ->where('referred_by', $user->id)
             ->orderByDesc('created_at')
             ->limit(100)
-            ->get(['id', 'full_name', 'email', 'status', 'created_at'])
+            ->get(['id', 'full_name', 'email', 'role', 'status', 'created_at'])
             ->map(static fn (User $row): array => [
                 'id' => (string) $row->id,
+                'name' => (string) $row->full_name,
                 'full_name' => (string) $row->full_name,
                 'email' => (string) $row->email,
+                'account_type' => (string) ($row->role ?? 'customer'),
                 'status' => (string) $row->status,
+                'joined_at' => $row->created_at?->toIso8601String(),
                 'created_at' => $row->created_at?->toIso8601String(),
             ])
             ->values();

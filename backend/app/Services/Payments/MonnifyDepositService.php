@@ -79,7 +79,7 @@ class MonnifyDepositService
             );
         }
 
-        $accountReference = 'DMS-VA-' . strtoupper(substr(str_replace('-', '', (string) $user->id), 0, 12));
+        $accountReference = 'SWP-VA-' . strtoupper(substr(str_replace('-', '', (string) $user->id), 0, 12));
         $accountName = trim((string) $user->full_name) ?: ('SWIFTPAY ' . $accountReference);
 
         // External API call happens outside DB::transaction so row locks are never held across HTTP I/O.
@@ -163,8 +163,8 @@ class MonnifyDepositService
             );
         }
 
-        $depositReference = $this->generateUniqueReference('DMS-DEP', 'deposits');
-        $paymentReference = $this->generateUniqueReference('DMS-MON', 'payments');
+        $depositReference = $this->generateUniqueReference('SWP-DEP', 'deposits');
+        $paymentReference = $this->generateUniqueReference('SWP-MON', 'payments');
 
         return DB::transaction(function () use (
             $user,
@@ -364,7 +364,7 @@ class MonnifyDepositService
                 $targetStatus = $paymentStatus === 'EXPIRED' ? Deposit::STATUS_EXPIRED : Deposit::STATUS_REJECTED;
                 if ($deposit === null) {
                     $deposit = Deposit::create([
-                        'reference' => $this->generateUniqueReference('DMS-DEP', 'deposits'),
+                        'reference' => $this->generateUniqueReference('SWP-DEP', 'deposits'),
                         'user_id' => $user->id,
                         'wallet_id' => $wallet->id,
                         'amount_kobo' => $amountKobo,
@@ -436,7 +436,7 @@ class MonnifyDepositService
 
             if ($deposit === null) {
                 $deposit = Deposit::create([
-                    'reference' => $this->generateUniqueReference('DMS-DEP', 'deposits'),
+                    'reference' => $this->generateUniqueReference('SWP-DEP', 'deposits'),
                     'user_id' => $user->id,
                     'wallet_id' => $wallet->id,
                     'amount_kobo' => $amountKobo,

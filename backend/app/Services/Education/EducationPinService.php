@@ -445,7 +445,7 @@ class EducationPinService
         $dateStamp = now()->format('Ymd');
 
         do {
-            $candidate = sprintf('DMS-EDU-%s-%s', $dateStamp, strtoupper(Str::random(10)));
+            $candidate = sprintf('SWP-EDU-%s-%s', $dateStamp, strtoupper(Str::random(10)));
         } while (
             DB::table('education_pin_orders')->where('reference', $candidate)->exists()
             || DB::table('wallet_transactions')->where('reference', $candidate)->exists()

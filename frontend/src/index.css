@@ -175,6 +175,37 @@
   background-color: rgba(11, 60, 255, 0.14) !important;
 }
 
+/* Centered Fintech FeedbackHUD animations (reduced-motion respected below) */
+@keyframes swiftpay-hud-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes swiftpay-hud-icon {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.swiftpay-hud-enter {
+  animation: swiftpay-hud-in 150ms ease-out both;
+}
+
+.swiftpay-hud-icon-pop {
+  animation: swiftpay-hud-icon 150ms ease-out both;
+}
+
 /* Smooth reduced-motion respect */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
