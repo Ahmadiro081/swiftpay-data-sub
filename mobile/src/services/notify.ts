@@ -3,6 +3,7 @@ import {
   type NotificationType,
   type ResolvedNotification,
 } from '../../../shared/constants/notifications';
+import { sanitizeMobileError } from '../components/StateFeedback';
 
 export interface MobileNotificationItem extends ResolvedNotification {
   id: string;
@@ -26,11 +27,16 @@ function emit() {
 }
 
 function enqueue(type: NotificationType, message: string, options?: MobileNotifyOptions): string {
+  const rawMessage = options?.description ? `${message} ${options.description}`.trim() : message;
+  const safeMessage =
+    type === 'error'
+      ? sanitizeMobileError(rawMessage, 'Action could not be completed. Please try again.')
+      : rawMessage;
   const resolved = resolveNotificationPayload(
     type,
-    options?.description ? `${message} ${options.description}`.trim() : message,
+    safeMessage,
     options?.title,
-    options?.duration
+    options?.duration ?? 4000
   );
 
   const id = `dds-mob-notif-${Date.now()}-${++seq}`;

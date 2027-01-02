@@ -108,7 +108,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       }),
     ]).start();
 
-    const autoDuration = Math.min(current.durationMs, current.type === 'error' ? 4000 : 2500);
+    const autoDuration = 4000;
     timerRef.current = setTimeout(() => {
       handleDismiss(current.id);
     }, autoDuration);
@@ -137,15 +137,47 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
           >
             <Pressable
               onPress={() => handleDismiss(current.id)}
-              style={[styles.pill, { borderColor: spec.border }]}
+              style={[
+                styles.pill,
+                {
+                  borderColor: spec.border,
+                  borderRadius: 14,
+                  backgroundColor:
+                    current.type === 'success'
+                      ? '#DCFCE7'
+                      : current.type === 'error'
+                        ? '#FEE2E2'
+                        : current.type === 'warning'
+                          ? '#FEF3C7'
+                          : '#EAF0FF',
+                },
+              ]}
               accessibilityRole="button"
               accessibilityLabel={current.description}
             >
               <View style={[styles.iconCircle, { backgroundColor: spec.accent }]}>
                 <Text style={styles.iconSymbol}>{getIconSymbol(current.type)}</Text>
               </View>
-              <Text style={styles.message} numberOfLines={2}>
-                {current.description}
+              <View style={{ flex: 1 }}>
+                {current.title ? (
+                  <Text
+                    style={{
+                      fontFamily: THEME.fonts.semibold,
+                      fontSize: 14,
+                      fontWeight: '600',
+                      color: '#0A1633',
+                    }}
+                    numberOfLines={1}
+                  >
+                    {current.title}
+                  </Text>
+                ) : null}
+                <Text style={[styles.message, { fontSize: 13, color: '#0A1633' }]} numberOfLines={2}>
+                  {current.description}
+                </Text>
+              </View>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: '#64748B', paddingLeft: 4 }}>
+                ✕
               </Text>
             </Pressable>
           </Animated.View>

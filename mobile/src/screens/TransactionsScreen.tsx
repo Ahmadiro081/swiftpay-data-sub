@@ -8,6 +8,7 @@ import {
   Share,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -31,6 +32,11 @@ import {
   useMobileAuth,
 } from '../contexts/AuthContext';
 import { LoadingSpinner, StatusBadge } from '../components/FintechUI';
+import {
+  MobileEmptyState,
+  MobileErrorState,
+  MobileListSkeleton,
+} from '../components/StateFeedback';
 import { useAppTheme } from '../contexts/ThemeContext';
 import { THEME } from '../theme/tokens';
 
@@ -150,6 +156,7 @@ export function TransactionsScreen() {
   const { colors, isDark } = useAppTheme();
   const [typeFilter, setTypeFilter] = useState<TransactionTypeFilter>('All');
   const [statusFilter, setStatusFilter] = useState<TransactionStatusFilter>('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
   const [selectedTx, setSelectedTx] = useState<WalletTransaction | null>(null);
   const [shareReceiptData, setShareReceiptData] = useState<ShareableReceiptInput | null>(null);
@@ -159,10 +166,15 @@ export function TransactionsScreen() {
   const isLiveSession = !isDemoMode && authSource === 'laravel';
   const isDemoSession = isDemoMode || authSource === 'demo';
 
-  const filtered = useMemo(
-    () => filterTransactions(transactions, { typeFilter, statusFilter }),
-    [transactions, typeFilter, statusFilter]
-  );
+  const filtered = useMemo(() => {
+    const base = filterTransactions(transactions, { typeFilter, statusFilter });
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((tx) => {
+      const hay = `${tx.reference || ''} ${tx.description || ''} ${tx.source || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [transactions, typeFilter, statusFilter, searchQuery]);
 
   const inOutTotals = useMemo(() => {
     let totalIn = 0;
@@ -216,6 +228,41 @@ export function TransactionsScreen() {
           { backgroundColor: colors.surface, borderBottomColor: colors.border },
         ]}
       >
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            height: 44,
+            borderRadius: 14,
+            borderWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: colors.background,
+            paddingHorizontal: 12,
+            marginBottom: 8,
+            gap: 8,
+          }}
+        >
+          <Ionicons name="search-outline" size={16} color={colors.textSecondary} />
+          <TextInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Search reference, phone, network"
+            placeholderTextColor={colors.textSecondary}
+            style={{
+              flex: 1,
+              fontFamily: THEME.fonts.regular,
+              fontSize: 14,
+              color: colors.textPrimary,
+              paddingVertical: 0,
+            }}
+          />
+          {searchQuery ? (
+            <Pressable onPress={() => setSearchQuery('')} hitSlop={8} accessibilityLabel="Clear search">
+              <Ionicons name="close-circle" size={16} color={colors.textSecondary} />
+            </Pressable>
+          ) : null}
+        </View>
+
         <View style={styles.opayFilterBar}>
           <ScrollView
             horizontal
@@ -302,36 +349,34 @@ export function TransactionsScreen() {
           />
         }
         ListEmptyComponent={
-          <View style={[styles.emptyBox, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 16, padding: 24 }]}>
-            {refreshing ? (
-              <>
-                <LoadingSpinner size="inline" color={colors.primary} label="Loading..." />
-                <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>Loading...</Text>
-              </>
-            ) : isLiveSession && displayedError ? (
-              <>
-                <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>Wallet data unavailable</Text>
-                <Text style={[styles.empty, { color: colors.textSecondary }]}>{displayedError}</Text>
-                <Pressable style={styles.retryButton} onPress={() => void handleRefresh()}>
-                  <Text style={styles.retryButtonText}>Retry</Text>
-                </Pressable>
-              </>
-            ) : transactions.length === 0 ? (
-              <>
-                <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No transactions found</Text>
-                <Text style={[styles.empty, { color: colors.textSecondary }]}>
-                  Adjust your filters or make a new transaction.
-                </Text>
-              </>
-            ) : (
-              <>
-                <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No matching transactions</Text>
-                <Text style={[styles.empty, { color: colors.textSecondary }]}>
-                  Try switching your type or status filters to view all recorded ledger entries.
-                </Text>
-              </>
-            )}
-          </View>
+          refreshing ? (
+            <MobileListSkeleton rows={5} />
+          ) : isLiveSession && displayedError ? (
+            <MobileErrorState
+              message={displayedError}
+              onRetry={() => void handleRefresh()}
+            />
+          ) : transactions.length === 0 ? (
+            <MobileEmptyState
+              icon="receipt-outline"
+              title="No transactions yet"
+              subtitle="Your data, airtime, bill payments, and wallet funding will appear here."
+              actionLabel="Buy Data"
+              onAction={() => navigation.navigate('BuyData')}
+            />
+          ) : (
+            <MobileEmptyState
+              icon="filter-outline"
+              title="No matching transactions"
+              subtitle="Try clearing your type or status filter to view all records."
+              actionLabel="Clear filter"
+              onAction={() => {
+                setTypeFilter('All');
+                setStatusFilter('All');
+                setSearchQuery('');
+              }}
+            />
+          )
         }
         renderItem={({ item }) => {
           if (item.kind === 'header') {

@@ -31,6 +31,12 @@ import { cn } from '../../utils/cn';
 import { exportTransactionsCsv, formatDateTime, formatNaira } from '../../utils/formatters';
 import { walletFundingSchema, type WalletFundingFormValues } from '../../utils/validation';
 import { DemoNotice, ReceiptModal } from '../../components/common/BrandAndNetwork';
+import {
+  EmptyState as SmartEmptyState,
+  ErrorState,
+  PageSkeleton,
+} from '../../components/common/StateFeedback';
+import { ListSearchInput, PaginationBar } from '../../components/common/ListControls';
 import { Badge, Card, DS_ICON_STROKE } from '../../design-system';
 import {
   Button,
@@ -446,16 +452,14 @@ function LiveWalletPage() {
 
   return (
     <div className="w-full space-y-5">
-      {loadError && (
-        <div className="rounded-[12px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 flex items-center justify-between gap-3">
-          <div className="flex items-start gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>{loadError}</span>
-          </div>
-          <Button type="button" variant="secondary" size="sm" onClick={() => void loadWalletOverview()}>
-            Retry
-          </Button>
-        </div>
+      {loadError && deposits.length === 0 && !loading && (
+        <Card className="p-0">
+          <ErrorState
+            message={loadError}
+            retrying={loading}
+            onRetry={() => void loadWalletOverview()}
+          />
+        </Card>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -503,14 +507,12 @@ function LiveWalletPage() {
           </Link>
         </div>
         {loading && deposits.length === 0 ? (
-          <div className="py-8 flex justify-center">
-            <InlineLoading size="page" label="Loading deposits..." />
-          </div>
+          <PageSkeleton variant="list" rows={4} />
         ) : deposits.length === 0 ? (
-          <EmptyState
+          <SmartEmptyState
             icon={<Wallet className="h-5 w-5" />}
             title="No deposits yet"
-            description="Your bank transfer and Paystack deposits will appear here."
+            subtitle="Your bank transfer and Paystack deposits will appear here."
           />
         ) : (
           <div className="divide-y divide-[#E5EAF2]/80">
@@ -562,11 +564,13 @@ function LiveWalletPage() {
             View All
           </Link>
         </div>
-        {activities.length === 0 ? (
-          <EmptyState
+        {loading && activities.length === 0 ? (
+          <PageSkeleton variant="list" rows={4} />
+        ) : activities.length === 0 ? (
+          <SmartEmptyState
             icon={<Wallet className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />}
             title="No wallet activity yet"
-            description="Verified deposits and VTU purchases will appear in this ledger."
+            subtitle="Verified deposits and VTU purchases will appear in this ledger."
           />
         ) : (
           <div className="divide-y divide-[#E5E7EB]">
@@ -1505,101 +1509,126 @@ export function TransactionsPage({ scope = 'user' }: { scope?: 'user' | 'reselle
       )}
 
       {/* Filters + In/Out Strip */}
-      <Card className="p-3 space-y-2.5">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="relative">
-            <Search className="h-4 w-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <Input
-              value={search}
+      <Card className="p-4 space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
+          <ListSearchInput
+            value={search}
+            onChange={(next) => {
+              setSearch(next);
+              setPage(1);
+            }}
+            placeholder="Search reference, phone, network"
+            ariaLabel="Search transactions"
+          />
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 lg:w-auto shrink-0">
+            <Select
+              value={serviceFilter}
               onChange={(e) => {
-                setSearch(e.target.value);
+                setServiceFilter(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search ref, phone, plan..."
-              className="pl-10"
-            />
+              className="h-10 rounded-[12px]"
+            >
+              <option value="ALL">All Services</option>
+              <option value="Data">Data</option>
+              <option value="Airtime">Airtime</option>
+              <option value="Electricity">Electricity</option>
+              <option value="Cable TV">Cable TV</option>
+              <option value="Education PIN">Education PIN</option>
+              <option value="Wallet Funding">Wallet Funding</option>
+            </Select>
+
+            <Select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className="h-10 rounded-[12px]"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="Successful">Successful</option>
+              <option value="Pending">Pending</option>
+              <option value="Failed">Failed</option>
+              <option value="Reversed">Reversed</option>
+            </Select>
+
+            <Select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              className="h-10 rounded-[12px] col-span-2 sm:col-span-1"
+            >
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="amount_desc">Highest Amount</option>
+              <option value="amount_asc">Lowest Amount</option>
+            </Select>
           </div>
-
-          <Select
-            value={serviceFilter}
-            onChange={(e) => {
-              setServiceFilter(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="ALL">All Services</option>
-            <option value="Data">Data</option>
-            <option value="Airtime">Airtime</option>
-            <option value="Electricity">Electricity</option>
-            <option value="Cable TV">Cable TV</option>
-            <option value="Education PIN">Education PIN</option>
-            <option value="Wallet Funding">Wallet Funding</option>
-          </Select>
-
-          <Select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="Successful">Successful</option>
-            <option value="Pending">Pending</option>
-            <option value="Failed">Failed</option>
-            <option value="Reversed">Reversed</option>
-          </Select>
-
-          <Select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-          >
-            <option value="newest">Newest First</option>
-            <option value="oldest">Oldest First</option>
-            <option value="amount_desc">Highest Amount</option>
-            <option value="amount_asc">Lowest Amount</option>
-          </Select>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E5E7EB] text-xs text-[#6B7280]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] text-[13px] text-[#64748B]">
           <div className="flex items-center gap-4">
             <span>
               In: <strong className="tabular-nums text-[#16A34A]">+{formatNaira(inOutSummary.moneyIn)}</strong>
             </span>
             <span>
-              Out: <strong className="tabular-nums text-[#111827]">-{formatNaira(inOutSummary.moneyOut)}</strong>
+              Out: <strong className="tabular-nums text-[#0A1633]">-{formatNaira(inOutSummary.moneyOut)}</strong>
             </span>
           </div>
-          <span>{filtered.length} {filtered.length === 1 ? 'record' : 'records'}</span>
+          <div className="flex items-center gap-3">
+            {(search || serviceFilter !== 'ALL' || statusFilter !== 'ALL') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setServiceFilter('ALL');
+                  setStatusFilter('ALL');
+                  setPage(1);
+                }}
+                className="font-semibold text-[#0B3CFF] hover:underline cursor-pointer"
+              >
+                Clear all
+              </button>
+            )}
+            <span className="tabular-nums">
+              {filtered.length} {isLiveSession ? 'loaded ' : ''}
+              {filtered.length === 1 ? 'transaction' : 'transactions'}
+            </span>
+          </div>
         </div>
       </Card>
 
       <Card className="p-0 overflow-hidden">
         {isLiveSession && liveLoading && paginated.length === 0 ? (
-          <div className="py-12 flex justify-center">
-            <InlineLoading size="page" label="Loading transactions..." />
-          </div>
-        ) : paginated.length === 0 ? (
-          <EmptyState
-            title="No matching transactions"
-            description={
-              isLiveSession
-                ? 'No transactions match your current filters.'
-                : 'Try clearing your search or status filter to view all demo records.'
-            }
-            action={
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setSearch('');
-                  setServiceFilter('ALL');
-                  setStatusFilter('ALL');
-                }}
-              >
-                Reset Filters
-              </Button>
-            }
+          <PageSkeleton variant="list" rows={6} />
+        ) : isLiveSession && liveError && paginated.length === 0 ? (
+          <ErrorState
+            message={liveError}
+            retrying={liveLoading}
+            onRetry={() => void loadLiveTransactions()}
           />
+        ) : paginated.length === 0 ? (
+          search || serviceFilter !== 'ALL' || statusFilter !== 'ALL' ? (
+            <SmartEmptyState
+              title="No matching transactions"
+              subtitle="Try clearing your search or status filter to view your history."
+              actionLabel="Clear filter"
+              variant="secondary"
+              onAction={() => {
+                setSearch('');
+                setServiceFilter('ALL');
+                setStatusFilter('ALL');
+              }}
+            />
+          ) : (
+            <SmartEmptyState
+              title="No transactions yet"
+              subtitle="Your data, airtime, bill payments, and wallet funding will appear here."
+              actionLabel="Buy Data"
+              actionTo={scope === 'reseller' ? '/reseller/buy-data' : '/dashboard/buy-data'}
+            />
+          )
         ) : (
           <>
             <div>
@@ -1679,35 +1708,12 @@ export function TransactionsPage({ scope = 'user' }: { scope?: 'user' | 'reselle
               ))}
             </div>
 
-            <div className="px-4 py-3 border-t border-[#E5EAF2] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748B]">
-              <span>
-                Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, filtered.length)} of{' '}
-                {filtered.length} records
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  Previous
-                </Button>
-                <span className="tabular-nums">
-                  {page} / {totalPages}
-                </span>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
+            <PaginationBar
+              page={page}
+              totalPages={totalPages}
+              totalLabel={`Showing ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, filtered.length)} of ${filtered.length} ${isLiveSession ? 'loaded ' : ''}transactions`}
+              onPageChange={(next) => setPage(next)}
+            />
           </>
         )}
       </Card>

@@ -39,6 +39,7 @@ export function PinAuthorizeModal({
   return (
     <Modal
       open={open}
+      locked={loading}
       onClose={() => {
         if (!loading) onClose();
       }}
@@ -59,7 +60,7 @@ export function PinAuthorizeModal({
           <p className="font-sans tabular-nums text-[22px] font-bold text-[#101D35]">
             {amountLabel}
           </p>
-          <p className="inline-block max-w-full truncate rounded-full bg-[#EAF2FF] px-3 py-1 text-[11px] font-semibold text-[#2474E8]">
+          <p className="inline-block max-w-full truncate rounded-full bg-[#EAF0FF] px-3 py-1 text-[11px] font-semibold text-[#0B3CFF]">
             {summaryText}
           </p>
         </div>
@@ -67,7 +68,7 @@ export function PinAuthorizeModal({
         {/* 4 separate PIN digit boxes backed by one numeric input */}
         <div className="space-y-2">
           <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#64748B]">
-            <Lock className="h-3 w-3 text-[#2474E8]" />
+            <Lock className="h-3 w-3 text-[#0B3CFF]" />
             <span>Enter 4-Digit Payment PIN</span>
           </div>
 
@@ -100,9 +101,9 @@ export function PinAuthorizeModal({
                   className={cn(
                     'h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-all',
                     filled
-                      ? 'border-[#101D35] bg-[#F6F8FF]'
+                      ? 'border-[#071633] bg-[#F6F8FF]'
                       : active
-                      ? 'border-[#2474E8] bg-[#EAF2FF]/45 ring-2 ring-[#2474E8]/15'
+                      ? 'border-[#0B3CFF] bg-[#EAF0FF]/60 ring-2 ring-[#0B3CFF]/15'
                       : 'border-[#E5EAF2] bg-white'
                   )}
                 >
@@ -134,10 +135,10 @@ export function PinAuthorizeModal({
           type="submit"
           variant="primary"
           size="lg"
-          className="w-full"
+          className="w-full h-12 rounded-[14px]"
           isLoading={loading}
-          loadingText="Paying..."
-          disabled={!/^\d{4}$/.test(digits)}
+          loadingText="Processing..."
+          disabled={loading || !/^\d{4}$/.test(digits)}
         >
           Pay {amountLabel}
         </Button>

@@ -30,6 +30,7 @@ import { RevenueVolumeChart } from '../../components/charts/AnalyticsCharts';
 import { NetworkMark } from '../../components/common/BrandAndNetwork';
 import {
   Button,
+  ConfirmDialog,
   EmptyState,
   FieldLabel,
   InlineLoading,
@@ -190,6 +191,12 @@ export function AdminDataPlansPricingPage({ title }: { title: string }) {
   const [togglingRowId, setTogglingRowId] = useState<string | null>(null);
   const [bulkSaving, setBulkSaving] = useState(false);
   const [syncingDataSnap, setSyncingDataSnap] = useState(false);
+  const [negativeMarginConfirm, setNegativeMarginConfirm] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onProceed: () => Promise<void>;
+  } | null>(null);
 
   const syncDraftsFromRows = useCallback((rows: PricingRowView[]) => {
     const nextDrafts: Record<string, PricingDraft> = {};
@@ -384,10 +391,21 @@ export function AdminDataPlansPricingPage({ title }: { title: string }) {
 
     const margin = row.providerCostNgn !== null ? customerVal - row.providerCostNgn : null;
     if (margin !== null && margin < 0 && !skipConfirm) {
-      const ok = window.confirm(
-        `Warning: ${row.name} has a negative margin (${formatNaira(margin)}). ${publishNow ? 'Publish' : 'Save'} anyway?`
-      );
-      if (!ok) return false;
+      setNegativeMarginConfirm({
+        title: 'Negative margin warning',
+        description: `${row.name} has a negative margin (${formatNaira(margin)}). ${publishNow ? 'Publish' : 'Save'} anyway?`,
+        confirmLabel: publishNow ? 'Publish anyway' : 'Save anyway',
+        onProceed: async () => {
+          const ok = await saveSingleRow(row, true, publishNow);
+          if (ok) {
+            toast.success(
+              publishNow ? `${row.name} saved and published to customers.` : `Saved ${row.name} pricing.`
+            );
+            if (isLiveAdmin) void fetchLivePlans();
+          }
+        },
+      });
+      return false;
     }
 
     if (isLiveAdmin) {
@@ -470,33 +488,40 @@ export function AdminDataPlansPricingPage({ title }: { title: string }) {
       return;
     }
 
+    const executeBulkSave = async () => {
+      setBulkSaving(true);
+      let saved = 0;
+      for (const row of targetRows) {
+        const ok = await saveSingleRow(row, true, publishAll);
+        if (ok) saved++;
+      }
+      setBulkSaving(false);
+
+      if (saved > 0) {
+        toast.success(
+          publishAll
+            ? `Published ${saved} plan(s) to customers and resellers.`
+            : `Saved pricing for ${saved} product(s).`
+        );
+        if (isLiveAdmin) void fetchLivePlans();
+      }
+    };
+
     const negativeRows = targetRows.filter((r) => {
       const val = Number(drafts[r.id]?.customerPrice ?? r.customerPriceNgn);
       return r.providerCostNgn !== null && Number.isFinite(val) && val < r.providerCostNgn;
     });
     if (negativeRows.length > 0) {
-      const ok = window.confirm(
-        `Warning: ${negativeRows.length} product(s) have a negative margin below provider cost. Continue ${publishAll ? 'publishing' : 'saving'} all?`
-      );
-      if (!ok) return;
+      setNegativeMarginConfirm({
+        title: 'Negative margin warning',
+        description: `${negativeRows.length} product(s) have a negative margin below provider cost. Continue ${publishAll ? 'publishing' : 'saving'} all?`,
+        confirmLabel: publishAll ? 'Publish all' : 'Save all',
+        onProceed: executeBulkSave,
+      });
+      return;
     }
 
-    setBulkSaving(true);
-    let saved = 0;
-    for (const row of targetRows) {
-      const ok = await saveSingleRow(row, true, publishAll);
-      if (ok) saved++;
-    }
-    setBulkSaving(false);
-
-    if (saved > 0) {
-      toast.success(
-        publishAll
-          ? `Published ${saved} plan(s) to customers and resellers.`
-          : `Saved pricing for ${saved} product(s).`
-      );
-      if (isLiveAdmin) void fetchLivePlans();
-    }
+    await executeBulkSave();
   };
 
   const handleToggleStatus = async (row: PricingRowView) => {
@@ -998,6 +1023,20 @@ export function AdminDataPlansPricingPage({ title }: { title: string }) {
           </>
         )}
       </Card>
+
+      <ConfirmDialog
+        open={Boolean(negativeMarginConfirm)}
+        onClose={() => setNegativeMarginConfirm(null)}
+        onConfirm={() => {
+          const fn = negativeMarginConfirm?.onProceed;
+          setNegativeMarginConfirm(null);
+          if (fn) void fn();
+        }}
+        title={negativeMarginConfirm?.title || 'Confirm pricing update'}
+        description={negativeMarginConfirm?.description || ''}
+        confirmLabel={negativeMarginConfirm?.confirmLabel || 'Confirm'}
+        variant="danger"
+      />
     </div>
   );
 }

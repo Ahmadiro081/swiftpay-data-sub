@@ -43,6 +43,7 @@ import { DemoNotice, NETWORK_META, NetworkMark, ReceiptModal } from '../../compo
 import { PinAuthorizeModal } from '../../components/common/PinAuthorizeModal';
 import { SavedBeneficiariesBar } from '../../components/common/SavedBeneficiariesBar';
 import { FavoritePlansStrip, PlanFinderCard } from '../../components/common/SmartBuyWidgets';
+import { EmptyState, ErrorState, PageSkeleton } from '../../components/common/StateFeedback';
 import {
   consumeOneTimePhonePrefill,
   readFavoritePlans,
@@ -648,10 +649,12 @@ export function BuyDataPage() {
             />
           )}
 
-          {catalogError && (
-            <div className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs font-medium text-[#DC2626]">
-              {catalogError}
-            </div>
+          {catalogError && availablePlans.length === 0 && !catalogLoading && (
+            <ErrorState
+              message={catalogError}
+              retrying={catalogLoading}
+              onRetry={() => void loadLiveCatalog()}
+            />
           )}
 
           {/* STEP 1. SELECT NETWORK */}
@@ -855,16 +858,19 @@ export function BuyDataPage() {
             </div>
 
             {catalogLoading && availablePlans.length === 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="h-24 rounded-[12px] bg-[#E5E7EB] animate-pulse" />
-                ))}
-              </div>
-            ) : availablePlans.length === 0 ? (
-              <div className="rounded-[12px] border border-dashed border-[#D1D5DB] bg-[#F6F8FF] p-5 text-center text-xs text-[#6B7280]">
-                No active plans available for {selectedNetwork}.
-              </div>
-            ) : (
+              <PageSkeleton variant="plan-grid" />
+            ) : availablePlans.length === 0 && !catalogError ? (
+              <EmptyState
+                title={`No ${selectedNetwork} plans found`}
+                subtitle="Try clearing your search or choosing another network."
+                actionLabel={categoryFilter !== 'All' || planSearch ? 'Clear filter' : undefined}
+                variant="secondary"
+                onAction={() => {
+                  setCategoryFilter('All');
+                  setPlanSearch('');
+                }}
+              />
+            ) : availablePlans.length === 0 ? null : (
               <>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {visibleTilePlans.map((plan) => {

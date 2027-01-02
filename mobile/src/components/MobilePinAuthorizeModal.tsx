@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../theme/tokens';
 
@@ -58,14 +58,17 @@ export function MobilePinAuthorizeModal({
         <View style={styles.pinModalSheet}>
           <View style={styles.pinModalTopRow}>
             <Text style={styles.modalTitle}>{title}</Text>
-            <Pressable
-              onPress={() => {
-                if (!submitting) onClose();
-              }}
-              hitSlop={8}
-            >
-              <Ionicons name="close" size={22} color={THEME.colors.deepNavy} />
-            </Pressable>
+            {!submitting ? (
+              <Pressable
+                onPress={() => {
+                  if (!submitting) onClose();
+                }}
+                hitSlop={8}
+                accessibilityLabel="Close PIN modal"
+              >
+                <Ionicons name="close" size={22} color={THEME.colors.deepNavy} />
+              </Pressable>
+            ) : null}
           </View>
 
           <View style={styles.pinAmountBlock}>
@@ -125,11 +128,20 @@ export function MobilePinAuthorizeModal({
               styles.primaryBtn,
               (submitting || !/^\d{4}$/.test(digits)) && styles.disabledControl,
             ]}
-            onPress={onConfirm}
+            onPress={() => {
+              if (!submitting && /^\d{4}$/.test(digits)) {
+                onConfirm();
+              }
+            }}
           >
-            <Text style={styles.primaryBtnText}>
-              {submitting ? 'Paying...' : `Pay ${amountLabel}`}
-            </Text>
+            {submitting ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <ActivityIndicator size="small" color="#FFFFFF" />
+                <Text style={styles.primaryBtnText}>Processing...</Text>
+              </View>
+            ) : (
+              <Text style={styles.primaryBtnText}>{`Pay ${amountLabel}`}</Text>
+            )}
           </Pressable>
         </View>
       </View>
@@ -171,9 +183,10 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   pinAmountText: {
-    fontFamily: THEME.fonts.mono,
+    fontFamily: THEME.fonts.bold,
     fontSize: 26,
-    fontWeight: '800',
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
     color: THEME.colors.deepNavy,
   },
   pinSummaryPill: {

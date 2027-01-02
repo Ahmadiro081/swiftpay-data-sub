@@ -25,6 +25,11 @@ import { useGlobalLoading } from '../contexts/LoadingContext';
 import { useAppTheme } from '../contexts/ThemeContext';
 import type { MainStackParamList } from '../navigation/AppNavigator';
 import { ButtonLoadingContent, FintechInput, LoadingSpinner, StatusBadge } from '../components/FintechUI';
+import {
+  MobileEmptyState,
+  MobileErrorState,
+  MobileListSkeleton,
+} from '../components/StateFeedback';
 import { mobileApiRequest } from '../services/mobileApiClient';
 import { getCachedDepositAccount, setCachedDepositAccount } from '../services/depositAccountCache';
 import { mobileNotify } from '../services/notify';
@@ -890,26 +895,18 @@ function LiveCustomerWalletView() {
         </Pressable>
       </View>
       {refreshing && transactions.length === 0 ? (
-        <View style={styles.feedbackBox}>
-          <LoadingSpinner size="inline" color={THEME.colors.electricBlue} label="Loading..." />
-          <Text style={styles.feedbackText}>Loading...</Text>
-        </View>
+        <MobileListSkeleton rows={4} />
       ) : error && transactions.length === 0 ? (
-        <View style={[styles.feedbackBox, styles.feedbackError]}>
-          <Text style={[styles.feedbackText, styles.feedbackErrorText]}>
-            Wallet data could not be fully confirmed. Pull down or tap Retry to reload balance and activity.
-          </Text>
-          <Pressable style={styles.secondaryBtn} onPress={() => void handleRefresh()}>
-            <Text style={styles.secondaryBtnText}>Retry</Text>
-          </Pressable>
-        </View>
+        <MobileErrorState
+          message={error}
+          onRetry={() => void handleRefresh()}
+        />
       ) : transactions.length === 0 ? (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>No wallet activity yet</Text>
-          <Text style={styles.cardNotice}>
-            No transactions recorded yet.
-          </Text>
-        </View>
+        <MobileEmptyState
+          icon="wallet-outline"
+          title="No wallet activity yet"
+          subtitle="Verified deposits and VTU purchases will appear here."
+        />
       ) : (
         <View style={[styles.compactListCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {transactions.slice(0, 5).map((transaction, idx, arr) => {

@@ -11,9 +11,12 @@ import {
   Button,
   Card,
   DS_ICON_STROKE,
-  EmptyState,
 } from '../../design-system';
-import { InlineLoading } from '../../components/ui/primitives';
+import {
+  EmptyState,
+  ErrorState,
+  PageSkeleton,
+} from '../../components/common/StateFeedback';
 
 export interface LiveUserNotificationItem {
   id: string;
@@ -150,29 +153,20 @@ export function NotificationsPage() {
         )}
       </div>
 
-      {error && (
-        <div className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#DC2626] flex items-center justify-between gap-3">
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={() => void loadNotifications()}
-            className="font-semibold underline cursor-pointer shrink-0"
-          >
-            Retry
-          </button>
-        </div>
-      )}
-
       <Card className="p-0 divide-y divide-[#E5E7EB] overflow-hidden">
         {loading && items.length === 0 ? (
-          <div className="py-10 flex justify-center">
-            <InlineLoading size="page" label="Loading notifications..." />
-          </div>
+          <PageSkeleton variant="list" rows={5} />
+        ) : error && items.length === 0 ? (
+          <ErrorState
+            message={error}
+            retrying={loading}
+            onRetry={() => void loadNotifications()}
+          />
         ) : items.length === 0 ? (
           <EmptyState
             icon={<Bell className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />}
             title="No notifications yet"
-            description="Platform updates, security notices, and announcements will appear here."
+            subtitle="Platform updates, security notices, and announcements will appear here."
           />
         ) : (
           items.map((item) => (

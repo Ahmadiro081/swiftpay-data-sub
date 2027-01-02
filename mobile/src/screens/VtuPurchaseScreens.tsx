@@ -41,6 +41,11 @@ import { airtimeSchema, dataPurchaseSchema } from '../../../shared/validation';
 import { useMobileAuth } from '../contexts/AuthContext';
 import { useGlobalLoading } from '../contexts/LoadingContext';
 import { ButtonLoadingContent, FintechInput, LoadingSpinner, StatusBadge } from '../components/FintechUI';
+import {
+  MobileEmptyState,
+  MobileErrorState,
+  MobilePlanGridSkeleton,
+} from '../components/StateFeedback';
 import { SavedBeneficiariesBar } from '../components/SavedBeneficiariesBar';
 import { mobileApiRequest } from '../services/mobileApiClient';
 import {
@@ -873,19 +878,14 @@ function LaravelBuyDataScreen() {
         </View>
 
         {catalogLoading ? (
-          <View style={styles.loadingBox}>
-            <LoadingSpinner size="inline" color={THEME.colors.electricBlue} label="Loading..." />
-            <Text style={styles.emptyPlanText}>Loading...</Text>
-          </View>
+          <MobilePlanGridSkeleton />
         ) : null}
 
-        {catalogError ? (
-          <View style={[styles.feedbackBox, styles.feedbackError]}>
-            <Text style={[styles.feedbackText, styles.feedbackErrorText]}>{catalogError}</Text>
-            <Pressable onPress={() => void loadCatalog()} style={styles.inlineRetryButton}>
-              <Text style={styles.refreshButtonText}>Try again</Text>
-            </Pressable>
-          </View>
+        {!catalogLoading && catalogError ? (
+          <MobileErrorState
+            message={catalogError}
+            onRetry={() => void loadCatalog()}
+          />
         ) : null}
 
         {catalogNotice ? (
@@ -1075,11 +1075,15 @@ function LaravelBuyDataScreen() {
             </View>
 
             {filteredPlans.length === 0 ? (
-              <View style={styles.emptyPlanBox}>
-                <Text style={styles.emptyPlanText}>
-                  No active plans available for {network}.
-                </Text>
-              </View>
+              <MobileEmptyState
+                icon="wifi-outline"
+                title={`No ${network} plans found`}
+                subtitle="Try clearing your category filter or switching networks."
+                actionLabel={selectedCategory !== 'All' ? 'Clear filter' : undefined}
+                onAction={
+                  selectedCategory !== 'All' ? () => setSelectedCategory('All') : undefined
+                }
+              />
             ) : (
               <>
                 <View style={styles.planTileGrid}>
@@ -2069,19 +2073,14 @@ function LaravelBuyAirtimeScreen() {
         </View>
 
         {catalogLoading ? (
-          <View style={styles.loadingBox}>
-            <LoadingSpinner size="inline" color={THEME.colors.electricBlue} label="Loading..." />
-            <Text style={styles.emptyPlanText}>Loading...</Text>
-          </View>
+          <MobilePlanGridSkeleton />
         ) : null}
 
-        {catalogError ? (
-          <View style={[styles.feedbackBox, styles.feedbackError]}>
-            <Text style={[styles.feedbackText, styles.feedbackErrorText]}>{catalogError}</Text>
-            <Pressable onPress={() => void loadCatalog()} style={styles.inlineRetryButton}>
-              <Text style={styles.refreshButtonText}>Try again</Text>
-            </Pressable>
-          </View>
+        {!catalogLoading && catalogError ? (
+          <MobileErrorState
+            message={catalogError}
+            onRetry={() => void loadCatalog()}
+          />
         ) : null}
 
         {catalogNotice ? (

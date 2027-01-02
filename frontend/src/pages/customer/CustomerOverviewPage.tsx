@@ -37,6 +37,11 @@ import {
   RepeatLastPurchaseCard,
 } from '../../components/common/SmartBuyWidgets';
 import {
+  EmptyState as SmartEmptyState,
+  ErrorState,
+  PageSkeleton,
+} from '../../components/common/StateFeedback';
+import {
   Card,
   DS_ICON_STROKE,
   EmptyState,
@@ -148,6 +153,7 @@ export function CustomerOverviewPage() {
   const [liveTxError, setLiveTxError] = useState<string | null>(null);
   const [liveDataPlans, setLiveDataPlans] = useState<DataPlan[]>([]);
   const [favoritePlans, setFavoritePlans] = useState<FavoritePlanRef[]>(() => readFavoritePlans());
+  const [reloadTick, setReloadTick] = useState(0);
 
   const hasLiveToken = Boolean(isLiveSession && getStoredWebAuthToken());
 
@@ -283,7 +289,7 @@ export function CustomerOverviewPage() {
     return () => {
       active = false;
     };
-  }, [hasLiveToken]);
+  }, [hasLiveToken, reloadTick]);
 
   const copyText = (value: string, label: string) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -701,33 +707,21 @@ export function CustomerOverviewPage() {
               </Link>
             </div>
 
-            {isLiveSession && liveTxError ? (
-              <div className="p-4 text-[13px] text-[#DC2626] font-medium" role="alert">
-                {liveTxError}
-              </div>
-            ) : isLiveSession && liveTxLoading && recentTransactions.length === 0 ? (
-              <div className="p-4 text-[13px] text-[#6B7280]">Loading recent transactions...</div>
+            {isLiveSession && liveTxLoading && recentTransactions.length === 0 ? (
+              <PageSkeleton variant="list" rows={4} />
+            ) : isLiveSession && liveTxError ? (
+              <ErrorState
+                message={liveTxError}
+                retrying={liveTxLoading}
+                onRetry={() => setReloadTick((t) => t + 1)}
+              />
             ) : recentTransactions.length === 0 ? (
-              <EmptyState
+              <SmartEmptyState
                 icon={<Receipt className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />}
                 title="No transactions yet"
-                description="Your wallet deposits and VTU purchases will appear here."
-                action={
-                  <div className="flex items-center justify-center gap-2">
-                    <Link
-                      to="/dashboard/wallet"
-                      className="inline-flex items-center justify-center rounded-[14px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white text-[13px] font-semibold px-4 py-2"
-                    >
-                      Fund Wallet
-                    </Link>
-                    <Link
-                      to="/dashboard/buy-data"
-                      className="inline-flex items-center justify-center rounded-[14px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white text-[13px] font-semibold px-4 py-2"
-                    >
-                      Buy Data
-                    </Link>
-                  </div>
-                }
+                subtitle="Your wallet deposits and VTU purchases will appear here."
+                actionLabel="Buy Data"
+                actionTo="/dashboard/buy-data"
               />
             ) : (
               <div className="divide-y divide-[#E5E7EB]">

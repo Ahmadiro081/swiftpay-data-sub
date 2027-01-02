@@ -12,10 +12,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '../utils/cn';
-import { toast as notifyToast } from '../services/notify';
+import { toast as Toast } from '../services/notify';
 import { DS_ICON_STROKE, formatKobo, formatNaira } from './tokens';
 
-export const Toast = notifyToast;
+export { Toast };
 
 export function AppHeader({
   title,

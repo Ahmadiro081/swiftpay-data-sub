@@ -112,7 +112,8 @@
   background-color: #071633 !important;
 }
 
-.portal-dark .bg-\[\#EAF0FF\] {
+.portal-dark .bg-\[\#EAF0FF\],
+.portal-dark .bg-\[\#E8EDF7\] {
   background-color: #12295E !important;
 }
 

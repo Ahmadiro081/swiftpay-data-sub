@@ -1050,6 +1050,7 @@ export function SupportPage() {
 
 export function ProfilePage() {
   const { currentUser, logout } = useAppState();
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   if (!currentUser) return null;
 
   const isReseller = currentUser.role === 'reseller';
@@ -1193,11 +1194,21 @@ export function ProfilePage() {
           variant="danger"
           size="lg"
           className="w-full h-12 rounded-[14px]"
-          onClick={() => void logout()}
+          onClick={() => setLogoutConfirmOpen(true)}
         >
           Sign Out
         </Button>
       </div>
+
+      <ConfirmDialog
+        open={logoutConfirmOpen}
+        onClose={() => setLogoutConfirmOpen(false)}
+        onConfirm={() => void logout()}
+        title="Log out?"
+        description="You will be signed out of your SWIFTPAY DATA SUB session on this browser."
+        confirmLabel="Log out"
+        variant="danger"
+      />
     </div>
   );
 }

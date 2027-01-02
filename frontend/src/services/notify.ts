@@ -3,6 +3,7 @@ import {
   type NotificationType,
   type ResolvedNotification,
 } from '../../../shared/constants/notifications';
+import { sanitizeUserError } from '../components/common/StateFeedback';
 
 export interface NotificationItem extends ResolvedNotification {
   id: string;
@@ -26,11 +27,16 @@ function emit() {
 }
 
 function enqueue(type: NotificationType, message: string, options?: NotifyOptions): string {
+  const rawMessage = options?.description ? `${message} ${options.description}`.trim() : message;
+  const safeMessage =
+    type === 'error'
+      ? sanitizeUserError(rawMessage, 'Action could not be completed. Please try again.')
+      : rawMessage;
   const resolved = resolveNotificationPayload(
     type,
-    options?.description ? `${message} ${options.description}`.trim() : message,
+    safeMessage,
     options?.title,
-    options?.duration
+    options?.duration ?? 4000
   );
 
   const id = `dds-notif-${Date.now()}-${++seq}`;

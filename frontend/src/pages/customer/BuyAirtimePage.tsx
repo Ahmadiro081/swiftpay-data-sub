@@ -36,6 +36,7 @@ import { cn } from '../../utils/cn';
 import { detectNigerianNetwork, downloadDemoReceipt, formatNaira, normalizeNigerianPhone, pickPhoneFromDeviceContacts } from '../../utils/formatters';
 import { airtimeSchema, type AirtimeFormValues } from '../../utils/validation';
 import { consumeOneTimePhonePrefill } from '../../utils/smartBuy';
+import { ErrorState, PageSkeleton } from '../../components/common/StateFeedback';
 import { DemoNotice, NetworkMark, ReceiptModal } from '../../components/common/BrandAndNetwork';
 import { PinAuthorizeModal } from '../../components/common/PinAuthorizeModal';
 import { SavedBeneficiariesBar } from '../../components/common/SavedBeneficiariesBar';
@@ -477,16 +478,14 @@ export function BuyAirtimePage() {
         />
       ) : null}
 
-      {isLiveSession && catalogError && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center justify-between gap-3">
-          <div className="flex items-start gap-2.5">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>{catalogError}</span>
-          </div>
-          <Button type="button" variant="secondary" size="sm" onClick={() => void loadLiveCatalog()}>
-            Retry
-          </Button>
-        </div>
+      {isLiveSession && catalogError && liveNetworks.length === 0 && !catalogLoading && (
+        <Card className="p-0">
+          <ErrorState
+            message={catalogError}
+            retrying={catalogLoading}
+            onRetry={() => void loadLiveCatalog()}
+          />
+        </Card>
       )}
 
       {completedTx ? (
@@ -589,9 +588,7 @@ export function BuyAirtimePage() {
         <form onSubmit={handleSubmit(onReview)} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <Card className="lg:col-span-8">
           {isLiveSession && catalogLoading && liveNetworks.length === 0 ? (
-            <div className="py-10 flex justify-center">
-              <InlineLoading size="page" label="Loading airtime networks..." />
-            </div>
+            <PageSkeleton variant="form" />
           ) : (
             <div className="space-y-4">
               <div className="space-y-3">

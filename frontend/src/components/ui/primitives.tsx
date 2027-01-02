@@ -413,6 +413,7 @@ export function Modal({
   subtitle,
   children,
   maxWidth = 'max-w-lg',
+  locked = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -420,17 +421,18 @@ export function Modal({
   subtitle?: string;
   children: React.ReactNode;
   maxWidth?: string;
+  locked?: boolean;
 }) {
   const titleId = React.useId();
 
   React.useEffect(() => {
-    if (!open) return;
+    if (!open || locked) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
+  }, [open, locked, onClose]);
 
   if (!open) return null;
   return (
@@ -442,23 +444,25 @@ export function Modal({
     >
       <div
         className={cn(
-          'w-full bg-white rounded-[24px] border border-[#E5EAF2] shadow-[0_24px_64px_rgba(16,29,53,0.24)] my-auto overflow-hidden',
+          'w-full bg-white rounded-[20px] border border-[#E5EAF2] shadow-[0_24px_64px_rgba(16,29,53,0.24)] my-auto overflow-hidden',
           maxWidth
         )}
       >
         <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#E5EAF2] bg-[#F6F8FF]/60">
           <div>
-            <h2 id={titleId} className="text-lg font-bold text-[#101D35]">{title}</h2>
+            <h2 id={titleId} className="text-[17px] font-bold text-[#0A1633]">{title}</h2>
             {subtitle && <p className="text-xs text-[#64748B] mt-0.5">{subtitle}</p>}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-9 w-9 rounded-xl flex items-center justify-center text-[#64748B] hover:text-[#101D35] hover:bg-white transition-colors cursor-pointer"
-            aria-label="Close modal"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          {!locked && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-9 w-9 rounded-xl flex items-center justify-center text-[#64748B] hover:text-[#0A1633] hover:bg-white transition-colors cursor-pointer"
+              aria-label="Close modal"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
         <div className="p-6 max-h-[80vh] overflow-y-auto">{children}</div>
       </div>
@@ -494,27 +498,32 @@ export function ConfirmDialog({
   const [reason, setReason] = React.useState('');
   const [error, setError] = React.useState('');
 
+  const [confirmedOnce, setConfirmedOnce] = React.useState(false);
+
   React.useEffect(() => {
     if (!open) {
       setReason('');
       setError('');
+      setConfirmedOnce(false);
     }
   }, [open]);
 
   if (!open) return null;
 
   const handleConfirm = () => {
+    if (confirmedOnce) return;
     if (requireReason && reason.trim().length < 8) {
       setError('Please enter an audit reason (at least 8 characters).');
       return;
     }
+    setConfirmedOnce(true);
     onConfirm(reason.trim());
     onClose();
   };
 
   const isDanger = variant === 'danger';
-  const accent = isDanger ? '#DC2626' : '#2474E8';
-  const softBg = isDanger ? '#FEE2E2' : '#EAF2FF';
+  const accent = isDanger ? '#DC2626' : '#0B3CFF';
+  const softBg = isDanger ? '#FEE2E2' : '#EAF0FF';
   const borderColor = isDanger ? '#FECACA' : '#BFDBFE';
   const badgeText = isDanger ? '#B91C1C' : '#0930CC';
 
