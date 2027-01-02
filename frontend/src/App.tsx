@@ -75,6 +75,9 @@ const PricingPage = lazyWithRetry(() =>
 const PrivacyPolicyPage = lazyWithRetry(() =>
   import('./pages/public/PublicSubPages').then((m) => ({ default: m.PrivacyPolicyPage }))
 );
+const TermsOfServicePage = lazyWithRetry(() =>
+  import('./pages/public/PublicSubPages').then((m) => ({ default: m.TermsOfServicePage }))
+);
 const ServicesPage = lazyWithRetry(() =>
   import('./pages/public/PublicSubPages').then((m) => ({ default: m.ServicesPage }))
 );
@@ -301,6 +304,7 @@ function AppRoutes() {
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms" element={<TermsOfServicePage />} />
       </Route>
 
       {/* 2. Authentication Suite */}

@@ -208,7 +208,7 @@ return [
         'from_name' => env('TRANSACTIONAL_MAIL_FROM_NAME', env('MAIL_FROM_NAME', 'SWIFTPAY DATA SUB')),
         'logo_url' => env('EMAIL_BRAND_LOGO_URL', 'https://swiftpaydatasub.com.ng/images/swiftpay-email-logo.png'),
         'reply_to' => env('TRANSACTIONAL_MAIL_REPLY_TO'),
-        'support_whatsapp' => env('SUPPORT_WHATSAPP_NUMBER', '08111335568'),
+        'support_whatsapp' => env('SUPPORT_WHATSAPP_NUMBER', '08146557980'),
     ],
 
     // 8. Expo Push Notifications (Android device notifications)

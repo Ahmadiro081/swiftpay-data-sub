@@ -474,9 +474,9 @@ export function ContactPage() {
                 </div>
                 <div className="space-y-2">
                   <p className="font-semibold text-[#111827]">Official WhatsApp Support</p>
-                  <p className="text-[#6B7280]">08111335568</p>
+                  <p className="text-[#6B7280]">08146557980</p>
                   <a
-                    href="https://wa.me/2348111335568"
+                    href="https://wa.me/2348146557980"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold transition-colors"
@@ -682,10 +682,74 @@ export function PrivacyPolicyPage() {
               >
                 support@swiftpaydatasub.com.ng
               </a>{' '}
-              or contacting Support via WhatsApp on <strong>08111335568</strong> from your
+              or contacting Support via WhatsApp on <strong>08146557980</strong> from your
               registered email or phone number. Financial ledger records required by Nigerian
               regulatory and audit obligations are retained securely for the statutory period and
               anonymized where permitted.
+            </p>
+          </section>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export function TermsOfServicePage() {
+  return (
+    <div className="bg-[#F6F8FF] min-h-[calc(100vh-4rem)] font-sans">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+        <Card className="p-6 sm:p-8 space-y-2">
+          <h1 className="text-2xl sm:text-4xl font-bold text-[#071633] tracking-tight">
+            Terms of Service
+          </h1>
+          <p className="text-sm text-[#6B7280]">
+            Effective Date: 1 January 2027 · Applies to swiftpaydatasub.com.ng and the SwiftPay
+            DATA SUB mobile application.
+          </p>
+        </Card>
+
+        <Card className="p-6 sm:p-8 space-y-6 text-sm text-[#4B5563] leading-relaxed">
+          <section className="space-y-2">
+            <h2 className="text-lg font-semibold text-[#111827]">1. Account Eligibility &amp; Security</h2>
+            <p>
+              You are responsible for safeguarding your login password, transaction PIN, and any
+              linked devices. All orders authorized using your account credentials and transaction
+              PIN are treated as valid instructions from you.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-lg font-semibold text-[#111827]">2. Wallet Funding &amp; VTU Delivery</h2>
+            <p>
+              Wallet balances are denominated in Nigerian Naira (NGN) and credited upon verified
+              settlement from our payment partners. Mobile data, airtime, electricity, cable TV,
+              and exam PIN orders are fulfilled automatically through licensed telecom and utility
+              providers. Always verify recipient phone numbers, meter numbers, and smartcard IUC
+              numbers before confirming payment.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-lg font-semibold text-[#111827]">3. Refunds &amp; Failed Transactions</h2>
+            <p>
+              If an order fails at the upstream provider and is not delivered, the debited amount
+              is automatically reversed to your SwiftPay wallet or reconciled by our support team
+              upon verification of the transaction reference. Successfully delivered digital
+              top-ups to a valid recipient number cannot be reversed.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-lg font-semibold text-[#111827]">4. Contact &amp; Dispute Resolution</h2>
+            <p>
+              For transaction inquiries or account support, reach our support desk at{' '}
+              <a
+                href="mailto:support@swiftpaydatasub.com.ng"
+                className="font-semibold text-[#0B3CFF] hover:underline"
+              >
+                support@swiftpaydatasub.com.ng
+              </a>
+              .
             </p>
           </section>
         </Card>

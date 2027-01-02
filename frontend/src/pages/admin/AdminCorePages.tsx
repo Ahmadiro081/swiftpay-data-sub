@@ -96,6 +96,7 @@ export function AdminOverviewPage() {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const [primaryChartTab, setPrimaryChartTab] = useState<'volume' | 'growth'>('volume');
 
   const fetchOverview = useCallback(
     async (kind: 'initial' | 'refresh' = 'initial') => {
@@ -147,8 +148,12 @@ export function AdminOverviewPage() {
       }
 
       if (!res.ok || !res.data?.success || !res.data?.data) {
+        const rawErr = res.error || res.data?.message || '';
+        const isInternalError = /Target class|SQLSTATE|Exception|Stack trace|App\\|Illuminate\\/i.test(rawErr);
         setLoadError(
-          res.error || res.data?.message || 'Unable to load platform overview metrics.'
+          isInternalError || !rawErr
+            ? 'Unable to load platform overview metrics. Please try again.'
+            : rawErr
         );
         return;
       }
@@ -302,11 +307,108 @@ export function AdminOverviewPage() {
     return resolve(overview);
   };
 
-  const pendingQueueDisplay = isLiveAdmin
-    ? overview
-      ? overview.transactions.pending.toLocaleString()
-      : '—'
-    : pendingTx.length.toLocaleString();
+  const isSuperAdmin = currentUser?.role === 'super_admin';
+
+  const pendingDepositsCount = isLiveAdmin
+    ? (overview?.deposits.pending ?? 0)
+    : pendingDeposits.length;
+  const pendingWithdrawalsCount = isLiveAdmin
+    ? (overview?.withdrawals.pending ?? 0)
+    : pendingWithdrawals.length;
+  const activeTicketsCount = isLiveAdmin
+    ? ticketSummary
+      ? (ticketSummary.open ?? 0) + (ticketSummary.in_progress ?? 0)
+      : overview?.support_tickets
+        ? (overview.support_tickets.open ?? 0) + (overview.support_tickets.in_progress ?? 0)
+        : 0
+    : openTicketsCount;
+  const pendingTxCount = isLiveAdmin ? (overview?.transactions.pending ?? 0) : pendingTx.length;
+  const failedTxCount = isLiveAdmin ? (overview?.transactions.failed ?? 0) : failedTx.length;
+
+  const actionItems = [
+    pendingDepositsCount > 0
+      ? {
+          id: 'deposits',
+          label: 'Pending Deposits',
+          count: pendingDepositsCount,
+          meta: isLiveAdmin
+            ? overview
+              ? formatKobo(overview.deposits.pending_volume_kobo)
+              : 'Review queue'
+            : formatNaira(pendingDepositsAmt),
+          to: '/admin/deposits',
+          tone: 'amber' as const,
+          icon: CreditCard,
+        }
+      : null,
+    pendingWithdrawalsCount > 0
+      ? {
+          id: 'withdrawals',
+          label: 'Pending Withdrawals',
+          count: pendingWithdrawalsCount,
+          meta: isLiveAdmin
+            ? overview
+              ? formatKobo(overview.withdrawals.pending_volume_kobo)
+              : 'Review payouts'
+            : formatNaira(pendingWithdrawalsAmt),
+          to: '/admin/withdrawals',
+          tone: 'blue' as const,
+          icon: TrendingUp,
+        }
+      : null,
+    activeTicketsCount > 0
+      ? {
+          id: 'tickets',
+          label: 'Open Support Tickets',
+          count: activeTicketsCount,
+          meta: 'Active customer desk',
+          to: '/admin/support-tickets',
+          tone: 'amber' as const,
+          icon: HelpCircle,
+        }
+      : null,
+    pendingTxCount > 0
+      ? {
+          id: 'pending-tx',
+          label: 'Pending Transactions',
+          count: pendingTxCount,
+          meta: 'Operator review',
+          to: '/admin/transactions',
+          tone: 'amber' as const,
+          icon: Clock,
+        }
+      : null,
+    failedTxCount > 0
+      ? {
+          id: 'failed-tx',
+          label: 'Failed Orders',
+          count: failedTxCount,
+          meta: isLiveAdmin && overview
+            ? `${overview.transactions.reversed.toLocaleString()} reversed`
+            : 'Inspect ledger',
+          to: '/admin/transactions',
+          tone: 'red' as const,
+          icon: AlertCircle,
+        }
+      : null,
+  ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+  const pinnedShortcuts = [
+    { to: '/admin/customers', label: 'Customers', icon: Users },
+    { to: '/admin/resellers', label: 'Resellers', icon: Building2 },
+    { to: '/admin/transactions', label: 'Transactions', icon: Activity },
+    { to: '/admin/wallet-management', label: 'Wallets', icon: Wallet },
+    { to: '/admin/data-plans', label: 'Data Plans', icon: TrendingUp },
+    { to: '/admin/notifications', label: 'Send Notice', icon: HelpCircle },
+    { to: '/admin/reports', label: 'Reports', icon: CheckCircle2 },
+    ...(isSuperAdmin
+      ? [
+          { to: '/admin/staff', label: 'Staff', icon: UserCheck },
+          { to: '/admin/security-monitoring', label: 'Security', icon: ShieldCheck },
+        ]
+      : []),
+  ];
+
   const auditLogsCountDisplay = isLiveAdmin
     ? overview
       ? overview.audit_logs.total.toLocaleString()
@@ -314,514 +416,323 @@ export function AdminOverviewPage() {
     : state.auditLogs.length.toLocaleString();
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-[#6B7280]">
-          Sales overview, transactions, resellers, and pending requests.
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          {isLiveAdmin && (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => void fetchOverview('refresh')}
-              disabled={loading || refreshing}
-              isLoading={refreshing}
-              loadingText="Refreshing..."
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
-            </Button>
-          )}
-          <Link to="/admin/transactions">
-            <Button variant="secondary" size="sm">
-              Pending Queue ({pendingQueueDisplay})
-            </Button>
-          </Link>
-          <Link to="/admin/audit-logs">
-            <Button variant="primary" size="sm">
-              <ShieldCheck className="h-4 w-4" />
-              Audit Logs ({auditLogsCountDisplay})
-            </Button>
-          </Link>
+    <div className="space-y-5">
+      {isLiveAdmin && loadError ? (
+        <div
+          className="rounded-[20px] border border-red-200 bg-red-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm text-[#B91C1C]"
+          role="alert"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{loadError}</span>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void fetchOverview('refresh')}
+            disabled={loading || refreshing}
+          >
+            Retry
+          </Button>
         </div>
-      </div>
+      ) : null}
 
-      {isLiveAdmin ? (
-        <>
-          {loadError ? (
-            <div
-              className="rounded-[16px] border border-red-200 bg-red-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm text-[#B91C1C]"
-              role="alert"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>{loadError}</span>
-              </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => void fetchOverview('refresh')}
-                disabled={loading || refreshing}
-              >
-                Retry
-              </Button>
-            </div>
-          ) : loading && !overview ? (
-            <Card className="p-4 flex items-center justify-between gap-3">
-              <InlineLoading size="inline" label="Loading live platform metrics..." />
-            </Card>
-          ) : (
-            <Card className="p-4 border-[#BFDBFE] bg-[#F8FBFF]">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[#111827]">
-                  Live Platform Metrics Active
-                </span>
-                <span className="text-[#64748B]">
-                  Real-time figures synced from production ledger
-                </span>
-              </div>
-            </Card>
-          )}
-        </>
-      ) : (
+      {!isLiveAdmin ? (
         <DemoNotice
           compact
           title="Enterprise Demo Control Panel"
           message="Analytics charts combine illustrative historical series with your live browser session changes. Every administrative adjustment requires an explicit audit reason."
         />
+      ) : null}
+
+      {/* 1. Flagship Midnight Command Strip */}
+      <section className="rounded-[20px] bg-[#071633] text-white p-5 sm:p-6 border border-[#1E3A6E]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-white/10">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="h-2 w-2 rounded-full bg-[#00C2FF] shrink-0" />
+            <span className="text-xs font-semibold tracking-wide uppercase text-slate-300">
+              {isSuperAdmin ? 'Super Admin Command' : 'Operations Command'}
+            </span>
+            <span className="hidden sm:inline text-xs text-slate-400">
+              · {isLiveAdmin ? 'Live production ledger' : 'Demo control session'}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {isLiveAdmin ? (
+              <button
+                type="button"
+                onClick={() => void fetchOverview('refresh')}
+                disabled={loading || refreshing}
+                className="inline-flex items-center gap-1.5 rounded-[14px] border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                {refreshing ? 'Refreshing...' : 'Refresh'}
+              </button>
+            ) : null}
+            <Link
+              to="/admin/wallet-management"
+              className="inline-flex items-center gap-1.5 rounded-[14px] border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+            >
+              <Wallet className="h-3.5 w-3.5 text-[#00C2FF]" />
+              Wallets
+            </Link>
+            <Link
+              to="/admin/audit-logs"
+              className="inline-flex items-center gap-1.5 rounded-[14px] bg-[#0B3CFF] hover:bg-[#0930CC] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors tabular-nums"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Audit Logs ({auditLogsCountDisplay})
+            </Link>
+          </div>
+        </div>
+
+        {isLiveAdmin && loading && !overview ? (
+          <div className="pt-5">
+            <InlineLoading size="inline" label="Loading live platform metrics..." />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10 pt-5 gap-y-4 md:gap-y-0">
+            <div className="md:pr-6">
+              <p className="text-[12px] font-medium text-slate-300">Total Wallet Float</p>
+              <p className="mt-1 font-sans text-[28px] sm:text-[30px] leading-tight font-bold text-white tabular-nums">
+                {isLiveAdmin
+                  ? overview?.wallets?.total_float_kobo !== undefined
+                    ? formatKobo(overview.wallets.total_float_kobo)
+                    : 'Unavailable'
+                  : formatNaira(totalWalletFloat)}
+              </p>
+              <p className="mt-1 text-[12px] text-slate-300 tabular-nums">
+                {isLiveAdmin
+                  ? overview?.wallets?.total_wallets !== undefined
+                    ? `${overview.wallets.total_wallets.toLocaleString()} active wallets`
+                    : 'Platform-wide user float'
+                  : `${state.users.length} active demo wallets`}
+              </p>
+            </div>
+
+            <div className="pt-4 md:pt-0 md:px-6">
+              <p className="text-[12px] font-medium text-slate-300">Total Transaction Volume</p>
+              <p className="mt-1 font-sans text-[28px] sm:text-[30px] leading-tight font-bold text-white tabular-nums">
+                {isLiveAdmin
+                  ? liveMetricValue((d) => formatKobo(d.transactions.total_volume_kobo))
+                  : formatCompactNaira(totalVolume)}
+              </p>
+              <p className="mt-1 text-[12px] text-slate-300 tabular-nums">
+                {isLiveAdmin
+                  ? overview
+                    ? `${overview.transactions.successful.toLocaleString()} successful · ${formatKobo(overview.transactions.credit_volume_kobo)} credits`
+                    : 'Cumulative NGN throughput'
+                  : `${successfulTx.length.toLocaleString()} successful · ${formatCompactNaira(totalRevenue)} est. margin`}
+              </p>
+            </div>
+
+            <div className="pt-4 md:pt-0 md:pl-6">
+              <p className="text-[12px] font-medium text-slate-300">Total Platform Users</p>
+              <p className="mt-1 font-sans text-[28px] sm:text-[30px] leading-tight font-bold text-white tabular-nums">
+                {isLiveAdmin
+                  ? liveMetricValue((d) => d.users.total.toLocaleString())
+                  : state.users.length.toLocaleString()}
+              </p>
+              <p className="mt-1 text-[12px] text-slate-300 tabular-nums">
+                {isLiveAdmin
+                  ? overview
+                    ? `${overview.users.customers.toLocaleString()} customers · ${overview.users.resellers.toLocaleString()} resellers · ${overview.users.active.toLocaleString()} active`
+                    : 'Registered platform accounts'
+                  : `${customers.length.toLocaleString()} customers · ${resellers.length.toLocaleString()} resellers`}
+              </p>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 2. Conditional Action Required Strip (hides zero queues; calm clear pill when all 0) */}
+      {actionItems.length > 0 ? (
+        <section aria-label="Operational queues requiring attention" className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-sans text-[15px] font-semibold text-[#0A1633]">
+              Action Required
+            </h2>
+            <span className="text-xs font-medium text-[#64748B] tabular-nums">
+              {actionItems.length} {actionItems.length === 1 ? 'queue' : 'queues'} active
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {actionItems.map((item) => {
+              const Icon = item.icon;
+              const toneClasses =
+                item.tone === 'red'
+                  ? {
+                      icon: 'bg-[#FEE2E2] text-[#DC2626]',
+                      count: 'text-[#DC2626]',
+                      hover: 'hover:border-[#DC2626]/40',
+                    }
+                  : item.tone === 'blue'
+                    ? {
+                        icon: 'bg-[#EAF0FF] text-[#0B3CFF]',
+                        count: 'text-[#0B3CFF]',
+                        hover: 'hover:border-[#0B3CFF]/40',
+                      }
+                    : {
+                        icon: 'bg-[#FEF3C7] text-[#B45309]',
+                        count: 'text-[#B45309]',
+                        hover: 'hover:border-[#F59E0B]/50',
+                      };
+              return (
+                <Link
+                  key={item.id}
+                  to={item.to}
+                  className={`rounded-[20px] bg-white border border-[#E2E8F0] ${toneClasses.hover} p-4 flex items-center justify-between gap-3 transition-colors`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`h-10 w-10 rounded-[14px] flex items-center justify-center shrink-0 ${toneClasses.icon}`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#64748B] truncate">{item.label}</p>
+                      <div className="flex items-baseline gap-2 mt-0.5">
+                        <span
+                          className={`font-sans text-[20px] font-bold leading-none tabular-nums ${toneClasses.count}`}
+                        >
+                          {item.count.toLocaleString()}
+                        </span>
+                        <span className="text-xs text-[#64748B] truncate tabular-nums">
+                          {item.meta}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-[#64748B] shrink-0" />
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ) : (
+        <div className="rounded-[20px] bg-white border border-[#E2E8F0] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="h-7 w-7 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="h-4 w-4" />
+            </span>
+            <p className="text-sm font-medium text-[#0A1633]">
+              All operational queues clear
+            </p>
+            <span className="hidden sm:inline text-xs text-[#64748B]">
+              No pending deposits, withdrawals, support tickets, or failed orders.
+            </span>
+          </div>
+          <Link
+            to="/admin/reports"
+            className="text-xs font-semibold text-[#0B3CFF] hover:text-[#0930CC] inline-flex items-center gap-1"
+          >
+            Financial Reports <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       )}
 
-      {/* Needs Attention Now + Pinned Daily Shortcuts */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Link
-          to="/admin/support-tickets"
-          className="bg-white rounded-[16px] border border-[#E5EAF2] hover:border-[#EA580C]/50 p-4 flex items-center justify-between gap-3 transition-all"
-        >
-          <div>
-            <p className="text-xs font-semibold text-[#64748B]">Open Support Tickets</p>
-            <p className="text-2xl font-display font-extrabold text-[#EA580C] mt-0.5">
-              {isLiveAdmin
-                ? overview?.support_tickets
-                  ? overview.support_tickets.open.toLocaleString()
-                  : '—'
-                : state.tickets.filter((t) => t.status === 'Open').length}
-            </p>
-          </div>
-          <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
-            Review <ArrowRight className="h-3.5 w-3.5" />
-          </span>
-        </Link>
-
-        <Link
-          to="/admin/deposits"
-          className="bg-white rounded-[16px] border border-[#E5EAF2] hover:border-[#EA580C]/50 p-4 flex items-center justify-between gap-3 transition-all"
-        >
-          <div>
-            <p className="text-xs font-semibold text-[#64748B]">Pending Deposits</p>
-            <p className="text-2xl font-display font-extrabold text-[#EA580C] mt-0.5">
-              {isLiveAdmin
-                ? overview
-                  ? overview.deposits.pending.toLocaleString()
-                  : '—'
-                : '0'}
-            </p>
-          </div>
-          <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
-            Inspect <ArrowRight className="h-3.5 w-3.5" />
-          </span>
-        </Link>
-
-        <Link
-          to="/admin/transactions"
-          className="bg-white rounded-[16px] border border-[#E5EAF2] hover:border-[#DC2626]/40 p-4 flex items-center justify-between gap-3 transition-all"
-        >
-          <div>
-            <p className="text-xs font-semibold text-[#64748B]">Failed Orders</p>
-            <p className="text-2xl font-display font-extrabold text-[#DC2626] mt-0.5">
-              {isLiveAdmin
-                ? overview
-                  ? overview.transactions.failed.toLocaleString()
-                  : '—'
-                : state.transactions.filter((t) => t.status === 'Failed').length}
-            </p>
-          </div>
-          <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
-            View <ArrowRight className="h-3.5 w-3.5" />
-          </span>
-        </Link>
-      </div>
-
+      {/* 3. Pinned Daily Operations Rail */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold text-[#64748B] mr-1">Pinned Shortcuts:</span>
-        {[
-          { to: '/admin/customers', label: 'Customers', icon: Users },
-          { to: '/admin/transactions', label: 'Transactions', icon: Activity },
-          { to: '/admin/data-plans', label: 'Data Plans', icon: TrendingUp },
-          { to: '/admin/notifications', label: 'Send Notification', icon: HelpCircle },
-        ].map((item) => {
+        {pinnedShortcuts.map((item) => {
           const Icon = item.icon;
           return (
             <Link
               key={item.to}
               to={item.to}
-              className="text-xs font-semibold text-[#0B3CFF] bg-white border border-[#E5EAF2] hover:border-[#0B3CFF]/50 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 transition-colors"
+              className="shrink-0 text-xs font-semibold text-[#0A1633] bg-white border border-[#E2E8F0] hover:border-[#0B3CFF] hover:text-[#0B3CFF] rounded-full px-3.5 py-2 inline-flex items-center gap-1.5 transition-colors"
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className="h-3.5 w-3.5 text-[#0B3CFF]" />
               <span>{item.label}</span>
             </Link>
           );
         })}
       </div>
 
-      {/* 8 Enterprise KPIs with Unified Fintech Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          label="Total Registered Users"
-          value={
-            isLiveAdmin
-              ? liveMetricValue((d) => d.users.total.toLocaleString())
-              : (1333 + state.users.length).toLocaleString()
-          }
-          sublabel={
-            isLiveAdmin
-              ? overview
-                ? `Active: ${overview.users.active.toLocaleString()} · Pending: ${overview.users.pending_verification.toLocaleString()} · Suspended: ${overview.users.suspended.toLocaleString()}`
-                : loadError
-                ? 'API request failed'
-                : 'Registered platform accounts'
-              : `Active demo directory: ${state.users.length}`
-          }
-          icon={<Users className="h-4 w-4" />}
-          iconTone="blue"
-        />
-        <StatCard
-          label="Total Customers"
-          value={
-            isLiveAdmin
-              ? liveMetricValue((d) => d.users.customers.toLocaleString())
-              : (1210 + customers.length).toLocaleString()
-          }
-          sublabel={
-            isLiveAdmin
-              ? overview
-                ? `Staff accounts: ${overview.users.staff.toLocaleString()}`
-                : 'Individual retail accounts'
-              : 'Individual retail accounts'
-          }
-          icon={<UserCheck className="h-4 w-4" />}
-          iconTone="violet"
-        />
-        <StatCard
-          label="Total Resellers"
-          value={
-            isLiveAdmin
-              ? liveMetricValue((d) => d.users.resellers.toLocaleString())
-              : (120 + resellers.length).toLocaleString()
-          }
-          sublabel="Agents & Enterprise partners"
-          icon={<Building2 className="h-4 w-4" />}
-          iconTone="blue"
-          valueClassName="text-[#0B3CFF]"
-        />
-        <div className="rounded-[20px] bg-[#071633] text-white p-5">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-[12px] text-slate-300 font-medium">
-              {isLiveAdmin ? 'Total Wallet Credits' : 'Total Revenue (Demo)'}
-            </p>
-            <span className="h-8 w-8 rounded-full bg-white/10 flex items-center justify-center text-[#00C2FF] shrink-0">
-              <TrendingUp className="h-4 w-4" />
-            </span>
-          </div>
-          <p className="mt-2 font-sans text-[28px] leading-tight font-bold text-white tabular-nums">
-            {isLiveAdmin
-              ? liveMetricValue((d) => formatKobo(d.transactions.credit_volume_kobo))
-              : formatCompactNaira(totalRevenue)}
-          </p>
-          <p className="mt-1 text-[12px] text-slate-300">
-            {isLiveAdmin
-              ? 'Cumulative user wallet funding'
-              : '6-month simulated gross margin'}
-          </p>
-        </div>
-
-        <StatCard
-          label="Total Transaction Volume"
-          value={
-            isLiveAdmin
-              ? liveMetricValue((d) => formatKobo(d.transactions.total_volume_kobo))
-              : formatCompactNaira(totalVolume)
-          }
-          sublabel={
-            isLiveAdmin
-              ? overview
-                ? `${overview.transactions.total.toLocaleString()} platform ledger records`
-                : 'Cumulative NGN ledger throughput'
-              : 'Cumulative NGN throughput'
-          }
-          icon={<Activity className="h-4 w-4" />}
-          iconTone="navy"
-        />
-        <StatCard
-          label="Successful Transactions"
-          value={
-            isLiveAdmin
-              ? liveMetricValue((d) => d.transactions.successful.toLocaleString())
-              : (30812 + successfulTx.length).toLocaleString()
-          }
-          sublabel={
-            isLiveAdmin
-              ? overview
-                ? `Credits: ${formatKobo(overview.transactions.credit_volume_kobo)}`
-                : 'Verified platform ledger'
-              : `Session records: ${successfulTx.length}`
-          }
-          icon={<CheckCircle2 className="h-4 w-4" />}
-          iconTone="green"
-          valueClassName="text-[#16A34A]"
-        />
-        {((isLiveAdmin ? (overview?.transactions.pending ?? 0) : pendingTx.length) > 0) && (
-          <StatCard
-            label="Pending Transactions"
-            value={
-              isLiveAdmin
-                ? liveMetricValue((d) => d.transactions.pending.toLocaleString())
-                : pendingTx.length
-            }
-            sublabel="Requires operator review"
-            icon={<Clock className="h-4 w-4" />}
-            iconTone="orange"
-            valueClassName="text-[#EA580C]"
-          />
-        )}
-        <StatCard
-          label="Failed Transactions"
-          value={
-            isLiveAdmin
-              ? liveMetricValue((d) => d.transactions.failed.toLocaleString())
-              : failedTx.length
-          }
-          sublabel={
-            isLiveAdmin
-              ? overview
-                ? `Reversed: ${overview.transactions.reversed.toLocaleString()}`
-                : 'In platform ledger'
-              : 'In current session ledger'
-          }
-          icon={<AlertCircle className="h-4 w-4" />}
-          iconTone="danger"
-          valueClassName="text-[#DC2626]"
-        />
-      </div>
-
-      {/* Operational Queues & Wallet Funding Summary */}
-      <Card className="p-6 ">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+      {/* 4. Primary Analytics Card (Tabbed: Volume & Margin | Customer Growth) */}
+      <Card className="p-5 sm:p-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-display font-bold text-base text-[#111827]">
-              Operational Queues &amp; Wallet Funding Summary
+            <h3 className="font-sans font-semibold text-[16px] text-[#0A1633]">
+              {primaryChartTab === 'volume'
+                ? 'Transaction Volume & Revenue Trends'
+                : 'Customer & Reseller Growth'}
             </h3>
             <p className="text-xs text-[#64748B] mt-0.5">
-              {isLiveAdmin
-                ? 'Live deposit and withdrawal queues.'
-                : 'Live session funding queues, reseller payout approvals, and support backlog'}
-            </p>
-          </div>
-          <Link
-            to="/admin/reports"
-            className="text-xs font-semibold text-[#0B3CFF] hover:text-[#0B3CFF] inline-flex items-center gap-1 bg-white px-3 py-1.5 rounded-full border border-[#E5EAF2] transition-colors"
-          >
-            View Financial Reports <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {((isLiveAdmin ? (overview?.deposits.pending ?? 0) : pendingDeposits.length) > 0) && (
-          <Link
-            to="/admin/deposits"
-            className="p-4 rounded-[20px] bg-white border border-[#E5E7EB] hover:border-[#0B3CFF]/50 transition-colors flex flex-col justify-between gap-2.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="h-8 w-8 rounded-xl bg-[#FFF9EB] text-[#B45309] flex items-center justify-center">
-                <CreditCard className="h-4 w-4" />
-              </span>
-              <span className="font-mono text-xs font-bold text-[#B45309]">
-                {isLiveAdmin
-                  ? overview
-                    ? `${overview.deposits.pending} queued`
-                    : 'Unavailable'
-                  : `${pendingDeposits.length} queued`}
-              </span>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#64748B]">Pending Deposits</p>
-              <p className="font-sans text-[22px] font-bold text-[#071633] tabular-nums mt-0.5">
-                {isLiveAdmin
-                  ? liveMetricValue((d) => formatKobo(d.deposits.pending_volume_kobo))
-                  : formatNaira(pendingDepositsAmt)}
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
-              {isLiveAdmin && overview && overview.deposits.reconciliation_required > 0
-                ? `${overview.deposits.reconciliation_required} need review`
-                : 'Reconcile deposits'}{' '}
-              <ArrowRight className="h-3 w-3" />
-            </span>
-          </Link>
-          )}
-
-          {((isLiveAdmin ? (overview?.withdrawals.pending ?? 0) : pendingWithdrawals.length) > 0) && (
-          <Link
-            to="/admin/withdrawals"
-            className="p-4 rounded-[20px] bg-white border border-[#E5E7EB] hover:border-[#0B3CFF]/50 transition-colors flex flex-col justify-between gap-2.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="h-8 w-8 rounded-xl bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center">
-                <TrendingUp className="h-4 w-4" />
-              </span>
-              <span className="font-mono text-xs font-bold text-[#0B3CFF]">
-                {isLiveAdmin
-                  ? overview
-                    ? `${overview.withdrawals.pending} pending`
-                    : 'Unavailable'
-                  : `${pendingWithdrawals.length} pending`}
-              </span>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#64748B]">Pending Withdrawals</p>
-              <p className="font-sans text-[22px] font-bold text-[#071633] tabular-nums mt-0.5">
-                {isLiveAdmin
-                  ? liveMetricValue((d) => formatKobo(d.withdrawals.pending_volume_kobo))
-                  : formatNaira(pendingWithdrawalsAmt)}
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
-              Review payouts <ArrowRight className="h-3 w-3" />
-            </span>
-          </Link>
-          )}
-
-          <Link
-            to="/admin/wallet-management"
-            className="p-4 rounded-[20px] bg-white border border-[#E5E7EB] hover:border-[#0B3CFF]/50 transition-colors flex flex-col justify-between gap-2.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="h-8 w-8 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
-                <Wallet className="h-4 w-4" />
-              </span>
-              <span className="font-mono text-xs font-semibold text-[#16A34A]">
-                {isLiveAdmin
-                  ? overview?.wallets?.total_wallets !== undefined
-                    ? `${overview.wallets.total_wallets.toLocaleString()} wallets`
-                    : 'Live Ledger'
-                  : 'Demo Ledger'}
-              </span>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#64748B]">Total Wallet Float</p>
-              <p className="font-sans text-[22px] font-bold text-[#071633] tabular-nums mt-0.5">
-                {isLiveAdmin
-                  ? loading && !overview
-                    ? 'Loading...'
-                    : overview?.wallets?.total_float_kobo !== undefined
-                      ? formatKobo(overview.wallets.total_float_kobo)
-                      : 'Unavailable'
-                  : formatNaira(totalWalletFloat)}
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
-              Manage wallets <ArrowRight className="h-3 w-3" />
-            </span>
-          </Link>
-
-          {((isLiveAdmin ? ((ticketSummary?.open ?? 0) + (ticketSummary?.in_progress ?? 0)) : openTicketsCount) > 0) && (
-          <Link
-            to="/admin/support-tickets"
-            className="p-4 rounded-[20px] bg-white border border-[#E5E7EB] hover:border-[#0B3CFF]/50 transition-colors flex flex-col justify-between gap-2.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="h-8 w-8 rounded-xl bg-[#EAF2FF] text-[#0B3CFF] flex items-center justify-center">
-                <HelpCircle className="h-4 w-4" />
-              </span>
-              <span className="font-mono text-xs font-bold text-[#0B3CFF]">
-                {isLiveAdmin
-                  ? ticketSummary
-                    ? `${ticketSummary.total.toLocaleString()} total`
-                    : loading
-                      ? 'Loading...'
-                      : 'Unavailable'
-                  : `${state.tickets.length} total`}
-              </span>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#64748B]">Open Support Tickets</p>
-              <p className="font-sans text-[22px] font-bold text-[#071633] tabular-nums mt-0.5">
-                {isLiveAdmin
-                  ? loading && !ticketSummary
-                    ? 'Loading...'
-                    : ticketSummary
-                      ? `${(ticketSummary.open + ticketSummary.in_progress).toLocaleString()} active`
-                      : 'Unavailable'
-                  : `${openTicketsCount} active`}
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[#0B3CFF] inline-flex items-center gap-1">
-              Open ticket desk <ArrowRight className="h-3 w-3" />
-            </span>
-          </Link>
-          )}
-        </div>
-      </Card>
-
-      {/* Primary Charts: Volume & Revenue + Customer Growth */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <Card className="lg:col-span-7 p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="font-display font-bold text-base text-[#111827]">
-                Transaction Volume &amp; Revenue Trends
-              </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
-                {isLiveAdmin
+              {primaryChartTab === 'volume'
+                ? isLiveAdmin
                   ? 'Last 6 months live NGN volume vs. estimated VTU margin'
-                  : 'Monthly simulated NGN volume vs. platform margin'}
-              </p>
-            </div>
-            <div className="flex items-center gap-4 text-xs font-semibold text-[#111827]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#0B3CFF]" /> Volume
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" /> Margin
-              </span>
-            </div>
-          </div>
-          <RevenueVolumeChart data={isLiveAdmin ? liveMonthlyTrends : ADMIN_MONTHLY_TRENDS} />
-        </Card>
-
-        <Card className="lg:col-span-5 p-6">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div>
-              <h3 className="font-display font-bold text-base text-[#111827]">Customer Growth</h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
-                {isLiveAdmin
+                  : 'Monthly simulated NGN volume vs. platform margin'
+                : isLiveAdmin
                   ? 'Cumulative live customer & reseller accounts'
                   : 'Cumulative registered accounts (Demo dataset)'}
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3CFF]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#0B3CFF]" /> Accounts
-            </span>
+            </p>
           </div>
-          <CustomerGrowthChart data={isLiveAdmin ? liveMonthlyTrends : ADMIN_MONTHLY_TRENDS} />
-        </Card>
-      </div>
 
-      {/* Secondary Charts: Network Distribution + Service Performance */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <Card className="lg:col-span-6 p-6">
+          <div className="flex items-center gap-3">
+            {primaryChartTab === 'volume' ? (
+              <div className="hidden sm:flex items-center gap-3.5 text-xs font-medium text-[#64748B]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#0B3CFF]" /> Volume
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" /> Margin
+                </span>
+              </div>
+            ) : (
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#0B3CFF]" /> Accounts
+              </span>
+            )}
+            <div
+              role="tablist"
+              aria-label="Primary analytics view"
+              className="inline-flex rounded-[14px] bg-[#F6F8FF] p-1 border border-[#E2E8F0]"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={primaryChartTab === 'volume'}
+                onClick={() => setPrimaryChartTab('volume')}
+                className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-colors ${
+                  primaryChartTab === 'volume'
+                    ? 'bg-[#0B3CFF] text-white'
+                    : 'text-[#64748B] hover:text-[#0A1633]'
+                }`}
+              >
+                Volume &amp; Margin
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={primaryChartTab === 'growth'}
+                onClick={() => setPrimaryChartTab('growth')}
+                className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-colors ${
+                  primaryChartTab === 'growth'
+                    ? 'bg-[#0B3CFF] text-white'
+                    : 'text-[#64748B] hover:text-[#0A1633]'
+                }`}
+              >
+                Account Growth
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {primaryChartTab === 'volume' ? (
+          <RevenueVolumeChart data={isLiveAdmin ? liveMonthlyTrends : ADMIN_MONTHLY_TRENDS} />
+        ) : (
+          <CustomerGrowthChart data={isLiveAdmin ? liveMonthlyTrends : ADMIN_MONTHLY_TRENDS} />
+        )}
+      </Card>
+
+      {/* 5. Secondary Breakdown Charts: Network Distribution + Service Performance */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <Card className="lg:col-span-6 p-5 sm:p-6">
           <div className="mb-4">
-            <h3 className="font-display font-bold text-base text-[#111827]">Network Distribution</h3>
+            <h3 className="font-sans font-semibold text-[16px] text-[#0A1633]">
+              Network Distribution
+            </h3>
             <p className="text-xs text-[#64748B] mt-0.5">
               {isLiveAdmin
                 ? 'Live VTU share across MTN, Airtel, Glo, and 9mobile'
@@ -840,9 +751,11 @@ export function AdminOverviewPage() {
           )}
         </Card>
 
-        <Card className="lg:col-span-6 p-6">
+        <Card className="lg:col-span-6 p-5 sm:p-6">
           <div className="mb-4">
-            <h3 className="font-display font-bold text-base text-[#111827]">Service Performance</h3>
+            <h3 className="font-sans font-semibold text-[16px] text-[#0A1633]">
+              Service Performance
+            </h3>
             <p className="text-xs text-[#64748B] mt-0.5">
               {isLiveAdmin
                 ? 'Live transaction volume by service line'
@@ -1768,7 +1681,7 @@ export function AdminTransactionsPage() {
             variant="secondary"
             size="sm"
             onClick={() => {
-              exportTransactionsCsv(filtered, 'dds-admin-transactions.csv');
+              exportTransactionsCsv(filtered, 'swiftpay-admin-transactions.csv');
               toast.success('Exported filtered transactions to CSV.');
             }}
           >

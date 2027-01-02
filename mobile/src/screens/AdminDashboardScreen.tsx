@@ -21,29 +21,9 @@ import {
 import { useAppTheme } from '../contexts/ThemeContext';
 import type { MainStackParamList } from '../navigation/AppNavigator';
 import { mobileApiRequest } from '../services/mobileApiClient';
-import { InlineLoading, LoadingSpinner, StatusBadge } from '../components/FintechUI';
+import { InlineLoading, LoadingSpinner } from '../components/FintechUI';
 import { THEME } from '../theme/tokens';
-import { ADMIN_SECTIONS, type AdminSectionMeta } from './admin/AdminSharedUI';
-
-const ADMIN_SECTION_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
-  customers: 'people-outline',
-  resellers: 'storefront-outline',
-  transactions: 'swap-horizontal-outline',
-  'wallet-management': 'wallet-outline',
-  deposits: 'arrow-down-circle-outline',
-  withdrawals: 'arrow-up-circle-outline',
-  'data-plans': 'wifi-outline',
-  'service-providers': 'server-outline',
-  'pricing-margins': 'trending-up-outline',
-  referrals: 'gift-outline',
-  'support-tickets': 'chatbubbles-outline',
-  'notification-centre': 'notifications-outline',
-  reports: 'bar-chart-outline',
-  'audit-logs': 'shield-checkmark-outline',
-  'staff-management': 'id-card-outline',
-  'platform-settings': 'settings-outline',
-  'security-monitoring': 'shield-checkmark-outline',
-};
+import { ADMIN_SECTIONS } from './admin/AdminSharedUI';
 
 interface AdminTicketSummary {
   total?: number;
@@ -164,10 +144,7 @@ export function AdminDashboardScreen() {
     }
   }, [isLiveSession, fetchOverview, refreshLaravelWalletData]);
 
-  const openSection = (section: AdminSectionMeta) => {
-    if (section.route === 'Admin') return;
-    navigation.navigate(section.route);
-  };
+  const isSuperAdmin = canAccessSuperAdminPortal(user);
 
   if (!isAuthorizedAdmin || !user) {
     return (
@@ -304,15 +281,89 @@ export function AdminDashboardScreen() {
             ? (overview.support_tickets.open ?? 0) + (overview.support_tickets.in_progress ?? 0)
             : 0;
         const pendingDepositsCount = overview?.deposits.pending ?? 0;
+        const pendingWithdrawalsCount = overview?.withdrawals.pending ?? 0;
         const failedOrdersCount = overview?.transactions.failed ?? 0;
-        const hasAttention = openTicketsCount > 0 || pendingDepositsCount > 0 || failedOrdersCount > 0;
+
+        const attentionItems = [
+          pendingDepositsCount > 0
+            ? {
+                id: 'deposits',
+                label: 'Pending Deposits',
+                meta: overview ? formatKobo(overview.deposits.pending_volume_kobo) : 'Review queue',
+                count: pendingDepositsCount,
+                route: 'AdminDeposits' as const,
+                icon: 'arrow-down-circle-outline' as const,
+                tint: '#B45309',
+                bg: '#FEF3C7',
+              }
+            : null,
+          pendingWithdrawalsCount > 0
+            ? {
+                id: 'withdrawals',
+                label: 'Pending Withdrawals',
+                meta: overview ? formatKobo(overview.withdrawals.pending_volume_kobo) : 'Review payouts',
+                count: pendingWithdrawalsCount,
+                route: 'AdminWithdrawals' as const,
+                icon: 'arrow-up-circle-outline' as const,
+                tint: '#0B3CFF',
+                bg: '#EAF0FF',
+              }
+            : null,
+          openTicketsCount > 0
+            ? {
+                id: 'tickets',
+                label: 'Open Support Tickets',
+                meta: 'Customer desk',
+                count: openTicketsCount,
+                route: 'AdminSupportTickets' as const,
+                icon: 'chatbubbles-outline' as const,
+                tint: '#B45309',
+                bg: '#FEF3C7',
+              }
+            : null,
+          failedOrdersCount > 0
+            ? {
+                id: 'failed',
+                label: 'Failed Orders',
+                meta: 'Inspect ledger',
+                count: failedOrdersCount,
+                route: 'AdminTransactions' as const,
+                icon: 'alert-circle-outline' as const,
+                tint: '#DC2626',
+                bg: '#FEE2E2',
+              }
+            : null,
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+        const shortcutItems: Array<{
+          label: string;
+          route:
+            | 'AdminCustomers'
+            | 'AdminTransactions'
+            | 'AdminWalletManagement'
+            | 'AdminDataPlans'
+            | 'AdminNotificationCentre'
+            | 'AdminReports'
+            | 'AdminSecurityMonitoring';
+          icon: keyof typeof Ionicons.glyphMap;
+        }> = [
+          { label: 'Customers', route: 'AdminCustomers', icon: 'people-outline' },
+          { label: 'Transactions', route: 'AdminTransactions', icon: 'swap-horizontal-outline' },
+          { label: 'Wallets', route: 'AdminWalletManagement', icon: 'wallet-outline' },
+          { label: 'Data Plans', route: 'AdminDataPlans', icon: 'wifi-outline' },
+          { label: 'Send Notice', route: 'AdminNotificationCentre', icon: 'notifications-outline' },
+          { label: 'Reports', route: 'AdminReports', icon: 'bar-chart-outline' },
+          ...(isSuperAdmin
+            ? [{ label: 'Security', route: 'AdminSecurityMonitoring' as const, icon: 'shield-checkmark-outline' as const }]
+            : []),
+        ];
 
         return (
           <>
-            {/* 2. Platform Operations KPI Grid (max 4 core KPIs + float; pending queues hidden when 0) */}
+            {/* 2. 2x2 Core Pulse Grid */}
             <View style={styles.sectionHeaderRow}>
               <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-                Platform Operations Overview
+                Platform Pulse
               </Text>
               {isLiveSession ? (
                 <Pressable
@@ -335,46 +386,6 @@ export function AdminDashboardScreen() {
 
             <View style={styles.kpiGrid}>
               <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Total Users</Text>
-                <Text
-                  style={[
-                    styles.kpiValue,
-                    { color: platformUnavailable && overviewError ? THEME.colors.danger : THEME.colors.electricBlue },
-                  ]}
-                  adjustsFontSizeToFit
-                  numberOfLines={1}
-                >
-                  {renderPlatformValue((d) => d.users.total.toLocaleString())}
-                </Text>
-                <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-                  {overview
-                    ? `Active: ${overview.users.active} · Pending: ${overview.users.pending_verification}`
-                    : overviewError
-                    ? 'API request failed'
-                    : 'Verified users table'}
-                </Text>
-              </View>
-
-              <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Transaction Volume</Text>
-                <Text
-                  style={[
-                    styles.kpiValue,
-                    { color: platformUnavailable && overviewError ? THEME.colors.danger : THEME.colors.electricBlue },
-                  ]}
-                  adjustsFontSizeToFit
-                  numberOfLines={1}
-                >
-                  {renderPlatformValue((d) => formatKobo(d.transactions.total_volume_kobo))}
-                </Text>
-                <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-                  {overview
-                    ? `${overview.transactions.total.toLocaleString()} platform ledger rows`
-                    : 'Platform wallet ledger'}
-                </Text>
-              </View>
-
-              <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Total Wallet Float</Text>
                 <Text
                   style={[
@@ -382,7 +393,7 @@ export function AdminDashboardScreen() {
                     {
                       color:
                         typeof overview?.wallets?.total_float_kobo === 'number'
-                          ? THEME.colors.tealDark
+                          ? colors.textPrimary
                           : THEME.colors.warning,
                     },
                   ]}
@@ -400,7 +411,47 @@ export function AdminDashboardScreen() {
                 <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
                   {overview?.wallets?.active_wallets !== undefined
                     ? `${overview.wallets.active_wallets} active wallets`
-                    : 'Platform-wide wallet float'}
+                    : 'Platform wallet float'}
+                </Text>
+              </View>
+
+              <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Transaction Volume</Text>
+                <Text
+                  style={[
+                    styles.kpiValue,
+                    { color: platformUnavailable && overviewError ? THEME.colors.danger : THEME.colors.electricBlue },
+                  ]}
+                  adjustsFontSizeToFit
+                  numberOfLines={1}
+                >
+                  {renderPlatformValue((d) => formatKobo(d.transactions.total_volume_kobo))}
+                </Text>
+                <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
+                  {overview
+                    ? `${overview.transactions.total.toLocaleString()} ledger rows`
+                    : 'Platform wallet ledger'}
+                </Text>
+              </View>
+
+              <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Total Users</Text>
+                <Text
+                  style={[
+                    styles.kpiValue,
+                    { color: platformUnavailable && overviewError ? THEME.colors.danger : colors.textPrimary },
+                  ]}
+                  adjustsFontSizeToFit
+                  numberOfLines={1}
+                >
+                  {renderPlatformValue((d) => d.users.total.toLocaleString())}
+                </Text>
+                <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
+                  {overview
+                    ? `${overview.users.active} active · ${overview.users.pending_verification} pending`
+                    : overviewError
+                      ? 'API request failed'
+                      : 'Verified users table'}
                 </Text>
               </View>
 
@@ -424,129 +475,86 @@ export function AdminDashboardScreen() {
                     : 'Retail & partner accounts'}
                 </Text>
               </View>
-
-              {(overview?.deposits.pending ?? 0) > 0 ? (
-                <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                  <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Pending Deposits</Text>
-                  <Text
-                    style={[
-                      styles.kpiValue,
-                      { color: THEME.colors.warning },
-                    ]}
-                    adjustsFontSizeToFit
-                    numberOfLines={1}
-                  >
-                    {renderPlatformValue((d) => formatKobo(d.deposits.pending_volume_kobo))}
-                  </Text>
-                  <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-                    {`${overview?.deposits.pending ?? 0} queued · ${overview?.deposits.reconciliation_required ?? 0} review`}
-                  </Text>
-                </View>
-              ) : null}
-
-              {(overview?.withdrawals.pending ?? 0) > 0 ? (
-                <View style={[styles.kpiCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                  <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Pending Withdrawals</Text>
-                  <Text
-                    style={[
-                      styles.kpiValue,
-                      { color: THEME.colors.electricBlue },
-                    ]}
-                    adjustsFontSizeToFit
-                    numberOfLines={1}
-                  >
-                    {renderPlatformValue((d) => formatKobo(d.withdrawals.pending_volume_kobo))}
-                  </Text>
-                  <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
-                    {`${overview?.withdrawals.pending ?? 0} pending review`}
-                  </Text>
-                </View>
-              ) : null}
             </View>
 
-            {/* 3. Pending Attention Section (hidden when all counts are 0) */}
-            {hasAttention ? (
-              <>
+            {/* 3. Conditional Needs Attention Action List */}
+            {attentionItems.length > 0 ? (
+              <View style={styles.attentionSection}>
                 <View style={styles.sectionHeaderRow}>
                   <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-                    Needs Attention Now
+                    Action Required
+                  </Text>
+                  <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
+                    {attentionItems.length} {attentionItems.length === 1 ? 'queue' : 'queues'}
                   </Text>
                 </View>
 
-                <View style={styles.attentionRow}>
-                  {openTicketsCount > 0 ? (
+                <View
+                  style={[
+                    styles.attentionListCard,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                >
+                  {attentionItems.map((item, idx) => (
                     <Pressable
-                      onPress={() => navigation.navigate('AdminSupportTickets')}
+                      key={item.id}
+                      onPress={() => navigation.navigate(item.route)}
                       style={({ pressed }) => [
-                        styles.attentionCard,
-                        { backgroundColor: colors.surface, borderColor: colors.border },
+                        styles.attentionListRow,
+                        idx > 0 && { borderTopWidth: 1, borderTopColor: colors.border },
                         pressed && styles.pressed,
                       ]}
                     >
-                      <Text style={[styles.attentionCount, { color: THEME.colors.warning }]}>
-                        {String(openTicketsCount)}
-                      </Text>
-                      <Text style={[styles.attentionLabel, { color: colors.textSecondary }]} numberOfLines={1}>
-                        Open Tickets
-                      </Text>
+                      <View style={[styles.attentionIconCircle, { backgroundColor: item.bg }]}>
+                        <Ionicons name={item.icon} size={18} color={item.tint} />
+                      </View>
+                      <View style={styles.attentionRowText}>
+                        <Text style={[styles.attentionRowTitle, { color: colors.textPrimary }]}>
+                          {item.label}
+                        </Text>
+                        <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
+                          {item.meta}
+                        </Text>
+                      </View>
+                      <View style={[styles.attentionCountPill, { backgroundColor: item.bg }]}>
+                        <Text style={[styles.attentionCountPillText, { color: item.tint }]}>
+                          {item.count.toLocaleString()}
+                        </Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
                     </Pressable>
-                  ) : null}
-
-                  {pendingDepositsCount > 0 ? (
-                    <Pressable
-                      onPress={() => navigation.navigate('AdminDeposits')}
-                      style={({ pressed }) => [
-                        styles.attentionCard,
-                        { backgroundColor: colors.surface, borderColor: colors.border },
-                        pressed && styles.pressed,
-                      ]}
-                    >
-                      <Text style={[styles.attentionCount, { color: THEME.colors.electricBlue }]}>
-                        {String(pendingDepositsCount)}
-                      </Text>
-                      <Text style={[styles.attentionLabel, { color: colors.textSecondary }]} numberOfLines={1} adjustsFontSizeToFit>
-                        Deposits
-                      </Text>
-                    </Pressable>
-                  ) : null}
-
-                  {failedOrdersCount > 0 ? (
-                    <Pressable
-                      onPress={() => navigation.navigate('AdminTransactions')}
-                      style={({ pressed }) => [
-                        styles.attentionCard,
-                        { backgroundColor: colors.surface, borderColor: colors.border },
-                        pressed && styles.pressed,
-                      ]}
-                    >
-                      <Text style={[styles.attentionCount, { color: THEME.colors.danger }]}>
-                        {String(failedOrdersCount)}
-                      </Text>
-                      <Text style={[styles.attentionLabel, { color: colors.textSecondary }]} numberOfLines={1}>
-                        Failed Orders
-                      </Text>
-                    </Pressable>
-                  ) : null}
+                  ))}
                 </View>
-              </>
+              </View>
+            ) : overview ? (
+              <View
+                style={[
+                  styles.clearBanner,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                ]}
+              >
+                <View style={styles.clearIconCircle}>
+                  <Ionicons name="checkmark-circle" size={18} color="#16A34A" />
+                </View>
+                <Text style={[styles.clearBannerText, { color: colors.textPrimary }]}>
+                  All operational queues clear
+                </Text>
+              </View>
             ) : null}
 
-            {/* 4. Quick Links */}
+            {/* 4. Horizontal Shortcut Rail */}
             <View style={styles.sectionHeaderRow}>
               <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-                Pinned Daily Shortcuts
+                Quick Operations
               </Text>
             </View>
 
-            <View style={styles.shortcutRow}>
-              {(
-                [
-                  { label: 'Customers', route: 'AdminCustomers' },
-                  { label: 'Transactions', route: 'AdminTransactions' },
-                  { label: 'Data Plans', route: 'AdminDataPlans' },
-                  { label: 'Send Notice', route: 'AdminNotificationCentre' },
-                ] as const
-              ).map((item) => (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.shortcutRail}
+            >
+              {shortcutItems.map((item) => (
                 <Pressable
                   key={item.route}
                   onPress={() => navigation.navigate(item.route)}
@@ -556,10 +564,13 @@ export function AdminDashboardScreen() {
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text style={[styles.shortcutText, { color: colors.primary }]}>{item.label}</Text>
+                  <Ionicons name={item.icon} size={15} color={colors.primary} />
+                  <Text style={[styles.shortcutText, { color: colors.textPrimary }]}>
+                    {item.label}
+                  </Text>
                 </Pressable>
               ))}
-            </View>
+            </ScrollView>
           </>
         );
       })()}
@@ -567,22 +578,13 @@ export function AdminDashboardScreen() {
       <Pressable
         onPress={() => navigation.navigate('MainTabs', { screen: 'AdminConsole' })}
         style={({ pressed }) => [
-          {
-            backgroundColor: colors.surface,
-            borderColor: colors.border,
-            borderWidth: 1,
-            borderRadius: 16,
-            paddingVertical: 14,
-            paddingHorizontal: 16,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          },
+          styles.consoleLauncherCard,
+          { backgroundColor: colors.surface, borderColor: colors.border },
           pressed && styles.pressed,
         ]}
       >
         <View style={{ gap: 2 }}>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary, fontSize: 14 }]}>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary, fontSize: 15 }]}>
             Open All Console Modules ({consoleSections.length})
           </Text>
           <Text style={[styles.kpiHint, { color: colors.textSecondary }]}>
@@ -666,24 +668,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     gap: 6,
   },
-  heroGlowBlue: {
-    position: 'absolute',
-    top: -40,
-    right: -30,
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: 'rgba(22, 119, 255, 0.22)',
-  },
-  heroGlowViolet: {
-    position: 'absolute',
-    bottom: -50,
-    left: -20,
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: 'rgba(124, 58, 237, 0.22)',
-  },
   heroTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -708,26 +692,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: THEME.colors.white,
   },
-  rolePill: {
-    backgroundColor: 'rgba(34, 211, 238, 0.16)',
-    borderColor: 'rgba(34, 211, 238, 0.35)',
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  rolePillText: {
-    fontFamily: THEME.fonts.bold,
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#22D3EE',
-    letterSpacing: 0.6,
-  },
   heroWelcome: {
     fontFamily: THEME.fonts.medium,
     fontSize: 13,
     color: '#CBD5E1',
-    marginTop: 6,
+    marginTop: 2,
   },
   heroName: {
     fontFamily: THEME.fonts.extrabold,
@@ -742,12 +711,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#CBD5E1',
     flexShrink: 1,
-  },
-  heroSub: {
-    fontFamily: THEME.fonts.regular,
-    fontSize: 12,
-    color: '#94A3B8',
-    lineHeight: 17,
   },
   metricsRow: {
     flexDirection: 'row',
@@ -772,6 +735,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: THEME.colors.white,
+    fontVariant: ['tabular-nums'],
   },
   loader: {
     alignSelf: 'flex-start',
@@ -781,17 +745,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 4,
+    marginTop: 2,
   },
   sectionTitle: {
-    fontFamily: THEME.fonts.bold,
+    fontFamily: THEME.fonts.semibold,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   viewAllLink: {
-    fontFamily: THEME.fonts.bold,
+    fontFamily: THEME.fonts.semibold,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.electricBlue,
   },
   kpiGrid: {
@@ -803,112 +767,120 @@ const styles = StyleSheet.create({
     flexBasis: '47%',
     flexGrow: 1,
     minWidth: 140,
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
-    padding: 13,
+    padding: 14,
     gap: 4,
   },
   kpiLabel: {
     fontFamily: THEME.fonts.medium,
-    fontSize: 11,
+    fontSize: 12,
   },
   kpiValue: {
-    fontFamily: THEME.fonts.extrabold,
-    fontSize: 17,
-    fontWeight: '800',
+    fontFamily: THEME.fonts.bold,
+    fontSize: 18,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   kpiHint: {
     fontFamily: THEME.fonts.regular,
-    fontSize: 11,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 16,
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  attentionSection: {
     gap: 10,
   },
-  actionTile: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    minWidth: 140,
-    borderRadius: 14,
+  attentionListCard: {
+    borderRadius: 20,
     borderWidth: 1,
-    padding: 10,
-    gap: 3,
+    overflow: 'hidden',
   },
-  tileTopRow: {
+  attentionListRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 2,
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    minHeight: 58,
   },
-  tileIconBadge: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    backgroundColor: THEME.colors.softBlue,
+  attentionIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tileCode: {
-    fontFamily: THEME.fonts.mono,
-    fontSize: 11,
-    fontWeight: '700',
+  attentionRowText: {
+    flex: 1,
+    minWidth: 0,
+    gap: 1,
   },
-  tileStatus: {
-    fontFamily: THEME.fonts.bold,
-    fontSize: 10,
-    fontWeight: '700',
+  attentionRowTitle: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 14,
+    fontWeight: '600',
   },
-  actionTitle: {
+  attentionCountPill: {
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  attentionCountPillText: {
     fontFamily: THEME.fonts.bold,
     fontSize: 13,
     fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
-  actionDesc: {
-    fontFamily: THEME.fonts.regular,
-    fontSize: 10.5,
-    lineHeight: 14,
+  clearBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  clearIconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#DCFCE7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearBannerText: {
+    fontFamily: THEME.fonts.medium,
+    fontSize: 14,
+  },
+  shortcutRail: {
+    gap: 8,
+    paddingRight: 8,
+  },
+  shortcutPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+  },
+  shortcutText: {
+    fontFamily: THEME.fonts.semibold,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  consoleLauncherCard: {
+    borderWidth: 1,
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   pressed: {
     opacity: 0.82,
-  },
-  attentionRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  attentionCard: {
-    flex: 1,
-    borderRadius: 14,
-    borderWidth: 1,
-    paddingVertical: 11,
-    paddingHorizontal: 10,
-    gap: 2,
-  },
-  attentionCount: {
-    fontFamily: THEME.fonts.extrabold,
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  attentionLabel: {
-    fontFamily: THEME.fonts.semibold,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  shortcutRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  shortcutPill: {
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-  },
-  shortcutText: {
-    fontFamily: THEME.fonts.bold,
-    fontSize: 12,
-    fontWeight: '700',
+    transform: [{ scale: 0.98 }],
   },
 });

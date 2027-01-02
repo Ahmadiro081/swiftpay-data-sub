@@ -23,7 +23,7 @@ export interface IntegrationConfig {
 }
 
 export const integrationConfig: IntegrationConfig = {
-  mode: (import.meta.env.VITE_APP_ENV as 'demo' | 'production') || 'demo',
+  mode: (import.meta.env.VITE_APP_ENV as 'demo' | 'production') || 'production',
   laravelApiConfigured: Boolean(import.meta.env.VITE_API_BASE_URL),
   paystackConfigured: Boolean(import.meta.env.VITE_PAYSTACK_PUBLIC_KEY),
   googleAuthConfigured: Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID),
@@ -101,8 +101,8 @@ export async function apiRequest<T>(
   if (!baseUrl) {
     return {
       ok: false,
-      error: 'Laravel backend API endpoint is not connected in demo mode.',
-      simulated: true,
+      error: 'SwiftPay Laravel API is not configured. Set VITE_API_BASE_URL in frontend/.env.local.',
+      simulated: false,
     };
   }
 

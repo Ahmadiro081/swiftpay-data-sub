@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import { formatKobo } from '../../../shared/constants/vtu';
 import {
   canAccessResellerPortal,
@@ -176,94 +177,99 @@ export function ResellerPortalScreen() {
         </View>
       </View>
 
-      <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Reseller Service Shortcuts</Text>
-      <View style={styles.shortcutGrid}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.shortcutBtn,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => navigation.navigate('BuyData')}
-        >
-          <Text style={[styles.shortcutTitle, { color: colors.textPrimary }]}>Vend Data</Text>
-          <Text style={[styles.shortcutDesc, { color: colors.textSecondary }]}>MTN, Airtel, Glo, 9mobile</Text>
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            styles.shortcutBtn,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => navigation.navigate('BuyAirtime')}
-        >
-          <Text style={[styles.shortcutTitle, { color: colors.textPrimary }]}>Vend Airtime</Text>
-          <Text style={[styles.shortcutDesc, { color: colors.textSecondary }]}>All 4 networks</Text>
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            styles.shortcutBtn,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => navigation.navigate('BuyElectricity')}
-        >
-          <Text style={[styles.shortcutTitle, { color: colors.textPrimary }]}>Electricity</Text>
-          <Text style={[styles.shortcutDesc, { color: colors.textSecondary }]}>DisCo bill payments</Text>
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            styles.shortcutBtn,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => navigation.navigate('BuyCableTv')}
-        >
-          <Text style={[styles.shortcutTitle, { color: colors.textPrimary }]}>Cable TV</Text>
-          <Text style={[styles.shortcutDesc, { color: colors.textSecondary }]}>DStv, GOtv, StarTimes</Text>
-        </Pressable>
+      {/* Single 4-Item Merchant Service Strip */}
+      <View
+        style={{
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderWidth: 1,
+          borderRadius: 20,
+          padding: 12,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          gap: 6,
+          marginBottom: 14,
+        }}
+      >
+        {(
+          [
+            { route: 'BuyData' as const, icon: 'wifi' as const, label: 'Data' },
+            { route: 'BuyAirtime' as const, icon: 'phone-portrait-outline' as const, label: 'Airtime' },
+            { route: 'BuyElectricity' as const, icon: 'flash-outline' as const, label: 'Power' },
+            { route: 'BuyCableTv' as const, icon: 'tv-outline' as const, label: 'Cable' },
+          ]
+        ).map((item) => (
+          <Pressable
+            key={item.label}
+            style={({ pressed }) => [
+              { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 6 },
+              pressed && { opacity: 0.75, transform: [{ scale: 0.96 }] },
+            ]}
+            onPress={() => navigation.navigate(item.route)}
+          >
+            <View
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 14,
+                backgroundColor: '#EAF0FF',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name={item.icon} size={20} color="#0B3CFF" />
+            </View>
+            <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: colors.textPrimary }} numberOfLines={1}>
+              {item.label}
+            </Text>
+          </Pressable>
+        ))}
       </View>
 
-      {(summary.totalOrdersCount > 0 || summary.totalSalesVolumeKobo > 0 || summary.totalFundingKobo > 0) ? (
-        <>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            {isLiveSession ? 'Account Performance Overview' : 'Demo Performance Overview'}
-          </Text>
-          <View style={styles.statsGrid}>
-            {summary.totalOrdersCount > 0 ? (
-              <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Orders Recorded</Text>
-                <Text style={[styles.statVal, { color: colors.textPrimary }]}>{summary.totalOrdersCount}</Text>
-                <Text style={[styles.statHint, { color: colors.textSecondary }]}>Data, airtime &amp; bills</Text>
-              </View>
-            ) : null}
-            {summary.totalSalesVolumeKobo > 0 ? (
-              <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Order Volume</Text>
-                <Text style={[styles.statVal, { color: colors.textPrimary, fontVariant: ['tabular-nums'] }]}>{formatKobo(summary.totalSalesVolumeKobo)}</Text>
-                <Text style={[styles.statHint, { color: colors.textSecondary }]}>
-                  {isLiveSession ? 'Recent volume' : 'Demo session total'}
-                </Text>
-              </View>
-            ) : null}
-            {summary.totalFundingKobo > 0 ? (
-              <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Wallet Funded</Text>
-                <Text style={[styles.statValMono, { color: colors.textPrimary }]}>{formatKobo(summary.totalFundingKobo)}</Text>
-                <Text style={[styles.statHint, { color: colors.textSecondary }]}>
-                  {isLiveSession ? 'Verified deposits' : 'Simulated deposits'}
-                </Text>
-              </View>
-            ) : null}
-            <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Reseller Tier</Text>
-              <Text style={[styles.statVal, { color: colors.textPrimary }]}>
-                {summary.resellerLevel}
+      {/* Single Compact Horizontal Performance Strip (hides zero metrics) */}
+      {(summary.totalOrdersCount > 0 || summary.totalSalesVolumeKobo > 0) ? (
+        <View
+          style={{
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderWidth: 1,
+            borderRadius: 20,
+            paddingVertical: 14,
+            paddingHorizontal: 12,
+            flexDirection: 'row',
+            justifyContent: 'space-around',
+            marginBottom: 14,
+          }}
+        >
+          {summary.totalOrdersCount > 0 ? (
+            <View style={{ alignItems: 'center', flex: 1 }}>
+              <Text style={{ fontFamily: THEME.fonts.regular, fontSize: 11, color: colors.textSecondary }}>
+                Orders
               </Text>
-              <Text style={[styles.statHint, { color: colors.textSecondary }]}>Wholesale rates</Text>
+              <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 17, fontWeight: '700', color: colors.textPrimary, fontVariant: ['tabular-nums'], marginTop: 2 }}>
+                {summary.totalOrdersCount}
+              </Text>
             </View>
+          ) : null}
+          {summary.totalSalesVolumeKobo > 0 ? (
+            <View style={{ alignItems: 'center', flex: 1 }}>
+              <Text style={{ fontFamily: THEME.fonts.regular, fontSize: 11, color: colors.textSecondary }}>
+                Volume
+              </Text>
+              <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 17, fontWeight: '700', color: '#0B3CFF', fontVariant: ['tabular-nums'], marginTop: 2 }} numberOfLines={1} adjustsFontSizeToFit>
+                {formatKobo(summary.totalSalesVolumeKobo)}
+              </Text>
+            </View>
+          ) : null}
+          <View style={{ alignItems: 'center', flex: 1 }}>
+            <Text style={{ fontFamily: THEME.fonts.regular, fontSize: 11, color: colors.textSecondary }}>
+              Tier
+            </Text>
+            <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 15, fontWeight: '700', color: colors.textPrimary, marginTop: 2 }} numberOfLines={1}>
+              {summary.resellerLevel}
+            </Text>
           </View>
-        </>
+        </View>
       ) : null}
 
       <View style={styles.sectionHeaderRow}>

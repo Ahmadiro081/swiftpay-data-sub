@@ -90,7 +90,7 @@ export async function mobileApiRequest<T>(
   if (!baseUrl) {
     return {
       success: false,
-      message: 'Laravel API base URL is not configured. Running in offline demo preview mode.',
+      message: 'SwiftPay Laravel API URL is not configured. Set EXPO_PUBLIC_API_BASE_URL in mobile/.env.',
       data: null,
     };
   }

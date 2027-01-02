@@ -127,162 +127,51 @@ export const NETWORK_META: Record<
   },
   '9mobile': {
     name: '9mobile',
-    accentHex: '#0F766E',
-    softBg: 'bg-[#F0FDFA]',
+    accentHex: '#FF5500',
+    softBg: 'bg-orange-50/70',
     borderSelected: 'border-[#0B3CFF] ring-2 ring-[#0B3CFF]/20',
-    textHex: '#115E59',
+    textHex: '#C2410C',
     tagline: 'Corporate & Flexible Validity',
     samplePrefix: '0809 · 0817 · 0818 · 0909',
   },
 };
 
+const NETWORK_LOGO_SRC: Record<NetworkId, string> = {
+  MTN: '/images/networks/mtn.png',
+  Airtel: '/images/networks/airtel.png',
+  Glo: '/images/networks/glo.png',
+  '9mobile': '/images/networks/9mobile.png',
+};
+
 export function NetworkMark({ network, size = 'md' }: { network: NetworkId; size?: 'sm' | 'md' | 'lg' }) {
-  const dims = size === 'sm' ? 'h-7 w-7' : size === 'lg' ? 'h-12 w-12' : 'h-9 w-9';
-
-  if (network === 'MTN') {
-    return (
-      <span
-        className={cn('inline-flex items-center justify-center rounded-xl overflow-hidden shrink-0 select-none', dims)}
-        style={{ backgroundColor: '#FFCC00' }}
-        aria-label="MTN"
-      >
-        <svg viewBox="0 0 40 40" className="h-full w-full">
-          <rect width="40" height="40" rx="10" fill="#FFCC00" />
-          <ellipse cx="20" cy="20" rx="15" ry="9.5" fill="none" stroke="#002D5A" strokeWidth="2.2" />
-          <text
-            x="20"
-            y="23.5"
-            textAnchor="middle"
-            fill="#002D5A"
-            fontSize="10.5"
-            fontWeight="900"
-            fontFamily="Arial, sans-serif"
-          >
-            MTN
-          </text>
-        </svg>
-      </span>
-    );
-  }
-
-  if (network === 'Airtel') {
-    return (
-      <span
-        className={cn('inline-flex items-center justify-center rounded-xl overflow-hidden shrink-0 select-none', dims)}
-        style={{ backgroundColor: '#E40000' }}
-        aria-label="Airtel"
-      >
-        <svg viewBox="0 0 40 40" className="h-full w-full">
-          <rect width="40" height="40" rx="10" fill="#E40000" />
-          <path
-            d="M12 24 C14 14, 24 10, 29 14 C32 16.5, 29 21, 23 20.5 C19 20, 17.5 17, 21 15.5"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-          />
-          <text
-            x="20"
-            y="31"
-            textAnchor="middle"
-            fill="#FFFFFF"
-            fontSize="8.5"
-            fontWeight="800"
-            fontStyle="italic"
-            fontFamily="Arial, sans-serif"
-          >
-            airtel
-          </text>
-        </svg>
-      </span>
-    );
-  }
-
-  if (network === 'Glo') {
-    return (
-      <span
-        className={cn('inline-flex items-center justify-center rounded-xl overflow-hidden shrink-0 select-none', dims)}
-        style={{ backgroundColor: '#00A859' }}
-        aria-label="Glo"
-      >
-        <svg viewBox="0 0 40 40" className="h-full w-full">
-          <rect width="40" height="40" rx="10" fill="#00A859" />
-          <circle cx="20" cy="20" r="13.5" fill="none" stroke="#FFFFFF" strokeWidth="1.8" opacity="0.9" />
-          <text
-            x="20"
-            y="24"
-            textAnchor="middle"
-            fill="#FFFFFF"
-            fontSize="12"
-            fontWeight="900"
-            fontFamily="Arial, sans-serif"
-          >
-            glo
-          </text>
-        </svg>
-      </span>
-    );
-  }
+  const dims = size === 'sm' ? 'h-[22px] w-[22px]' : size === 'lg' ? 'h-9 w-9' : 'h-7 w-7';
+  const isT2 = network === '9mobile';
 
   return (
     <span
-      className={cn('inline-flex items-center justify-center rounded-xl overflow-hidden shrink-0 select-none', dims)}
-      style={{ backgroundColor: '#006B4D' }}
-      aria-label="9mobile"
+      className={cn(
+        'inline-flex items-center justify-center rounded-full overflow-hidden shrink-0 select-none ring-1 ring-black/10',
+        isT2 ? 'bg-white p-0.5' : '',
+        dims
+      )}
+      aria-label={network}
     >
-      <svg viewBox="0 0 40 40" className="h-full w-full">
-        <rect width="40" height="40" rx="10" fill="#006B4D" />
-        <circle cx="20" cy="16.5" r="7" fill="none" stroke="#A3E635" strokeWidth="2.4" />
-        <text
-          x="20"
-          y="20"
-          textAnchor="middle"
-          fill="#FFFFFF"
-          fontSize="10.5"
-          fontWeight="900"
-          fontFamily="Arial, sans-serif"
-        >
-          9
-        </text>
-        <text
-          x="20"
-          y="32"
-          textAnchor="middle"
-          fill="#A3E635"
-          fontSize="7.2"
-          fontWeight="800"
-          fontFamily="Arial, sans-serif"
-        >
-          9mobile
-        </text>
-      </svg>
+      <img
+        src={NETWORK_LOGO_SRC[network]}
+        alt={`${network} logo`}
+        className={cn('h-full w-full rounded-full', isT2 ? 'object-contain' : 'object-cover')}
+        loading="lazy"
+      />
     </span>
   );
 }
 
-export function DemoNotice({
-  title = 'Demo Simulation Mode',
-  message,
-  compact = false,
-}: {
+export function DemoNotice(_props: {
   title?: string;
   message: string;
   compact?: boolean;
 }) {
-  return (
-    <div
-      className={cn(
-        'rounded-xl border border-[#2474E8]/20 bg-[#EAF2FF]/70 text-[#101D35] flex items-start gap-3',
-        compact ? 'px-4 py-2.5 text-xs' : 'p-4 text-sm'
-      )}
-    >
-      <Info className="h-4 w-4 text-[#0B3CFF] shrink-0 mt-0.5" />
-      <div className="leading-relaxed">
-        <span className="font-semibold text-[#101D35]">{title}: </span>
-        <span className="text-[#64748B]">{message}</span>
-      </div>
-    </div>
-  );
+  return null;
 }
 
 export function ReceiptModal({

@@ -662,7 +662,7 @@ export function BuyDataPage() {
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
               1. Select Network
             </p>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {availableNetworks.map((net) => {
                 const active = selectedNetwork === net;
                 return (
@@ -678,27 +678,29 @@ export function BuyDataPage() {
                       setSubmitError(null);
                     }}
                     className={cn(
-                      'relative flex flex-col items-center justify-center gap-1 rounded-[14px] border py-2.5 px-1.5 transition-colors cursor-pointer',
+                      'relative flex items-center justify-between gap-2 h-12 rounded-[14px] border px-3 transition-colors cursor-pointer',
                       active
                         ? 'border-[#0B3CFF] bg-[#EAF0FF]'
-                        : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                        : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1] hover:bg-[#F6F8FF]'
                     )}
                   >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <NetworkMark network={net} size="md" />
+                      <span
+                        className={cn(
+                          'text-[13px] font-semibold truncate',
+                          active ? 'text-[#071633]' : 'text-[#475569]'
+                        )}
+                      >
+                        {net}
+                      </span>
+                    </span>
                     {active && (
                       <span
-                        className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#00C2FF]"
+                        className="h-2 w-2 rounded-full bg-[#00C2FF] shrink-0"
                         aria-hidden="true"
                       />
                     )}
-                    <NetworkMark network={net} size="md" />
-                    <span
-                      className={cn(
-                        'text-[12px] font-semibold',
-                        active ? 'text-[#071633]' : 'text-[#6B7280]'
-                      )}
-                    >
-                      {net}
-                    </span>
                   </button>
                 );
               })}

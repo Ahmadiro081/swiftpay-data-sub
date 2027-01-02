@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -423,40 +424,36 @@ const MOBILE_NET_COLORS: Record<NetworkId, string> = {
   MTN: '#FFCC00',
   Airtel: '#E40000',
   Glo: '#00A859',
-  '9mobile': '#006B4D',
+  '9mobile': '#FF5500',
+};
+
+const MOBILE_NETWORK_LOGOS: Record<NetworkId, number> = {
+  MTN: require('../../assets/networks/mtn.png'),
+  Airtel: require('../../assets/networks/airtel.png'),
+  Glo: require('../../assets/networks/glo.png'),
+  '9mobile': require('../../assets/networks/9mobile.png'),
 };
 
 function NetworkLogoBadge({ network }: { network: NetworkId }) {
-  if (network === 'MTN') {
-    return (
-      <View style={[styles.networkBrandBox, { backgroundColor: '#FFCC00' }]}>
-        <View style={styles.mtnOval}>
-          <Text style={styles.mtnOvalText}>MTN</Text>
-        </View>
-      </View>
-    );
-  }
-  if (network === 'Airtel') {
-    return (
-      <View style={[styles.networkBrandBox, { backgroundColor: '#E40000' }]}>
-        <Text style={styles.airtelMarkText}>airtel</Text>
-      </View>
-    );
-  }
-  if (network === 'Glo') {
-    return (
-      <View style={[styles.networkBrandBox, { backgroundColor: '#00A859' }]}>
-        <View style={styles.gloRing}>
-          <Text style={styles.gloMarkText}>glo</Text>
-        </View>
-      </View>
-    );
-  }
+  const isT2 = network === '9mobile';
   return (
-    <View style={[styles.networkBrandBox, { backgroundColor: '#006B4D' }]}>
-      <View style={styles.nineRing}>
-        <Text style={styles.nineNumText}>9</Text>
-      </View>
+    <View
+      style={[
+        styles.networkBrandBox,
+        {
+          backgroundColor: isT2 ? '#FFFFFF' : MOBILE_NET_COLORS[network],
+          borderWidth: 1,
+          borderColor: 'rgba(15, 23, 42, 0.1)',
+          overflow: 'hidden',
+          padding: isT2 ? 2 : 0,
+        },
+      ]}
+    >
+      <Image
+        source={MOBILE_NETWORK_LOGOS[network]}
+        style={{ width: '100%', height: '100%', borderRadius: 14 }}
+        resizeMode={isT2 ? 'contain' : 'cover'}
+      />
     </View>
   );
 }
@@ -3027,18 +3024,18 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: THEME.colors.border,
     backgroundColor: THEME.colors.white,
-    paddingVertical: 11,
+    paddingVertical: 8,
     paddingHorizontal: 4,
-    gap: 5,
+    gap: 4,
   },
   networkSquareTileActive: {
     borderColor: THEME.colors.electricBlue,
     backgroundColor: THEME.colors.softBlue,
   },
   networkBrandBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },

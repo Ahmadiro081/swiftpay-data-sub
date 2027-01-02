@@ -2,11 +2,11 @@ import type { KoboAmount, NetworkId, ResellerLevel } from '../types/contracts';
 
 export const BUSINESS_IDENTITY = {
   name: 'SWIFTPAY DATA SUB',
-  shortCode: 'DDS',
+  shortCode: 'SWIFTPAY',
   supportEmail: 'support@swiftpaydatasub.com.ng',
-  supportPhone: '08111335568 / +234 812 778 8790',
-  whatsappNumber: '08111335568',
-  whatsappUrl: 'https://wa.me/2348111335568',
+  supportPhone: '08146557980',
+  whatsappNumber: '08146557980',
+  whatsappUrl: 'https://wa.me/2348146557980',
   headquarters: 'Katsina State, Nigeria',
 } as const;
 

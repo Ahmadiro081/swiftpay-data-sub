@@ -434,6 +434,7 @@ export function ConfirmModal({
 }
 
 export function TransactionRow({
+  icon,
   title,
   subtitle,
   amountNaira,
@@ -441,6 +442,7 @@ export function TransactionRow({
   status,
   onClick,
 }: {
+  icon?: React.ReactNode;
   title: string;
   subtitle: string;
   amountNaira: number;
@@ -454,9 +456,12 @@ export function TransactionRow({
       onClick={onClick}
       className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F6F8FF] transition-colors cursor-pointer"
     >
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-[#111827] truncate">{title}</p>
-        <p className="text-xs text-[#6B7280] mt-0.5 truncate">{subtitle}</p>
+      <div className="flex items-center gap-3 min-w-0">
+        {icon ? <div className="shrink-0">{icon}</div> : null}
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-[#111827] truncate">{title}</p>
+          <p className="text-xs text-[#6B7280] mt-0.5 truncate">{subtitle}</p>
+        </div>
       </div>
       <div className="text-right shrink-0 space-y-1">
         <p

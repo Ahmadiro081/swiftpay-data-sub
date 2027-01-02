@@ -83,19 +83,19 @@
 
           <!-- Footer -->
           <tr>
-            <td bgcolor="#F8FAFC" class="email-footer" style="background-color:#F8FAFC;padding:20px 32px;border-top:1px solid #E5E7EB;color:#6B7280;">
-              <p style="margin:0;font-size:12px;font-weight:700;color:#0B1F4A;">
+            <td bgcolor="#F6F8FF" class="email-footer" style="background-color:#F6F8FF;padding:20px 32px;border-top:1px solid #E2E8F0;color:#64748B;">
+              <p style="margin:0;font-size:12px;font-weight:700;color:#071633;">
                 SWIFTPAY DATA SUB
               </p>
-              <p style="margin:6px 0 0;font-size:12px;line-height:1.5;color:#6B7280;">
+              <p style="margin:6px 0 0;font-size:12px;line-height:1.5;color:#64748B;">
                 Support:
-                <a href="mailto:{{ $supportEmail ?? 'support@swiftpaydatasub.com.ng' }}" style="color:#2563EB;text-decoration:none;">{{ $supportEmail ?? 'support@swiftpaydatasub.com.ng' }}</a>
+                <a href="mailto:{{ $supportEmail ?? 'support@swiftpaydatasub.com.ng' }}" style="color:#0B3CFF;text-decoration:none;">{{ $supportEmail ?? 'support@swiftpaydatasub.com.ng' }}</a>
                 &middot; WhatsApp:
-                <a href="{{ $supportWhatsappUrl ?? 'https://wa.me/2348111335568' }}" style="color:#2563EB;text-decoration:none;">{{ $supportWhatsappDisplay ?? '08111335568' }}</a>
+                <a href="{{ $supportWhatsappUrl ?? 'https://wa.me/2348146557980' }}" style="color:#0B3CFF;text-decoration:none;">{{ $supportWhatsappDisplay ?? '08146557980' }}</a>
                 &middot;
-                <a href="{{ $privacyUrl ?? 'https://swiftpaydatasub.com.ng/privacy-policy' }}" style="color:#2563EB;text-decoration:none;">Privacy Policy</a>
+                <a href="{{ $privacyUrl ?? 'https://swiftpaydatasub.com.ng/privacy-policy' }}" style="color:#0B3CFF;text-decoration:none;">Privacy Policy</a>
               </p>
-              <p style="margin:8px 0 0;font-size:11px;line-height:1.5;color:#6B7280;">
+              <p style="margin:8px 0 0;font-size:11px;line-height:1.5;color:#64748B;">
                 You received this email because you have an account on SWIFTPAY DATA SUB.
               </p>
             </td>

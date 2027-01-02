@@ -2152,9 +2152,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [restoringSession, setRestoringSession] = useState<boolean>(
     Boolean((process.env.EXPO_PUBLIC_API_BASE_URL || '').trim())
   );
-  const [transactions, setTransactions] = useState<WalletTransaction[]>(DEMO_TRANSACTIONS);
-  const [products] = useState<VTUProduct[]>(DEMO_PRODUCTS);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(DEMO_NOTIFICATIONS);
+  const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
+  const [products] = useState<VTUProduct[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [localPreferences, setLocalPreferences] = useState<LocalDemoPreferences>(DEFAULT_LOCAL_PREFERENCES);
   const [biometricAvailability, setBiometricAvailability] = useState<BiometricAvailability | null>(
@@ -2164,11 +2164,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [biometricAccountHint, setBiometricAccountHint] = useState<BiometricAccountHint | null>(null);
   const [biometricBusy, setBiometricBusy] = useState(false);
   const [rememberedUser, setRememberedUser] = useState<RememberedLoginUser | null>(null);
-  const usedIdempotencyKeysRef = useRef<Set<string>>(
-    new Set(DEMO_TRANSACTIONS.map((tx) => tx.idempotencyKey))
-  );
+  const usedIdempotencyKeysRef = useRef<Set<string>>(new Set());
 
-  const isDemoMode = !(process.env.EXPO_PUBLIC_API_BASE_URL || '').trim();
+  const isDemoMode = false;
   const googleAuthConfigured = Boolean((process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID || '').trim());
 
   const saveRememberedUserProfile = useCallback(async (profile: User) => {
@@ -2324,25 +2322,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [isDemoMode]);
 
   const signInDemo = () => {
-    setAuthSource('demo');
-    setUser(DEMO_USER);
-    setWallet(DEMO_WALLET);
-    setTransactions(DEMO_TRANSACTIONS);
-    setWalletTransactionPagination(null);
-    setWalletDataError(null);
-    usedIdempotencyKeysRef.current = new Set(DEMO_TRANSACTIONS.map((tx) => tx.idempotencyKey));
+    mobileNotify.error('Demo mode is disabled. Please sign in using the live Laravel server.');
   };
 
   const signInDemoReseller = () => {
-    setAuthSource('demo');
-    setUser(DEMO_RESELLER_USER);
-    setWallet(DEMO_RESELLER_WALLET);
-    setTransactions(DEMO_RESELLER_TRANSACTIONS);
-    setWalletTransactionPagination(null);
-    setWalletDataError(null);
-    usedIdempotencyKeysRef.current = new Set(
-      DEMO_RESELLER_TRANSACTIONS.map((tx) => tx.idempotencyKey)
-    );
+    mobileNotify.error('Demo mode is disabled. Please sign in using the live Laravel server.');
   };
 
   const clearExpiredLaravelSession = async () => {

@@ -696,12 +696,6 @@ export function LoginPage() {
     }
   };
 
-  const handleQuickDemo = () => {
-    const u = loginAsDemoPersona('customer');
-    toast.success(`Demo session started for ${u.fullName}.`);
-    redirectForRole(u.role);
-  };
-
   const hour = new Date().getHours();
   const greeting =
     hour < 12 ? 'Welcome, Good Morning' : hour < 17 ? 'Welcome, Good Afternoon' : 'Welcome, Good Evening';
@@ -847,19 +841,6 @@ export function LoginPage() {
         </p>
       </form>
 
-      {/* Single-click demo access (offline demo mode only) */}
-      {!integrationConfig.laravelApiConfigured && (
-        <div className="mt-5 pt-4 border-t border-[#E2E8F0]">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleQuickDemo}
-            className="w-full h-11 rounded-[14px] bg-[#EAF0FF] hover:bg-[#DBEAFE] text-[#0B3CFF] text-[13px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
-          >
-            Instant Demo Sign In
-          </button>
-        </div>
-      )}
     </AuthShell>
   );
 }
@@ -1659,9 +1640,9 @@ export function VerifyEmailPage() {
     | null;
 
   const hasLiveToken = Boolean(isLiveSession && getStoredWebAuthToken());
-  const isDemoOffline = !integrationConfig.laravelApiConfigured;
+  const isDemoOffline = false;
 
-  const [code, setCode] = useState(isDemoOffline ? '240819' : '');
+  const [code, setCode] = useState('');
   const [errorMsg, setErrorMsg] = useState(
     !isDemoOffline && navState?.otpDeliveryFailed
       ? navState.otpNotice ||

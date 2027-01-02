@@ -8,10 +8,11 @@ import { isAdminRole } from '../../types';
 import { cn } from '../../utils/cn';
 
 const NAV_LINKS = [
-  { to: '/pricing', label: 'Data Plans' },
-  { to: '/services', label: 'Airtime' },
-  { to: '/register', label: 'Reseller' },
-  { to: '/contact', label: 'Support' },
+  { to: '/', label: 'Home' },
+  { to: '/services', label: 'Services' },
+  { to: '/pricing', label: 'Pricing' },
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
 ] as const;
 
 export function PublicLayout() {
@@ -44,6 +45,7 @@ export function PublicLayout() {
               <NavLink
                 key={item.to}
                 to={item.to}
+                end={item.to === '/'}
                 className={({ isActive }) =>
                   cn(
                     'px-3.5 py-2 rounded-[8px] text-sm font-medium transition-colors',
@@ -107,6 +109,7 @@ export function PublicLayout() {
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  end={item.to === '/'}
                   className={({ isActive }) =>
                     cn(
                       'block rounded-[8px] px-3.5 py-2.5 text-sm font-medium transition-colors',
@@ -243,15 +246,25 @@ export function PublicLayout() {
                     Privacy Policy
                   </Link>
                 </li>
+                <li>
+                  <Link to="/terms" className="hover:text-white transition-colors">
+                    Terms of Service
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
 
           <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#94A3B8]">
             <p>&copy; {currentYear} SWIFTPAY DATA SUB. All rights reserved.</p>
-            <Link to="/privacy-policy" className="hover:text-white transition-colors">
-              Privacy Policy
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link to="/privacy-policy" className="hover:text-white transition-colors">
+                Privacy Policy
+              </Link>
+              <Link to="/terms" className="hover:text-white transition-colors">
+                Terms of Service
+              </Link>
+            </div>
           </div>
         </div>
       </footer>

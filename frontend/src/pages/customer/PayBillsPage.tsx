@@ -669,7 +669,7 @@ export function PayBillsPage() {
         return executeSimulatedPurchase({
           service: 'Education PIN',
           provider: item.provider,
-          recipient: currentUser?.email || 'customer@demo.ng',
+          recipient: currentUser?.email || '',
           planName: `${item.name} × ${eduQty}`,
           amount: item.price * eduQty,
           fee: 0,

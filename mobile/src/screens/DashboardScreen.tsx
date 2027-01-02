@@ -49,6 +49,13 @@ function formatShortDate(iso: string): string {
   });
 }
 
+const DASHBOARD_NETWORK_LOGOS: Record<NetworkId, number> = {
+  MTN: require('../../assets/networks/mtn.png'),
+  Airtel: require('../../assets/networks/airtel.png'),
+  Glo: require('../../assets/networks/glo.png'),
+  '9mobile': require('../../assets/networks/9mobile.png'),
+};
+
 export function DashboardScreen() {
   const {
     user,
@@ -561,51 +568,72 @@ export function DashboardScreen() {
               </Text>
             </Pressable>
           </View>
+
+          {/* Integrated Virtual Account Dock inside the same #071633 card */}
+          {depositAccount?.account_number ? (
+            <Pressable
+              onPress={() =>
+                void Share.share({
+                  message: `Fund my SWIFTPAY DATA SUB wallet:\nBank: ${depositAccount.bank_name || 'Bank'}\nAccount: ${depositAccount.account_number}\nName: ${depositAccount.account_name || user?.fullName || ''}`,
+                })
+              }
+              style={({ pressed }) => [
+                {
+                  marginTop: 14,
+                  paddingTop: 12,
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: 'rgba(255,255,255,0.14)',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                },
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: THEME.fonts.regular, fontSize: 11, color: '#94A3B8' }} numberOfLines={1}>
+                  {depositAccount.bank_name || 'Dedicated Bank Account'}
+                </Text>
+                <Text style={{ fontFamily: THEME.fonts.bold, fontSize: 15, fontWeight: '700', color: '#FFFFFF', fontVariant: ['tabular-nums'], marginTop: 1 }}>
+                  {depositAccount.account_number}
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.10)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 }}>
+                <Ionicons name="copy-outline" size={13} color="#00C2FF" />
+                <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: '#00C2FF' }}>Copy</Text>
+              </View>
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={() => {
+                if (isLiveSession && dvaConfigured) {
+                  setSetupModalOpen(true);
+                } else {
+                  navigation.navigate('MainTabs', { screen: 'Wallet' });
+                }
+              }}
+              style={({ pressed }) => [
+                {
+                  marginTop: 14,
+                  paddingTop: 12,
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: 'rgba(255,255,255,0.14)',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                },
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              <Text style={{ fontFamily: THEME.fonts.medium, fontSize: 12, color: '#CBD5E1' }}>
+                Get your instant deposit account number
+              </Text>
+              <Ionicons name="chevron-forward" size={15} color="#00C2FF" />
+            </Pressable>
+          )}
         </View>
 
-        {/* 3. Quick Actions Row (4): Data, Airtime, Bills, Wallet */}
-        <View
-          style={[
-            styles.servicesCard,
-            { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 20, marginTop: 12 },
-          ]}
-        >
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-            {(
-              [
-                { label: 'Data', icon: 'wifi' as const, onPress: () => navigation.navigate('BuyData') },
-                { label: 'Airtime', icon: 'phone-portrait-outline' as const, onPress: () => navigation.navigate('BuyAirtime') },
-                { label: 'Bills', icon: 'flash-outline' as const, onPress: () => navigation.navigate('BuyElectricity') },
-                { label: 'Wallet', icon: 'wallet-outline' as const, onPress: () => navigation.navigate('MainTabs', { screen: 'Wallet' }) },
-              ]
-            ).map((qa) => (
-              <Pressable
-                key={qa.label}
-                style={({ pressed }) => [
-                  { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 6 },
-                  pressed && styles.pressed,
-                ]}
-                onPress={qa.onPress}
-              >
-                <View
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 22,
-                    backgroundColor: isDark ? '#12295E' : '#EAF0FF',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Ionicons name={qa.icon} size={20} color="#0B3CFF" />
-                </View>
-                <Text style={{ fontFamily: THEME.fonts.medium, fontSize: 12, color: colors.textPrimary }} numberOfLines={1}>
-                  {qa.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
         {!isLiveSession ? (
           <View
             style={[
@@ -629,98 +657,99 @@ export function DashboardScreen() {
           </View>
         ) : null}
 
-        {/* Virtual Account Action Banner / Card (SwiftPay Colors) */}
-        {depositAccount?.account_number ? (
+        {/* 3. Single Unified 5-Item Service Strip (Zero Duplication) */}
+        <View
+          style={[
+            styles.servicesCard,
+            { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 20, marginTop: 12, marginBottom: 12 },
+          ]}
+        >
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 4 }}>
+            {(
+              [
+                { route: 'BuyData' as const, icon: 'wifi' as const, label: 'Data' },
+                { route: 'BuyAirtime' as const, icon: 'phone-portrait-outline' as const, label: 'Airtime' },
+                { route: 'BuyElectricity' as const, icon: 'flash-outline' as const, label: 'Power' },
+                { route: 'BuyCableTv' as const, icon: 'tv-outline' as const, label: 'Cable' },
+                { route: 'BuyEducationPin' as const, icon: 'school-outline' as const, label: 'Exams' },
+              ]
+            ).map((item) => (
+              <Pressable
+                key={item.label}
+                style={({ pressed }) => [
+                  { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 6 },
+                  pressed && { opacity: 0.75, transform: [{ scale: 0.96 }] },
+                ]}
+                onPress={() => navigation.navigate(item.route)}
+              >
+                <View
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 14,
+                    backgroundColor: isDark ? '#12295E' : '#EAF0FF',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Ionicons name={item.icon} size={20} color="#0B3CFF" />
+                </View>
+                <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: colors.textPrimary }} numberOfLines={1}>
+                  {item.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        {/* 4. Compact 1-Line Buy Again Strip */}
+        {lastRepeatableMobileTx ? (
           <Pressable
             onPress={() =>
-              void Share.share({
-                message: `Fund my SWIFTPAY DATA SUB wallet:\nBank: ${depositAccount.bank_name || 'Bank'}\nAccount: ${depositAccount.account_number}\nName: ${depositAccount.account_name || user?.fullName || ''}`,
-              })
+              lastRepeatableMobileTx.isData
+                ? navigation.navigate('BuyData', {
+                    prefillNetwork: lastRepeatableMobileTx.network,
+                    prefillPhone: lastRepeatableMobileTx.phone,
+                  })
+                : navigation.navigate('BuyAirtime', {
+                    prefillNetwork: lastRepeatableMobileTx.network,
+                    prefillPhone: lastRepeatableMobileTx.phone,
+                    prefillAmountNaira: Math.round(lastRepeatableMobileTx.amountKobo / 100),
+                  })
             }
-            style={({ pressed }) => [styles.virtualAcctCard, pressed && styles.pressed]}
-          >
-            <Text style={styles.virtualAcctBank}>
-              {(depositAccount.bank_name || 'VIRTUAL DEPOSIT ACCOUNT').toUpperCase()}
-            </Text>
-            <View style={styles.virtualAcctBottom}>
-              <Text style={styles.virtualAcctOwner} numberOfLines={1}>
-                {depositAccount.account_name || user?.fullName || 'SwiftPay Wallet'}
-              </Text>
-              <View style={styles.virtualAcctNumRow}>
-                <Text style={styles.virtualAcctNum}>{depositAccount.account_number}</Text>
-                <Ionicons name="copy-outline" size={16} color={THEME.colors.white} />
-              </View>
-            </View>
-          </Pressable>
-        ) : (
-          <Pressable
-            onPress={() => {
-              if (isLiveSession && dvaConfigured) {
-                setSetupModalOpen(true);
-              } else {
-                navigation.navigate('MainTabs', { screen: 'Wallet' });
-              }
-            }}
-            style={({ pressed }) => [styles.ctaBanner, pressed && styles.pressed]}
-          >
-            <Text style={styles.ctaBannerText}>
-              Tap here to View / Create your virtual deposit account
-            </Text>
-          </Pressable>
-        )}
-
-        {/* SMART BUY (Mobile Order: 1. Repeat -> 2. Plan Finder -> 3. Favorites -> 4. Services) */}
-        {lastRepeatableMobileTx ? (
-          <View
-            style={[
+            style={({ pressed }) => [
               styles.servicesCard,
-              { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 20, marginBottom: 12 },
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderRadius: 16,
+                marginBottom: 12,
+                paddingVertical: 12,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+              },
+              pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] },
             ]}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-              <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 15, fontWeight: '600', color: colors.textPrimary }}>
-                Buy again
-              </Text>
-              <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: '#0B3CFF' }}>
-                {lastRepeatableMobileTx.network}
-              </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+              <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: isDark ? '#12295E' : '#EAF0FF', alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="refresh" size={18} color="#0B3CFF" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 14, color: colors.textPrimary }} numberOfLines={1}>
+                  Buy again · {lastRepeatableMobileTx.network}
+                </Text>
+                <Text style={{ fontFamily: THEME.fonts.regular, fontSize: 12, color: colors.textSecondary, fontVariant: ['tabular-nums'] }} numberOfLines={1}>
+                  {lastRepeatableMobileTx.maskedPhone} · {formatKobo(lastRepeatableMobileTx.amountKobo)}
+                </Text>
+              </View>
             </View>
-            <Text style={{ fontFamily: THEME.fonts.medium, fontSize: 14, color: colors.textPrimary }} numberOfLines={1}>
-              {lastRepeatableMobileTx.label}
-            </Text>
-            <Text style={{ fontFamily: THEME.fonts.regular, fontSize: 12, color: colors.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] }}>
-              {lastRepeatableMobileTx.maskedPhone} · {formatKobo(lastRepeatableMobileTx.amountKobo)}
-            </Text>
-            <Pressable
-              onPress={() =>
-                lastRepeatableMobileTx.isData
-                  ? navigation.navigate('BuyData', {
-                      prefillNetwork: lastRepeatableMobileTx.network,
-                      prefillPhone: lastRepeatableMobileTx.phone,
-                    })
-                  : navigation.navigate('BuyAirtime', {
-                      prefillNetwork: lastRepeatableMobileTx.network,
-                      prefillPhone: lastRepeatableMobileTx.phone,
-                      prefillAmountNaira: Math.round(lastRepeatableMobileTx.amountKobo / 100),
-                    })
-              }
-              style={({ pressed }) => [
-                {
-                  marginTop: 10,
-                  height: 44,
-                  borderRadius: 14,
-                  backgroundColor: '#0B3CFF',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 14, fontWeight: '600', color: '#FFFFFF' }}>
-                Repeat
-              </Text>
-            </Pressable>
-          </View>
+            <View style={{ backgroundColor: '#0B3CFF', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 }}>
+              <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: '#FFFFFF' }}>Repeat</Text>
+            </View>
+          </Pressable>
         ) : null}
 
         {effectiveSmartPlans.length > 0 ? (
@@ -754,6 +783,9 @@ export function DashboardScreen() {
                         key={net}
                         onPress={() => setFinderNetwork(net)}
                         style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 6,
                           paddingHorizontal: 10,
                           paddingVertical: 6,
                           borderRadius: 999,
@@ -762,6 +794,18 @@ export function DashboardScreen() {
                           backgroundColor: active ? (isDark ? '#12295E' : '#EAF0FF') : 'transparent',
                         }}
                       >
+                        <Image
+                          source={DASHBOARD_NETWORK_LOGOS[net]}
+                          style={{
+                            width: 18,
+                            height: 18,
+                            borderRadius: 9,
+                            borderWidth: 1,
+                            borderColor: 'rgba(15, 23, 42, 0.1)',
+                            backgroundColor: net === '9mobile' ? '#FFFFFF' : 'transparent',
+                          }}
+                          resizeMode={net === '9mobile' ? 'contain' : 'cover'}
+                        />
                         <Text style={{ fontFamily: THEME.fonts.semibold, fontSize: 12, color: active ? '#0B3CFF' : colors.textSecondary }}>
                           {net}
                         </Text>
@@ -942,40 +986,6 @@ export function DashboardScreen() {
             </ScrollView>
           </View>
         ) : null}
-
-        {/* 3-Column Tinted Service Icon Grid Card (Template Style) */}
-        <View
-          style={[
-            styles.servicesCard,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <View style={styles.threeColGrid}>
-            {(
-              [
-                { route: 'BuyAirtime' as const, icon: 'phone-portrait-outline' as const, label: 'Airtime', bg: isDark ? '#3B2814' : 'rgba(245, 158, 11, 0.14)', fg: '#D97706' },
-                { route: 'BuyData' as const, icon: 'wifi' as const, label: 'Data', bg: isDark ? '#162C4E' : 'rgba(37, 99, 235, 0.12)', fg: '#0B3CFF' },
-                { route: 'BuyElectricity' as const, icon: 'flash-outline' as const, label: 'Power', bg: isDark ? '#3B1810' : 'rgba(249, 115, 22, 0.12)', fg: '#EA580C' },
-                { route: 'BuyCableTv' as const, icon: 'tv-outline' as const, label: 'Cable', bg: isDark ? '#2E1647' : 'rgba(168, 85, 247, 0.12)', fg: '#9333EA' },
-                { route: 'BuyEducationPin' as const, icon: 'school-outline' as const, label: 'Exams', bg: isDark ? '#0D332B' : 'rgba(16, 185, 129, 0.12)', fg: '#0B3CFF' },
-                { route: 'Referrals' as const, icon: 'people-outline' as const, label: 'Referrals', bg: isDark ? '#162C4E' : 'rgba(14, 165, 233, 0.12)', fg: '#0284C7' },
-              ]
-            ).map((item) => (
-              <Pressable
-                key={item.label}
-                style={({ pressed }) => [styles.threeColItem, pressed && styles.pressed]}
-                onPress={() => navigation.navigate(item.route)}
-              >
-                <View style={[styles.threeColIconBox, { backgroundColor: item.bg }]}>
-                  <Ionicons name={item.icon} size={20} color={item.fg} />
-                </View>
-                <Text style={[styles.fourColLabel, { color: colors.textPrimary }]} numberOfLines={1}>
-                  {item.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
 
         {savedBeneficiaries.length > 0 ? (
           <>

@@ -119,32 +119,14 @@ function sanitizePersistedUsers(rawUsers: unknown, fallback: UserProfile[]): Use
 }
 
 function loadPersistedState(): DemoDatabaseState {
-  const defaults = getDefaultDatabaseState();
+  // Purge any legacy browser demo storage so only live Laravel API state is used.
   try {
-    const raw = localStorage.getItem(DEMO_STORAGE_KEYS.STATE);
-    if (!raw) return defaults;
-    const parsed = JSON.parse(raw) as Partial<DemoDatabaseState>;
-    if (!parsed || typeof parsed !== 'object') return defaults;
-    return {
-      users: sanitizePersistedUsers(parsed.users, defaults.users),
-      dataPlans: Array.isArray(parsed.dataPlans) && parsed.dataPlans.length > 0 ? parsed.dataPlans : defaults.dataPlans,
-      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : defaults.transactions,
-      walletActivities: Array.isArray(parsed.walletActivities) ? parsed.walletActivities : defaults.walletActivities,
-      deposits: Array.isArray(parsed.deposits) ? parsed.deposits : defaults.deposits,
-      withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : defaults.withdrawals,
-      resellerCustomers: Array.isArray(parsed.resellerCustomers) ? parsed.resellerCustomers : defaults.resellerCustomers,
-      referrals: Array.isArray(parsed.referrals) ? parsed.referrals : defaults.referrals,
-      commissions: Array.isArray(parsed.commissions) ? parsed.commissions : defaults.commissions,
-      tickets: Array.isArray(parsed.tickets) ? parsed.tickets : defaults.tickets,
-      auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : defaults.auditLogs,
-      serviceProviders: Array.isArray(parsed.serviceProviders) && parsed.serviceProviders.length > 0 ? parsed.serviceProviders : defaults.serviceProviders,
-      staff: Array.isArray(parsed.staff) && parsed.staff.length > 0 ? parsed.staff : defaults.staff,
-      settings: parsed.settings && typeof parsed.settings === 'object' ? { ...defaults.settings, ...parsed.settings } : defaults.settings,
-      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : defaults.sessions,
-    };
+    localStorage.removeItem(DEMO_STORAGE_KEYS.STATE);
+    localStorage.removeItem(DEMO_STORAGE_KEYS.SESSION_USER_ID);
   } catch {
-    return defaults;
+    // Ignore storage errors in restricted browsing modes
   }
+  return getDefaultDatabaseState();
 }
 
 export interface PurchaseInput {
@@ -424,37 +406,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [restoringSession, setRestoringSession] = useState<boolean>(() =>
     Boolean(integrationConfig.laravelApiConfigured && initialWebToken)
   );
-  const [sessionUserId, setSessionUserId] = useState<string | null>(() => {
-    try {
-      return resolveInitialSessionUserId(
-        localStorage.getItem(DEMO_STORAGE_KEYS.SESSION_USER_ID),
-        Boolean(initialWebToken),
-        integrationConfig.laravelApiConfigured
-      );
-    } catch {
-      return null;
-    }
-  });
+  const [sessionUserId, setSessionUserId] = useState<string | null>(null);
 
   useEffect(() => {
     try {
-      localStorage.setItem(DEMO_STORAGE_KEYS.STATE, JSON.stringify(state));
-    } catch {
-      // Ignore quota errors in restricted sandboxes
-    }
-  }, [state]);
-
-  useEffect(() => {
-    try {
-      if (sessionUserId) {
-        localStorage.setItem(DEMO_STORAGE_KEYS.SESSION_USER_ID, sessionUserId);
-      } else {
-        localStorage.removeItem(DEMO_STORAGE_KEYS.SESSION_USER_ID);
-      }
+      localStorage.removeItem(DEMO_STORAGE_KEYS.STATE);
+      localStorage.removeItem(DEMO_STORAGE_KEYS.SESSION_USER_ID);
     } catch {
       // Ignore storage errors
     }
-  }, [sessionUserId]);
+  }, []);
 
   const stateRef = useRef<DemoDatabaseState>(state);
   stateRef.current = state;

@@ -165,7 +165,7 @@ class AuthController extends Controller
                 'status' => 'active',
             ]);
 
-            $token = $user->createToken('danmusa-api')->plainTextToken;
+            $token = $user->createToken('swiftpay-api')->plainTextToken;
 
             return [
                 'user' => $user,
@@ -301,7 +301,7 @@ class AuthController extends Controller
             $this->notifyAdminLogin($user, $request);
         }
 
-        $token = $user->createToken('danmusa-api')->plainTextToken;
+        $token = $user->createToken('swiftpay-api')->plainTextToken;
 
         return response()->json([
             'success' => true,
@@ -708,7 +708,7 @@ class AuthController extends Controller
                 ]
             );
 
-            $token = $user->createToken('danmusa-google-api')->plainTextToken;
+            $token = $user->createToken('swiftpay-google-api')->plainTextToken;
 
             return [
                 'user' => $user,

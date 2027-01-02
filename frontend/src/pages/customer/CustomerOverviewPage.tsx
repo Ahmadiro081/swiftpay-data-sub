@@ -30,7 +30,7 @@ import {
   toggleFavoritePlanRef,
   type FavoritePlanRef,
 } from '../../utils/smartBuy';
-import { DemoNotice, ReceiptModal } from '../../components/common/BrandAndNetwork';
+import { DemoNotice, NetworkMark, ReceiptModal } from '../../components/common/BrandAndNetwork';
 import {
   FavoritePlansStrip,
   PlanFinderCard,
@@ -488,14 +488,13 @@ export function CustomerOverviewPage() {
         </Link>
       </div>
 
-      {/* Desktop top row: Wallet (7/12) + Quick Actions & Referral (5/12); Mobile: strict 1-2-3-4-5-6 single column */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-7 flex flex-col">
-          {/* 2. Flat Dark Wallet Card */}
-          <div className="rounded-[20px] bg-[#071633] text-white p-5 space-y-4 flex-1 flex flex-col justify-between">
+      {/* 2. Flagship Unified Wallet + Dedicated Bank Account Card (#071633) */}
+      <div className="rounded-[20px] bg-[#071633] text-white p-5 sm:p-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div className="md:col-span-7 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[12px] text-slate-300 font-medium flex items-center gap-1.5">
-                <Wallet className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+                <Wallet className="h-3.5 w-3.5 text-[#00C2FF]" strokeWidth={DS_ICON_STROKE} />
                 <span>Wallet Balance</span>
               </p>
               <button
@@ -512,105 +511,128 @@ export function CustomerOverviewPage() {
               </button>
             </div>
 
-            <p className="font-sans font-bold text-[32px] leading-tight tabular-nums text-white">
+            <p className="font-sans font-bold text-[32px] sm:text-[36px] leading-tight tabular-nums tracking-tight text-white">
               {hideBalance ? '₦••••' : <MoneyText amountNaira={currentUser?.walletBalance ?? 0} />}
             </p>
 
-            {depositAccount?.account_number ? (
-              <button
-                type="button"
-                onClick={() => copyText(depositAccount.account_number!, 'Account number')}
-                className="w-full rounded-[14px] bg-white/10 hover:bg-white/15 px-3 py-2 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer"
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Link
+                to="/dashboard/wallet"
+                className="inline-flex items-center justify-center gap-2 rounded-[14px] bg-[#00C2FF] hover:bg-[#00A8E0] text-[#071633] font-semibold text-[14px] h-11 px-5 transition-colors"
               >
-                <div className="min-w-0">
-                  <p className="text-[12px] text-slate-300 truncate">
-                    {depositAccount.bank_name || 'Dedicated Bank Account'}
-                  </p>
-                  <p className="text-[13px] font-semibold tabular-nums text-white">
-                    {depositAccount.account_number}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#00C2FF] shrink-0">
-                  <Copy className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
-                  <span>Copy</span>
-                </span>
-              </button>
-            ) : isLiveSession && dvaConfigured ? (
-              <button
-                type="button"
-                onClick={() => setSetupModalOpen(true)}
-                className="w-full rounded-[14px] bg-white/10 hover:bg-white/15 text-slate-200 text-[12px] font-semibold text-center py-2 px-3 transition-colors cursor-pointer"
+                <Plus className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
+                <span>Fund Wallet</span>
+              </Link>
+              <Link
+                to="/dashboard/transactions"
+                className="inline-flex items-center justify-center gap-1.5 rounded-[14px] bg-white/10 hover:bg-white/15 text-white font-semibold text-[14px] h-11 px-4 transition-colors"
               >
-                Get Your Dedicated Bank Account Number
-              </button>
-            ) : null}
-
-            <Link
-              to="/dashboard/wallet"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-[14px] bg-[#00C2FF] hover:bg-[#00A8E0] text-[#071633] font-semibold text-[15px] h-12 px-4 transition-colors"
-            >
-              <Plus className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
-              <span>Fund Wallet</span>
-            </Link>
-          </div>
-        </div>
-
-        <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-          {/* 3. Quick Actions Row (4): Data, Airtime, Bills, Wallet */}
-          <Card className="p-4 flex-1 flex flex-col justify-center">
-            <p className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B] mb-3">
-              Quick Actions
-            </p>
-            <div className="grid grid-cols-4 gap-2">
-              {[
-                { to: '/dashboard/buy-data', label: 'Data', icon: Wifi },
-                { to: '/dashboard/buy-airtime', label: 'Airtime', icon: Smartphone },
-                { to: '/dashboard/pay-bills?tab=electricity', label: 'Bills', icon: Zap },
-                { to: '/dashboard/wallet', label: 'Wallet', icon: Wallet },
-              ].map((action) => {
-                const Icon = action.icon;
-                return (
-                  <Link
-                    key={action.label}
-                    to={action.to}
-                    className="flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-[14px] hover:bg-[#F6F8FF] transition-colors"
-                  >
-                    <div className="h-11 w-11 rounded-full bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center">
-                      <Icon className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
-                    </div>
-                    <span className="text-[12px] font-medium text-[#111827] text-center truncate w-full">
-                      {action.label}
-                    </span>
-                  </Link>
-                );
-              })}
+                <span>History</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+              </Link>
             </div>
-          </Card>
+          </div>
 
-          {/* 5. Single Referral Strip (only when referralCode exists) */}
-          {currentUser?.referralCode && (
-            <button
-              type="button"
-              onClick={() => copyText(currentUser.referralCode, 'Referral code')}
-              className="w-full rounded-[20px] bg-white border border-[#E5E7EB] hover:border-[#0B3CFF]/40 px-4 py-3.5 flex items-center justify-between text-[13px] cursor-pointer transition-colors"
-            >
-              <span className="text-[#6B7280]">
-                Referral Code:{' '}
-                <span className="font-semibold text-[#111827]">{currentUser.referralCode}</span>
-              </span>
-              <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0B3CFF]">
-                <Copy className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
-                <span>Copy</span>
-              </span>
-            </button>
-          )}
+          {/* Integrated Virtual Account Panel */}
+          <div className="md:col-span-5 md:border-l md:border-white/10 md:pl-5 pt-4 md:pt-0 border-t border-white/10 md:border-t-0">
+            {depositAccount?.account_number ? (
+              <div className="space-y-2.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Instant Bank Transfer
+                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[12px] text-slate-300 truncate">
+                      {depositAccount.bank_name || 'Dedicated Bank Account'}
+                    </p>
+                    <p className="text-[20px] font-bold tabular-nums tracking-wide text-white mt-0.5">
+                      {depositAccount.account_number}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copyText(depositAccount.account_number!, 'Account number')}
+                    className="h-9 px-3 rounded-[12px] bg-white/10 hover:bg-white/20 text-[#00C2FF] text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+                  >
+                    <Copy className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  Transfer any amount — credits your wallet automatically.
+                </p>
+              </div>
+            ) : isLiveSession && dvaConfigured ? (
+              <div className="space-y-2.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Dedicated Account
+                </p>
+                <p className="text-[13px] text-slate-300 leading-snug">
+                  Generate a dedicated bank account number for instant automatic deposits.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSetupModalOpen(true)}
+                  className="inline-flex items-center justify-center rounded-[12px] bg-white/10 hover:bg-white/20 text-[#00C2FF] text-[13px] font-semibold h-10 px-4 transition-colors cursor-pointer"
+                >
+                  Generate Account Number
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Wallet Funding
+                </p>
+                <p className="text-[13px] text-slate-300 leading-snug">
+                  Fund instantly via bank transfer or card from your Wallet page.
+                </p>
+                <Link
+                  to="/dashboard/wallet"
+                  className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#00C2FF] hover:underline"
+                >
+                  <span>Open Wallet</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* SMART BUY SECTION: Desktop Plan Finder (2/3) + Repeat & Favorites (1/3) */}
-      {(smartBuyPlans.length > 0 || lastRepeatable !== null) && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-8">
+      {/* 3. Single Unified Service Rail (Zero Duplication) */}
+      <Card className="p-3 sm:p-4">
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          {[
+            { to: '/dashboard/buy-data', label: 'Data', icon: Wifi },
+            { to: '/dashboard/buy-airtime', label: 'Airtime', icon: Smartphone },
+            { to: '/dashboard/pay-bills?tab=electricity', label: 'Electricity', icon: Zap },
+            { to: '/dashboard/pay-bills?tab=cable', label: 'Cable TV', icon: Tv },
+            { to: '/dashboard/pay-bills?tab=education', label: 'Exam PINs', icon: GraduationCap },
+            { to: '/dashboard/support', label: 'Support', icon: HelpCircle },
+          ].map((svc) => {
+            const Icon = svc.icon;
+            return (
+              <Link
+                key={svc.label}
+                to={svc.to}
+                className="flex flex-col items-center justify-center gap-2 py-2.5 px-2 rounded-[14px] hover:bg-[#F6F8FF] transition-colors group"
+              >
+                <div className="h-11 w-11 rounded-[14px] bg-[#EAF0FF] group-hover:bg-[#0B3CFF] text-[#0B3CFF] group-hover:text-white flex items-center justify-center transition-colors">
+                  <Icon className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
+                </div>
+                <span className="text-[13px] font-semibold text-[#0A1633] text-center truncate w-full">
+                  {svc.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </Card>
+
+      {/* 4. Main Workspace Grid: Left 7/12 Smart Buy & Saved | Right 5/12 Buy Again & Recent Activity */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-7 space-y-4">
+          {smartBuyPlans.length > 0 && (
             <PlanFinderCard
               plans={smartBuyPlans}
               availableNetworks={smartBuyNetworks}
@@ -619,53 +641,15 @@ export function CustomerOverviewPage() {
                 setFavoritePlans((prev) => toggleFavoritePlanRef(prev, planId, network))
               }
             />
-          </div>
-          <div className="lg:col-span-4 space-y-4">
-            <RepeatLastPurchaseCard item={lastRepeatable} basePrefix="/dashboard" />
-            <FavoritePlansStrip
-              favorites={favoritePlans}
-              plans={smartBuyPlans}
-              onRemove={(planId) =>
-                setFavoritePlans((prev) => removeFavoritePlanRef(prev, planId))
-              }
-            />
-          </div>
-        </div>
-      )}
+          )}
 
-      {/* Desktop second row: Services left (7/12 ~2/3) + Recent Transactions right (5/12 ~1/3) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-7 space-y-4">
-          {/* 4. Services Grid (existing services only) */}
-          <div className="space-y-2.5">
-            <h2 className="font-sans text-[16px] font-semibold text-[#071633]">Services</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {[
-                { to: '/dashboard/buy-data', label: 'Data Bundles', icon: Wifi },
-                { to: '/dashboard/buy-airtime', label: 'Airtime VTU', icon: Smartphone },
-                { to: '/dashboard/pay-bills?tab=electricity', label: 'Electricity', icon: Zap },
-                { to: '/dashboard/pay-bills?tab=cable', label: 'Cable TV', icon: Tv },
-                { to: '/dashboard/pay-bills?tab=education', label: 'Exam PINs', icon: GraduationCap },
-                { to: '/dashboard/support', label: 'Support', icon: HelpCircle },
-              ].map((svc) => {
-                const Icon = svc.icon;
-                return (
-                  <Link
-                    key={svc.label}
-                    to={svc.to}
-                    className="rounded-[20px] bg-white border border-[#E5E7EB] hover:border-[#0B3CFF]/40 p-4 flex items-center gap-3 transition-colors"
-                  >
-                    <div className="h-10 w-10 rounded-full bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
-                      <Icon className="h-5 w-5" strokeWidth={DS_ICON_STROKE} />
-                    </div>
-                    <span className="text-[14px] font-semibold text-[#111827] truncate">
-                      {svc.label}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
+          <FavoritePlansStrip
+            favorites={favoritePlans}
+            plans={smartBuyPlans}
+            onRemove={(planId) =>
+              setFavoritePlans((prev) => removeFavoritePlanRef(prev, planId))
+            }
+          />
 
           {savedBeneficiaries.length > 0 ? (
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -682,22 +666,41 @@ export function CustomerOverviewPage() {
                   <Link
                     key={b.id}
                     to={targetUrl}
-                    className="shrink-0 bg-white rounded-[14px] border border-[#E5E7EB] px-3 py-2 hover:border-[#0B3CFF]/50 transition-colors flex items-center gap-2 text-[12px]"
+                    className="shrink-0 bg-white rounded-[14px] border border-[#E2E8F0] px-3 py-2 hover:border-[#0B3CFF]/50 transition-colors flex items-center gap-2 text-[12px]"
                   >
-                    <span className="font-semibold text-[#111827]">{b.label || b.recipient || 'Saved'}</span>
+                    <span className="font-semibold text-[#0A1633]">{b.label || b.recipient || 'Saved'}</span>
                     <span className="tabular-nums text-[#0B3CFF]">{b.recipient || ''}</span>
                   </Link>
                 );
               })}
             </div>
           ) : null}
+
+          {currentUser?.referralCode && (
+            <button
+              type="button"
+              onClick={() => copyText(currentUser.referralCode, 'Referral code')}
+              className="w-full rounded-[16px] bg-white border border-[#E2E8F0] hover:border-[#0B3CFF]/40 px-4 py-3 flex items-center justify-between text-[13px] cursor-pointer transition-colors"
+            >
+              <span className="text-[#64748B]">
+                Referral Code:{' '}
+                <span className="font-semibold text-[#0A1633]">{currentUser.referralCode}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0B3CFF]">
+                <Copy className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+                <span>Copy</span>
+              </span>
+            </button>
+          )}
         </div>
 
-        <div className="lg:col-span-5">
-          {/* 6. Recent Transactions (max 5) */}
+        <div className="lg:col-span-5 space-y-4">
+          <RepeatLastPurchaseCard item={lastRepeatable} basePrefix="/dashboard" />
+
+          {/* Recent Transactions (max 5, with NetworkMark brand identity) */}
           <Card className="p-0 overflow-hidden">
-            <div className="px-4 py-3.5 border-b border-[#E5E7EB] flex items-center justify-between gap-2">
-              <h3 className="font-sans font-semibold text-[16px] text-[#071633]">Recent Transactions</h3>
+            <div className="px-4 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
+              <h3 className="font-sans font-semibold text-[16px] text-[#0A1633]">Recent Transactions</h3>
               <Link
                 to="/dashboard/transactions"
                 className="text-[13px] font-semibold text-[#0B3CFF] hover:underline inline-flex items-center gap-1 whitespace-nowrap"
@@ -724,30 +727,42 @@ export function CustomerOverviewPage() {
                 actionTo="/dashboard/buy-data"
               />
             ) : (
-              <div className="divide-y divide-[#E5E7EB]">
+              <div className="divide-y divide-[#EEF2F7]">
                 {recentTransactions.map((tx) => {
                   const isCredit = tx.service === 'Wallet Funding' && tx.metadata?.paymentMethod === 'Credit';
+                  const netMatch = (tx.network || tx.planName || '').match(/\b(MTN|Airtel|Glo|9mobile)\b/i);
+                  const detectedNet = netMatch
+                    ? ((netMatch[1].toLowerCase() === 'mtn'
+                        ? 'MTN'
+                        : netMatch[1].toLowerCase() === 'airtel'
+                          ? 'Airtel'
+                          : netMatch[1].toLowerCase() === 'glo'
+                            ? 'Glo'
+                            : '9mobile') as NetworkId)
+                    : null;
                   return (
                     <TransactionRow
                       key={tx.id}
+                      icon={detectedNet ? <NetworkMark network={detectedNet} size="sm" /> : undefined}
                       title={isCredit ? 'Wallet Topup' : tx.service}
                       subtitle={`${tx.planName} · ${formatDateTime(tx.createdAt)}`}
                       amountNaira={tx.totalCost}
                       isCredit={isCredit}
-                  status={tx.status}
-                  onClick={() => setSelectedTx(tx)}
-                />
-              );
-            })}
-          </div>
-        )}
-      </Card>
+                      status={tx.status}
+                      onClick={() => setSelectedTx(tx)}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </Card>
 
-      {/* Spending Summary */}
+      {/* Spending Summary (shown only when completed orders > 0) */}
+      {spendingSummary.orders > 0 && (
       <Card className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-sans font-semibold text-sm text-[#111827]">Spending Summary</h3>
-          <span className="text-[11px] font-medium text-[#6B7280]">
+          <h3 className="font-sans font-semibold text-[15px] text-[#0A1633]">Spending Summary</h3>
+          <span className="text-[12px] font-medium text-[#64748B]">
             {spendingSummary.orders} completed {spendingSummary.orders === 1 ? 'order' : 'orders'}
           </span>
         </div>
@@ -756,17 +771,20 @@ export function CustomerOverviewPage() {
             { label: 'Data Bundles', value: spendingSummary.data },
             { label: 'Airtime Top-ups', value: spendingSummary.airtime },
             { label: 'Bills & Exams', value: spendingSummary.bills },
-          ].map((item) => (
+          ]
+            .filter((item) => item.value > 0)
+            .map((item) => (
             <div
               key={item.label}
-              className="flex items-center justify-between rounded-[12px] border border-[#E5E7EB] bg-[#F6F8FF] px-3 py-2.5"
+              className="flex items-center justify-between rounded-[12px] border border-[#E2E8F0] bg-[#F6F8FF] px-3 py-2.5"
             >
-              <span className="text-xs font-medium text-[#111827]">{item.label}</span>
-              <MoneyText amountNaira={item.value} className="text-xs font-bold text-[#111827]" />
+              <span className="text-[13px] font-medium text-[#0A1633]">{item.label}</span>
+              <MoneyText amountNaira={item.value} className="text-[13px] font-bold text-[#0A1633]" />
             </div>
           ))}
         </div>
       </Card>
+      )}
         </div>
       </div>
 

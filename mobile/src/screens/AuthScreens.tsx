@@ -479,7 +479,7 @@ function PublicSupportModal({
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
                 <Pressable
-                  onPress={() => void Linking.openURL('https://wa.me/2348111335568')}
+                  onPress={() => void Linking.openURL('https://wa.me/2348146557980')}
                   style={{
                     flex: 1,
                     flexDirection: 'row',
@@ -747,12 +747,6 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<AuthStackPara
       setError(parsed.error.issues[0]?.message || 'Check your login details.');
       return;
     }
-    if (isDemoMode) {
-      signInDemo();
-      mobileNotify.success('Signed in to local demo mode.');
-      return;
-    }
-
     inFlightRef.current = true;
     setActiveAction('login');
     try {
@@ -1057,29 +1051,6 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<AuthStackPara
         </Pressable>
       ) : null}
 
-      {isDemoMode ? (
-        <>
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>Offline Fallback</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          <Pressable
-            style={({ pressed }) => [
-              styles.demoBtnCustomer,
-              pressed && styles.btnPressed,
-            ]}
-            disabled={isBusy}
-            onPress={signInDemo}
-            accessibilityRole="button"
-            accessibilityLabel="Continue in Offline Demo"
-          >
-            <Text style={styles.demoBtnCustomerText}>Continue in Offline Demo</Text>
-          </Pressable>
-        </>
-      ) : null}
-
       <Pressable
         onPress={() => navigation.navigate('Register')}
         style={styles.linkRow}
@@ -1167,12 +1138,6 @@ export function RegisterScreen({
 
     if (!stateOfOrigin || !NIGERIAN_STATES.includes(stateOfOrigin as (typeof NIGERIAN_STATES)[number])) {
       setError('Please select your State of Origin.');
-      return;
-    }
-
-    if (isDemoMode) {
-      signInDemo();
-      mobileNotify.success('Signed in to local demo mode.');
       return;
     }
 

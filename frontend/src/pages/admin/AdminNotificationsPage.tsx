@@ -709,7 +709,7 @@ export function AdminNotificationsPage() {
               <p>
                 Support:{' '}
                 <span className="text-[#0B3CFF]">support@swiftpaydatasub.com.ng</span> · WhatsApp:{' '}
-                <span className="text-[#0B3CFF]">08111335568</span> ·{' '}
+                <span className="text-[#0B3CFF]">08146557980</span> ·{' '}
                 <span className="text-[#0B3CFF]">Privacy Policy</span>
               </p>
               <p className="text-[11px]">

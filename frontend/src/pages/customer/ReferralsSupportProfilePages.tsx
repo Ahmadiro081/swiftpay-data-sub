@@ -125,7 +125,7 @@ export function ReferralsPage() {
   const referralCode =
     (isLiveSession ? liveData?.referral_code : undefined) ||
     currentUser?.referralCode ||
-    'DDS-DEMO';
+    '—';
   const referralLink = `${window.location.origin}/register?ref=${referralCode}`;
 
   const copyText = (text: string, label: string) => {
@@ -689,7 +689,7 @@ export function SupportPage() {
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <a
-            href="https://wa.me/2348111335568"
+            href="https://wa.me/2348146557980"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-[12px] bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold px-3.5 py-2.5 transition-colors"

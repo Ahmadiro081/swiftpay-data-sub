@@ -2518,8 +2518,8 @@ export function AdminReportsPage() {
         <Button
           variant="primary"
           onClick={() => {
-            exportTransactionsCsv(state.transactions, 'dds-financial-report-demo.csv');
-            toast.success('Downloaded full demo transaction ledger CSV.');
+            exportTransactionsCsv(state.transactions, 'swiftpay-financial-report.csv');
+            toast.success('Downloaded transaction ledger CSV.');
           }}
         >
           <Download className="h-4 w-4" />

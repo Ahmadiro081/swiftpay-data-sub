@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -30,6 +30,7 @@ import { detectNigerianNetwork } from '../../../../shared/constants/vtu';
 import type { DataPlan, NetworkId, ResellerLevel, Transaction } from '../../types';
 import { cn } from '../../utils/cn';
 import { formatDateTime, formatNaira, formatShortDate, isValidNigerianPhone, koboToNaira, normalizeNigerianPhone } from '../../utils/formatters';
+import { consumeOneTimePhonePrefill, setOneTimePhonePrefill } from '../../utils/smartBuy';
 import { resellerCustomerSchema, type ResellerCustomerFormValues } from '../../utils/validation';
 import { DemoNotice, NetworkMark, ReceiptModal } from '../../components/common/BrandAndNetwork';
 import { PinAuthorizeModal } from '../../components/common/PinAuthorizeModal';
@@ -279,6 +280,9 @@ export function ResellerOverviewPage() {
     : myTx.reduce((sum, t) => sum + (t.profit ?? 0), 0) + (isSeededReseller ? 53250 : 0);
   const successfulCount = myTx.filter((t) => t.status === 'Successful').length;
   const pendingCount = myTx.filter((t) => t.status === 'Pending').length;
+  const navigate = useNavigate();
+  const [quickPhone, setQuickPhone] = useState('');
+  const [quickNet, setQuickNet] = useState<NetworkId>('MTN');
   const currentTier: ResellerLevel = currentUser?.resellerLevel || 'Standard';
 
   const salesSummary = useMemo(() => {
@@ -336,12 +340,15 @@ export function ResellerOverviewPage() {
         </Link>
       </div>
 
-      {/* Reseller KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="rounded-[20px] bg-[#071633] text-white p-5 flex flex-col justify-between">
-          <div>
+      {/* 1. Flagship Merchant Float + Inline Quick-Vend Launcher (#071633) */}
+      <div className="rounded-[20px] bg-[#071633] text-white p-5 sm:p-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-7 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[12px] text-slate-300 font-medium">Wallet Balance</p>
+              <p className="text-[12px] text-slate-300 font-medium flex items-center gap-1.5">
+                <Wallet className="h-3.5 w-3.5 text-[#00C2FF]" strokeWidth={DS_ICON_STROKE} />
+                <span>Reseller Float Balance</span>
+              </p>
               <button
                 type="button"
                 onClick={() => setHideBalance((v) => !v)}
@@ -349,185 +356,283 @@ export function ResellerOverviewPage() {
                 aria-label={hideBalance ? 'Show reseller wallet balance' : 'Hide reseller wallet balance'}
               >
                 {hideBalance ? (
-                  <Eye className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+                  <Eye className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
                 ) : (
-                  <EyeOff className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+                  <EyeOff className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
                 )}
               </button>
             </div>
-            <p className="mt-2 font-sans text-[32px] leading-tight font-bold tabular-nums text-white">
+            <p className="font-sans text-[32px] sm:text-[36px] leading-tight font-bold tabular-nums tracking-tight text-white">
               {hideBalance ? '₦••••' : <MoneyText amountNaira={currentUser?.walletBalance ?? 0} />}
             </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Link
+                to="/reseller/wallet"
+                className="inline-flex items-center justify-center gap-1.5 rounded-[14px] bg-[#00C2FF] hover:bg-[#00A8E0] text-[#071633] text-[14px] font-semibold h-11 px-5 transition-colors"
+              >
+                <Wallet className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
+                <span>Fund Wallet</span>
+              </Link>
+              <Link
+                to="/reseller/pricing"
+                className="inline-flex items-center justify-center gap-1.5 rounded-[14px] bg-white/10 hover:bg-white/15 text-white text-[14px] font-semibold h-11 px-4 transition-colors"
+              >
+                <span>Wholesale Tariffs</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+              </Link>
+            </div>
           </div>
-          <Link
-            to="/reseller/wallet"
-            className="mt-4 w-full inline-flex items-center justify-center gap-1.5 rounded-[14px] bg-[#00C2FF] hover:bg-[#00A8E0] text-[#071633] text-[14px] font-semibold h-11 px-4 transition-colors"
+
+          {/* Inline 1-Tap Quick-Vend Launcher */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (quickPhone.trim()) {
+                setOneTimePhonePrefill(quickPhone.trim());
+              }
+              navigate(`/reseller/buy-services?network=${encodeURIComponent(quickNet)}`);
+            }}
+            className="lg:col-span-5 lg:border-l lg:border-white/10 lg:pl-5 pt-4 lg:pt-0 border-t border-white/10 lg:border-t-0 space-y-3"
           >
-            <Wallet className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
-            <span>Fund Wallet</span>
-          </Link>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Express Customer Vend
+              </p>
+              <div className="flex items-center gap-1">
+                {(['MTN', 'Airtel', 'Glo', '9mobile'] as NetworkId[]).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setQuickNet(n)}
+                    className={cn(
+                      'px-2 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer',
+                      quickNet === n
+                        ? 'bg-[#00C2FF] text-[#071633]'
+                        : 'bg-white/10 text-slate-300 hover:bg-white/20'
+                    )}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="tel"
+                value={quickPhone}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setQuickPhone(val);
+                  const detected = detectNigerianNetwork(val);
+                  if (detected) setQuickNet(detected);
+                }}
+                placeholder="Customer phone (e.g. 0803...)"
+                aria-label="Customer phone for quick vend"
+                className="flex-1 min-w-0 h-11 rounded-[12px] bg-white/10 border border-white/15 px-3.5 text-[14px] tabular-nums text-white placeholder:text-slate-400 focus:outline-none focus:border-[#00C2FF]"
+              />
+              <button
+                type="submit"
+                className="h-11 px-4 rounded-[12px] bg-[#0B3CFF] hover:bg-[#0930CC] text-white text-[13px] font-semibold shrink-0 inline-flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <span>Vend</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={DS_ICON_STROKE} />
+              </button>
+            </div>
+          </form>
         </div>
-
-        {(totalSales > 0 || (isLiveSession && liveLoading)) && (
-          <StatCard
-            label={isLiveSession ? 'Total Sales' : 'Total Sales (Demo)'}
-            value={isLiveSession && liveLoading && liveTx.length === 0 ? 'Loading...' : formatNaira(totalSales)}
-            sublabel="Wholesale volume"
-          />
-        )}
-
-        {((totalProfit ?? 0) > 0 || (isLiveSession && liveLoading)) && (
-          <StatCard
-            label={isLiveSession ? 'Referral Commissions' : 'Estimated Profit'}
-            value={
-              isLiveSession
-                ? liveCommissionNaira !== null
-                  ? formatNaira(liveCommissionNaira)
-                  : 'Loading...'
-                : formatNaira(totalProfit ?? 0)
-            }
-            sublabel={isLiveSession ? 'Verified earnings' : 'Margin + commissions'}
-          />
-        )}
-
-        {successfulCount + pendingCount > 0 && (
-          <StatCard
-            label="Recent Orders"
-            value={successfulCount + pendingCount}
-            sublabel="Recent portal orders"
-          />
-        )}
-
-        {successfulCount > 0 && (
-          <StatCard
-            label="Successful"
-            value={<span className="text-[#16A34A]">{successfulCount}</span>}
-            sublabel="Completed orders"
-          />
-        )}
-
-        {pendingCount > 0 && (
-          <StatCard
-            label="Pending"
-            value={<span className="text-[#EA580C]">{pendingCount}</span>}
-            sublabel="Awaiting confirmation"
-          />
-        )}
       </div>
 
-      {/* Quick Reseller Shortcuts */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Link
-          to="/reseller/buy-services"
-          className="bg-white rounded-[20px] border border-[#E5E7EB] p-4 hover:border-[#0B3CFF] transition-colors flex items-center justify-between gap-3"
-        >
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
-              <Wifi className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
-            </div>
-            <div>
-              <p className="font-sans font-semibold text-sm text-[#111827]">Buy Services</p>
-              <p className="text-xs text-[#6B7280]">Wholesale data &amp; airtime</p>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-[#6B7280] shrink-0" strokeWidth={DS_ICON_STROKE} />
-        </Link>
-
-        <Link
-          to="/reseller/commissions"
-          className="bg-white rounded-[20px] border border-[#E5E7EB] p-4 hover:border-[#0B3CFF] transition-colors flex items-center justify-between gap-3"
-        >
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
-              <Award className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
-            </div>
-            <div>
-              <p className="font-sans font-semibold text-sm text-[#111827]">Commissions</p>
-              <p className="text-xs text-[#6B7280]">Track earnings</p>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-[#6B7280] shrink-0" strokeWidth={DS_ICON_STROKE} />
-        </Link>
-
-        <Link
-          to="/reseller/wallet"
-          className="bg-white rounded-[16px] border border-[#E5E7EB] p-4 hover:border-[#0B3CFF] transition-colors flex items-center justify-between gap-3"
-        >
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
-              <Wallet className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="font-display font-bold text-sm text-[#111827]">Wallet &amp; Funding</p>
-              <p className="text-xs text-[#64748B]">Fund wallet &amp; view balance</p>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-[#64748B] shrink-0" />
-        </Link>
-      </div>
-
-      {/* Reseller 7-Day Summary + Tier Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <Card className="lg:col-span-8 p-6 flex flex-col justify-between">
-          <div className="mb-4">
-            <h3 className="font-display font-bold text-base text-[#111827]">
-              {isLiveSession ? '7-Day Sales Summary' : '7-Day Sales Summary (Demo)'}
-            </h3>
-            <p className="text-xs text-[#64748B]">
-              Simple overview of your recent wholesale orders and top network
-            </p>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F6F8FF] p-4">
-              <p className="text-[11px] font-semibold text-[#64748B]">7-Day Sales</p>
-              <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#111827]">
-                {formatNaira(salesSummary.sevenDaySales)}
+      {/* 2. Single Horizontal Performance Strip (replaces 6-card KPI sprawl) */}
+      {(totalSales > 0 || (totalProfit ?? 0) > 0 || salesSummary.sevenDayOrders > 0 || (isLiveSession && liveLoading)) && (
+        <Card className="p-0 overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E8F0]">
+            <div className="p-4 sm:p-5">
+              <p className="text-[12px] font-medium text-[#64748B]">7-Day Sales</p>
+              <p className="mt-1 font-sans text-[20px] font-bold tabular-nums text-[#0A1633]">
+                {isLiveSession && liveLoading && liveTx.length === 0 ? 'Loading...' : formatNaira(salesSummary.sevenDaySales)}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F6F8FF] p-4">
-              <p className="text-[11px] font-semibold text-[#64748B]">
+            <div className="p-4 sm:p-5">
+              <p className="text-[12px] font-medium text-[#64748B]">
                 {isLiveSession ? 'Commissions' : 'Est. Profit'}
               </p>
-              <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#16A34A]">
-                {formatNaira(totalProfit ?? 0)}
+              <p className="mt-1 font-sans text-[20px] font-bold tabular-nums text-[#16A34A]">
+                {isLiveSession
+                  ? liveCommissionNaira !== null
+                    ? formatNaira(liveCommissionNaira)
+                    : '—'
+                  : formatNaira(totalProfit ?? 0)}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F6F8FF] p-4">
-              <p className="text-[11px] font-semibold text-[#64748B]">Orders (7 Days)</p>
-              <p className="mt-1 tabular-nums text-base font-bold tabular-nums text-[#0B3CFF]">
+            <div className="p-4 sm:p-5">
+              <p className="text-[12px] font-medium text-[#64748B]">Orders (7 Days)</p>
+              <p className="mt-1 font-sans text-[20px] font-bold tabular-nums text-[#0B3CFF]">
                 {salesSummary.sevenDayOrders}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5EAF2] bg-[#F6F8FF] p-4">
-              <p className="text-[11px] font-semibold text-[#64748B]">Top Network</p>
-              <p className="mt-1 font-display text-base font-bold text-[#111827]">
+            <div className="p-4 sm:p-5">
+              <p className="text-[12px] font-medium text-[#64748B]">Top Network</p>
+              <p className="mt-1 font-sans text-[20px] font-bold text-[#0A1633]">
                 {salesSummary.topNetwork}
               </p>
             </div>
           </div>
         </Card>
+      )}
 
-        <Card className="lg:col-span-4 p-6 flex flex-col justify-between space-y-4">
+      {/* 3. Unified Reseller Shortcuts (consistent rounded-[20px] + Outfit font-sans) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Link
+          to="/reseller/buy-services"
+          className="bg-white rounded-[20px] border border-[#E2E8F0] p-4 hover:border-[#0B3CFF] transition-colors flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-[14px] bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
+              <Wifi className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
+            </div>
+            <div>
+              <p className="font-sans font-semibold text-[14px] text-[#0A1633]">Quick Vend</p>
+              <p className="text-[12px] text-[#64748B]">Wholesale data &amp; airtime</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#64748B] shrink-0" strokeWidth={DS_ICON_STROKE} />
+        </Link>
+
+        <Link
+          to="/reseller/commissions"
+          className="bg-white rounded-[20px] border border-[#E2E8F0] p-4 hover:border-[#0B3CFF] transition-colors flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-[14px] bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
+              <Award className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
+            </div>
+            <div>
+              <p className="font-sans font-semibold text-[14px] text-[#0A1633]">Commissions</p>
+              <p className="text-[12px] text-[#64748B]">Track referral earnings</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#64748B] shrink-0" strokeWidth={DS_ICON_STROKE} />
+        </Link>
+
+        <Link
+          to="/reseller/customers"
+          className="bg-white rounded-[20px] border border-[#E2E8F0] p-4 hover:border-[#0B3CFF] transition-colors flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-[14px] bg-[#EAF0FF] text-[#0B3CFF] flex items-center justify-center shrink-0">
+              <Users className="h-4 w-4" strokeWidth={DS_ICON_STROKE} />
+            </div>
+            <div>
+              <p className="font-sans font-semibold text-[14px] text-[#0A1633]">Customers</p>
+              <p className="text-[12px] text-[#64748B]">Manage sub-customers</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#64748B] shrink-0" strokeWidth={DS_ICON_STROKE} />
+        </Link>
+      </div>
+
+      {/* 4. Recent Reseller Orders (8 cols) + Account Tier (4 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <Card className="lg:col-span-8 p-0 overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+            <h3 className="font-sans font-semibold text-[16px] text-[#0A1633]">Recent Reseller Orders</h3>
+            <Link to="/reseller/transactions" className="text-[13px] font-semibold text-[#0B3CFF] hover:underline">
+              View All
+            </Link>
+          </div>
+          {myTx.length === 0 ? (
+            <EmptyState
+              icon={<Wifi className="h-5 w-5" />}
+              title="No wholesale orders yet"
+              description="Dispatch your first customer bundle using Quick Vend."
+            />
+          ) : (
+            <>
+              {/* Mobile Card List */}
+              <div className="md:hidden divide-y divide-[#EEF2F7]">
+                {myTx.slice(0, 5).map((tx) => (
+                  <button
+                    key={tx.id}
+                    type="button"
+                    onClick={() => setSelectedTx(tx)}
+                    className="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F6F8FF] transition-colors cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-sans text-[14px] font-semibold text-[#0A1633] truncate">{tx.planName}</p>
+                      <p className="text-[12px] tabular-nums text-[#64748B] mt-0.5 truncate">
+                        {tx.recipient} · {tx.reference}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0 space-y-1">
+                      <p className="tabular-nums text-[14px] font-bold text-[#0A1633]">{formatNaira(tx.totalCost)}</p>
+                      <Badge status={tx.status} />
+                    </div>
+                  </button>
+                ))}
+              </div>
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse text-[13px]">
+                  <thead className="sticky top-0 z-10 bg-[#F6F8FF]">
+                    <tr className="border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                      <th className="py-3 px-4">Service</th>
+                      <th className="py-3 px-4">Recipient</th>
+                      <th className="py-3 px-4 text-right">Wholesale</th>
+                      <th className="py-3 px-4 text-right">Profit</th>
+                      <th className="py-3 px-4">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EEF2F7]">
+                    {myTx.slice(0, 5).map((tx) => (
+                      <tr
+                        key={tx.id}
+                        onClick={() => setSelectedTx(tx)}
+                        className="hover:bg-[#F6F8FF] cursor-pointer transition-colors"
+                      >
+                        <td className="py-3 px-4">
+                          <p className="font-semibold text-[#0A1633]">{tx.planName}</p>
+                          <p className="text-[11px] tabular-nums text-[#64748B]">{tx.reference}</p>
+                        </td>
+                        <td className="py-3 px-4 tabular-nums text-[#64748B]">{tx.recipient}</td>
+                        <td className="py-3 px-4 text-right tabular-nums font-semibold text-[#0A1633]">
+                          {formatNaira(tx.totalCost)}
+                        </td>
+                        <td className="py-3 px-4 text-right tabular-nums text-[#16A34A] font-semibold">
+                          {tx.profit ? `+${formatNaira(tx.profit)}` : '—'}
+                        </td>
+                        <td className="py-3 px-4">
+                          <Badge status={tx.status} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </Card>
+
+        <Card className="lg:col-span-4 p-5 flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between">
-              <h3 className="font-display font-bold text-base text-[#111827]">Account Level</h3>
+              <h3 className="font-sans font-semibold text-[16px] text-[#0A1633]">Account Level</h3>
               <Lock className="h-4 w-4 text-[#64748B]" />
             </div>
-            <p className="mt-2 font-display text-xl font-extrabold text-[#0B3CFF]">{currentTier}</p>
-            <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
+            <p className="mt-2 font-sans text-[22px] font-bold text-[#0B3CFF]">{currentTier}</p>
+            <p className="mt-1 text-[12px] text-[#64748B] leading-relaxed">
               Tier permissions are assigned by SWIFTPAY DATA SUB administrators based on verified
               monthly volume.
             </p>
 
-            <div className="mt-4 space-y-2.5 text-xs">
+            <div className="mt-4 space-y-2 text-[12px]">
               {RESELLER_TIERS.map((t) => (
                 <div
                   key={t.level}
                   className={cn(
-                    'p-2.5 rounded-xl border flex items-center justify-between',
+                    'p-2.5 rounded-[12px] border flex items-center justify-between',
                     t.level === currentTier
-                      ? 'border-[#0B3CFF] bg-[#EAF0FF] font-semibold text-[#111827]'
-                      : 'border-[#E5EAF2] text-[#64748B]'
+                      ? 'border-[#0B3CFF] bg-[#EAF0FF] font-semibold text-[#0A1633]'
+                      : 'border-[#E2E8F0] text-[#64748B]'
                   )}
                 >
                   <span>{t.level}</span>
@@ -537,91 +642,9 @@ export function ResellerOverviewPage() {
             </div>
           </div>
 
-          <Link to="/reseller/pricing" className="text-xs font-semibold text-[#0B3CFF] hover:underline inline-flex items-center gap-1">
+          <Link to="/reseller/pricing" className="text-[13px] font-semibold text-[#0B3CFF] hover:underline inline-flex items-center gap-1">
             Compare full wholesale tariffs <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-        </Card>
-      </div>
-
-      {/* Recent Reseller Transactions & Commissions */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <Card className="lg:col-span-8 overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#E5EAF2] flex items-center justify-between">
-            <h3 className="font-display font-bold text-base text-[#111827]">Recent Reseller Orders</h3>
-            <Link to="/reseller/transactions" className="text-xs font-semibold text-[#0B3CFF] hover:underline">
-              View All
-            </Link>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[#E5EAF2] bg-[#F6F8FF] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
-                  <th className="py-2.5 px-3">Ref</th>
-                  <th className="py-2.5 px-3">Service</th>
-                  <th className="py-2.5 px-3">Recipient</th>
-                  <th className="py-2.5 px-3 text-right">Wholesale</th>
-                  <th className="py-2.5 px-3 text-right">Profit</th>
-                  <th className="py-2.5 px-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5EAF2]/80">
-                {myTx.slice(0, 6).map((tx) => (
-                  <tr
-                    key={tx.id}
-                    onClick={() => setSelectedTx(tx)}
-                    className="hover:bg-[#F6F8FF]/80 cursor-pointer transition-colors"
-                  >
-                    <td className="py-2.5 px-3 tabular-nums text-[11px] text-[#111827] whitespace-nowrap">{tx.reference}</td>
-                    <td className="py-2.5 px-3 text-[#172033] font-medium">{tx.planName}</td>
-                    <td className="py-2.5 px-3 tabular-nums text-[11px] text-[#64748B]">{tx.recipient}</td>
-                    <td className="py-2.5 px-3 text-right tabular-nums tabular-nums font-semibold text-[#111827]">
-                      {formatNaira(tx.totalCost)}
-                    </td>
-                    <td className="py-2.5 px-3 text-right tabular-nums tabular-nums text-[#16A34A] font-semibold">
-                      {tx.profit ? `+${formatNaira(tx.profit)}` : '—'}
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <Badge status={tx.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-
-        <Card className="lg:col-span-4 overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#E5EAF2] flex items-center justify-between">
-            <h3 className="font-display font-bold text-base text-[#111827]">Recent Commissions</h3>
-            <Link to="/reseller/commissions" className="text-xs font-semibold text-[#0B3CFF] hover:underline">
-              All
-            </Link>
-          </div>
-          {isLiveSession ? (
-            <div className="p-6 text-center space-y-2">
-              <p className="font-display font-bold text-xl text-[#16A34A] tabular-nums">
-                {liveCommissionNaira !== null ? formatNaira(liveCommissionNaira) : '—'}
-              </p>
-              <p className="text-xs text-[#64748B]">
-                Across {liveReferralsCount} referred {liveReferralsCount === 1 ? 'account' : 'accounts'}.
-              </p>
-            </div>
-          ) : (
-            <div className="divide-y divide-[#E5EAF2]/80">
-              {myCommissions.map((c) => (
-                <div key={c.id} className="p-4 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-[#111827]">{c.referredUser}</p>
-                    <p className="text-xs text-[#64748B]">{c.source}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="tabular-nums text-sm font-bold text-[#16A34A]">+{formatNaira(c.amount)}</p>
-                    <Badge status={c.status} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
         </Card>
       </div>
 
@@ -639,9 +662,15 @@ export function ResellerBuyServicesPage() {
     refreshLaravelWalletBalance,
     syncLaravelWalletBalanceKobo,
   } = useAppState();
+  const [searchParams] = useSearchParams();
+  const initialNetParam = searchParams.get('network') as NetworkId | null;
   const tier: ResellerLevel = currentUser?.resellerLevel || 'Premium Agent';
-  const [network, setNetwork] = useState<NetworkId>('MTN');
-  const [phone, setPhone] = useState('');
+  const [network, setNetwork] = useState<NetworkId>(
+    initialNetParam && ['MTN', 'Airtel', 'Glo', '9mobile'].includes(initialNetParam)
+      ? initialNetParam
+      : 'MTN'
+  );
+  const [phone, setPhone] = useState(() => consumeOneTimePhonePrefill());
   const [planId, setPlanId] = useState('mtn-sme-2gb');
   const [transactionPin, setTransactionPin] = useState('');
   const [pinModalOpen, setPinModalOpen] = useState(false);
@@ -866,7 +895,7 @@ export function ResellerBuyServicesPage() {
           <Card className="lg:col-span-8 p-6 space-y-5">
             <div>
               <FieldLabel required>1. Select Network</FieldLabel>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {(['MTN', 'Airtel', 'Glo', '9mobile'] as NetworkId[]).map((n) => {
                   const active = network === n;
                   return (
@@ -880,17 +909,26 @@ export function ResellerBuyServicesPage() {
                         if (first) setPlanId(first.id);
                       }}
                       className={cn(
-                        'relative p-3.5 rounded-[14px] border flex items-center gap-2.5 cursor-pointer transition-all disabled:opacity-50',
+                        'relative h-12 px-3 rounded-[14px] border flex items-center justify-between gap-2 cursor-pointer transition-colors disabled:opacity-50',
                         active
                           ? 'border-[#0B3CFF] bg-[#EAF0FF]'
-                          : 'border-[#E5EAF2] hover:bg-[#F6F8FF] hover:border-slate-300'
+                          : 'border-[#E2E8F0] bg-white hover:bg-[#F6F8FF] hover:border-[#CBD5E1]'
                       )}
                     >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <NetworkMark network={n} size="md" />
+                        <span
+                          className={cn(
+                            'font-sans font-semibold text-[13px] truncate',
+                            active ? 'text-[#071633]' : 'text-[#475569]'
+                          )}
+                        >
+                          {n}
+                        </span>
+                      </span>
                       {active && (
-                        <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#00C2FF]" aria-hidden="true" />
+                        <span className="h-2 w-2 rounded-full bg-[#00C2FF] shrink-0" aria-hidden="true" />
                       )}
-                      <NetworkMark network={n} size="sm" />
-                      <span className="font-display font-bold text-sm text-[#111827]">{n}</span>
                     </button>
                   );
                 })}
@@ -1579,7 +1617,7 @@ export function ResellerApiDocsPage() {
   const sampleResponse = JSON.stringify(
     {
       status: 'pending_provider_confirmation',
-      reference: 'DDS-9K2L1M-4410',
+      reference: 'SP-9K2L1M-4410',
       charged_amount_ngn: 275,
       currency: 'NGN',
       environment: 'sandbox',
